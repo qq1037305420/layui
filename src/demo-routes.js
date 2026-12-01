@@ -269,6 +269,55 @@ const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({
 
 function demoFor(route) {
   const id = route.id.toLowerCase();
+  if (id === "floatbar") return `<div class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="font-semibold">固定快捷操作栏</p><p class="text-sm opacity-60">在右侧滚动内容区体验帮助、分享、反馈和回到顶部。</p></div><span class="badge badge-outline">真实 floatbar 实例</span></div>
+    <div id="floatbar-demo-mount" class="relative overflow-hidden rounded-2xl border border-base-300 bg-base-100 p-4">
+      <div class="mb-3 flex items-center justify-between gap-3"><span class="text-sm font-semibold">可滚动内容区域</span><span class="text-xs opacity-50">向下滚动后显示回到顶部</span></div>
+      <div id="floatbar-demo-scroll" class="h-72 overflow-y-auto overscroll-contain rounded-xl border border-base-300 bg-base-200/50 p-4 pr-20">
+        <div class="space-y-4">
+          <article class="rounded-xl border border-base-300 bg-base-100 p-4"><div class="mb-2 flex items-center gap-2"><span class="badge badge-primary">指南 01</span><b>组件导航</b></div><p class="text-sm leading-7 opacity-70">悬浮工具栏适合放置页面级快捷操作。滚动容器与页面主体可以分离，回到顶部按钮会跟随指定的 scroll 元素工作。</p></article>
+          <article class="rounded-xl border border-base-300 bg-base-100 p-4"><div class="mb-2 flex items-center gap-2"><span class="badge badge-secondary">指南 02</span><b>快捷帮助</b></div><p class="text-sm leading-7 opacity-70">点击问号按钮会触发 help 类型回调。业务侧可以在回调中打开帮助弹窗、跳转文档或展示提示。</p></article>
+          <article class="rounded-xl border border-base-300 bg-base-100 p-4"><div class="mb-2 flex items-center gap-2"><span class="badge badge-accent">指南 03</span><b>分享与反馈</b></div><p class="text-sm leading-7 opacity-70">自定义 bars 可声明多个操作类型；本示例通过 onClick 统一接收 item，实际项目中可以按 type 分发业务逻辑。</p></article>
+          <article class="rounded-xl border border-base-300 bg-base-100 p-4"><div class="mb-2 flex items-center gap-2"><span class="badge badge-info">指南 04</span><b>滚动阈值</b></div><p class="text-sm leading-7 opacity-70">回到顶部按钮只有在滚动距离超过 scrollThreshold 后才显示。继续向下滚动，再点击工具栏最下方的向上箭头。</p></article>
+          <article class="rounded-xl border border-base-300 bg-base-100 p-4"><div class="mb-2 flex items-center gap-2"><span class="badge badge-success">指南 05</span><b>实例生命周期</b></div><p class="text-sm leading-7 opacity-70">路由离开时会销毁 floatbar 实例并解绑滚动事件，避免重复进入页面后产生重复工具栏或残留监听。</p></article>
+        </div>
+      </div>
+      <p id="floatbar-demo-output" class="mt-3 min-h-6 text-sm text-base-content/60" aria-live="polite">点击右侧悬浮按钮查看对应事件。</p>
+    </div>
+    <pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>floatbar.render({
+  elem: "#floatbar-demo-mount",
+  scroll: "#floatbar-demo-scroll",
+  bars: [{ type: "help" }, { type: "share" }, { type: "feedback" }],
+  showDefaultBar: true,
+  scrollThreshold: 80,
+  onClick({ item }) { /* 按 item.type 处理操作 */ }
+});</code></pre>
+  </div>`;
+
+  if (id === "flow") return `<div class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="font-semibold">滚动触底追加数据</p><p class="text-sm opacity-60">自动模式由 IntersectionObserver 触发；手动模式使用组件提供的加载按钮。</p></div><span class="badge badge-outline">真实 flow 实例</span></div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="flow-mode-auto" type="button" class="btn btn-primary btn-sm" aria-pressed="true">自动加载</button>
+      <button id="flow-mode-manual" type="button" class="btn btn-outline btn-sm" aria-pressed="false">手动加载</button>
+      <button id="flow-reset" type="button" class="btn btn-ghost btn-sm">重新开始</button>
+      <span id="flow-demo-mode" class="ml-auto text-xs text-base-content/60">自动模式：滚动到底部加载</span>
+    </div>
+    <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100">
+      <div class="flex items-center justify-between gap-3 border-b border-base-300 px-4 py-3"><span class="text-sm font-semibold">活动记录</span><span id="flow-demo-count" class="text-xs text-base-content/60">尚未加载数据</span></div>
+      <div id="flow-demo-scroll" class="h-[26rem] overflow-y-auto overscroll-contain bg-base-200/40 p-4">
+        <div id="flow-demo-list" class="space-y-3"></div>
+      </div>
+    </div>
+    <p class="text-xs text-base-content/60">连续加载 4 批数据后进入结束状态。切换模式或重新开始会销毁旧实例并重置列表。</p>
+    <pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>flow.render({
+  elem: "#flow-demo-list",
+  isAuto: true,
+  scrollElem: "#flow-demo-scroll",
+  done({ page, next }) {
+    next(renderRows(page), page >= 4);
+  }
+});</code></pre>
+  </div>`;
   if (id.includes('button')) return `<div class="flex flex-wrap gap-2"><button class="btn btn-primary">主按钮</button><button class="btn">默认按钮</button><button class="btn btn-secondary">次要按钮</button><button class="btn btn-outline">描边按钮</button><button class="btn btn-ghost">幽灵按钮</button><button class="btn" disabled>禁用</button></div>`;
   if (id.includes('form')) return `<form class="grid gap-3 max-w-xl" id="route-form"><label class="form-control"><span class="label-text mb-1">用户名</span><input class="input input-bordered" name="name" required placeholder="输入用户名"></label><label class="form-control"><span class="label-text mb-1">邮箱</span><input class="input input-bordered" name="email" type="email" required placeholder="name@example.com"></label><label class="form-control"><span class="label-text mb-1">角色</span><select class="select select-bordered" name="role"><option>Developer</option><option>Designer</option><option>Product</option></select></label><button class="btn btn-primary w-fit">提交表单</button><output id="route-output" class="text-sm"></output></form>`;
   if (id.includes('treetable')) return `<div class="space-y-4">
