@@ -69,8 +69,8 @@
           </div>
         </div>
         <div class="flex flex-none flex-wrap gap-2">
-          <a href="#components" class="btn btn-primary btn-sm">探索组件 <span aria-hidden="true">↓</span></a>
-          <a href="#quickstart" class="btn btn-outline btn-sm">开始使用</a>
+          <a href="#components" data-scroll-target="components" class="btn btn-primary btn-sm">探索组件 <span aria-hidden="true">↓</span></a>
+          <a href="#quickstart" data-scroll-target="quickstart" class="btn btn-outline btn-sm">开始使用</a>
           <a href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" class="btn btn-ghost btn-sm" target="_blank" rel="noreferrer">查看源码 ↗</a>
         </div>
       </section>
@@ -477,7 +477,7 @@
               <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-base-content/45">Workspace</span>
               <span class="badge badge-ghost badge-sm">v3.0</span>
             </div>
-            <a href="#" class="flex items-center gap-3 rounded-xl bg-primary/10 px-3 py-2.5 text-sm font-semibold text-primary">
+            <a href="#" data-home-link class="flex items-center gap-3 rounded-xl bg-primary/10 px-3 py-2.5 text-sm font-semibold text-primary">
               <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-content" aria-hidden="true">⌂</span>
               <span class="flex-1">组件概览</span>
               <span class="badge badge-primary badge-xs">Home</span>
@@ -886,6 +886,27 @@ report('carousel', () =>
         }
       });
 
+      document.querySelectorAll('[data-scroll-target]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          document.getElementById(link.dataset.scrollTarget)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      document.addEventListener('keydown', (event) => {
+        const target = event.target;
+        const editing = target instanceof HTMLElement &&
+          (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+        if (event.key === '/' && !editing) {
+          event.preventDefault();
+          navSearch?.focus();
+        } else if (event.key === 'Escape' && document.activeElement === navSearch) {
+          navSearch.value = '';
+          navSearch.dispatchEvent(new Event('input'));
+          navSearch.blur();
+        }
+      });
+
       function syncActiveMenu(path) {
         document.querySelectorAll('[data-route-id]').forEach((link) => {
           const active = link.dataset.routeId === path;
@@ -895,6 +916,10 @@ report('carousel', () =>
         });
         const sidebarToggle = document.getElementById('demo-sidebar-toggle');
         if (path && window.matchMedia('(max-width: 1023px)').matches) sidebarToggle.checked = false;
+        const homeLink = document.querySelector('[data-home-link]');
+        homeLink?.classList.toggle('bg-primary/10', !path);
+        homeLink?.classList.toggle('text-primary', !path);
+        homeLink?.classList.toggle('text-base-content/70', Boolean(path));
         const pageTitle = document.getElementById('page-context-title');
         const activeRoute = demoRoutes.find((item) => item.id === path);
         if (pageTitle) pageTitle.textContent = activeRoute?.title || '组件概览';
