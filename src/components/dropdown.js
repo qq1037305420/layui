@@ -18,6 +18,9 @@ export class Dropdown extends Popup {
   static options = {
     ...super.options,
 
+    // 使用 daisyUI 官方 Popover + CSS Anchor Positioning 方案
+    nativePopover: true,
+
     // popup 组件相关选项
     placement: 'bottom-start', // 弹出方位
     anim: 'downbit', // 弹出动画
@@ -70,14 +73,46 @@ export class Dropdown extends Popup {
    * @returns {void}
    */
   [popupHooks.kAfterCreate]() {
-    const { $rootElem, $contentElem } = this;
+    const { $rootElem, $contentElem, options } = this;
+    const [side = 'bottom', align = 'start'] = String(
+      options.placement || 'bottom-start',
+    ).split('-');
+    const anchorName =
+      '--layui-dropdown-' + String(options.id).replace(/[^a-zA-Z0-9_-]/g, '-');
 
-    // 添加组件专属 className 和 daisyUI 弹层表面样式
-    // 弹层挂载在 body 下，不处于 .dropdown 的内部，因此显式补齐面板外观。
+    options.anchorName = anchorName;
+
+    // daisyUI's dropdown.css handles the popover's Top Layer rendering,
+    // CSS Anchor Positioning, placement and transitions.
     $rootElem.addClass(
-      `${CONST.ELEM} bg-base-100 rounded-box border border-base-300 shadow-lg`,
+      `${CONST.ELEM} dropdown-${side} dropdown-${align} bg-base-100 rounded-box border border-base-300 shadow-lg`,
     );
+    if (options.autoFitHeight) {
+      $rootElem.addClass('max-h-[80vh] overflow-y-auto');
+    }
     $contentElem.addClass(menu.CONST.ELEM_CONTAINER);
+
+    if (options.trigger === 'contextmenu') {
+      // Anchor the native CSS popover to the actual pointer location.
+      options.$elem.on(`contextmenu${CONST.EVENT_NAMESPACE}`, (event) => {
+        const anchor = this.$contextAnchor?.[0] || document.createElement('span');
+        Object.assign(anchor.style, {
+          position: 'fixed',
+          left: `${event.clientX}px`,
+          top: `${event.clientY}px`,
+          width: '0',
+          height: '0',
+        });
+        anchor.style.anchorName = anchorName;
+        if (!anchor.isConnected) document.body.append(anchor);
+        this.$contextAnchor = $(anchor);
+      });
+    } else {
+      const anchor = options.$elem[0];
+      this.$anchorElement = anchor;
+      this.originalAnchorName = anchor.style.anchorName;
+      anchor.style.anchorName = anchorName;
+    }
   }
 
   /**
@@ -157,6 +192,18 @@ export class Dropdown extends Popup {
     // 销毁 menu 组件实例
     this.menuInstance?.destroy();
     this.menuInstance = null;
+  }
+
+  destroy() {
+    super.destroy();
+
+    if (
+      this.$anchorElement &&
+      this.$anchorElement.style.anchorName === this.options.anchorName
+    ) {
+      this.$anchorElement.style.anchorName = this.originalAnchorName || '';
+    }
+    this.$anchorElement = null;
   }
 
   /**
