@@ -6,7 +6,7 @@ Layui 的浏览器原生 ES Modules 实验分支。保留 Layui JavaScript API�
 
 ## 在线展示
 
-GitHub Pages：在仓库设置 Pages 指向此分支根目录后，直接访问站点即可。
+GitHub Pages：部署后访问 `docs/index.html` 即可查看组件示例；根目录入口会自动跳转到该页面。
 
 ## 本地运行
 
@@ -18,7 +18,7 @@ python -m http.server 8000
 
 打开：
 
-- 组件展示页：`http://localhost:8000/`
+- 组件展示页：`http://localhost:8000/docs/`
 
 请使用 HTTP，不要通过 `file://` 打开。
 
@@ -41,7 +41,7 @@ python -m http.server 8000
 </script>
 
 <script type="module">
-  import { form, layer, table } from "./src/index.js";
+  import { form } from "./src/components/form.js";
   form.render();
 </script>
 ```

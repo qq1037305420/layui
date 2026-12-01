@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="浮层与定位">
+  <title>弹出层 · Layui × daisyUI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
+        "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+      }
+    }
+  </script>
+</head>
+<body class="min-w-80 bg-base-200 text-base-content">
+  <div class="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <a href="../index.html" class="btn btn-ghost btn-sm">← 全部组件</a>
+      <a href="https://github.com/qq1037305420/layui/blob/feat/component-docs-pages/docs/components/popup.html" class="btn btn-outline btn-sm" target="_blank" rel="noreferrer">查看完整 HTML 源码 ↗</a>
+    </header>
+    <main class="space-y-6">
+      <section class="flex flex-col justify-between gap-4 border-b border-base-300 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <div class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">Component / popup</div>
+          <h1 class="text-3xl font-black tracking-tight sm:text-4xl">弹出层</h1>
+          <p class="mt-2 text-sm text-base-content/60">浮层与定位</p>
+        </div>
+        <span class="badge badge-success badge-outline">独立 HTML · Native ESM</span>
+      </section>
+      <section class="card rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-4 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold">交互示例</h2>
+            <span class="text-xs text-base-content/45">Live demo</span>
+          </div>
+          <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3">
+    <button id="route-popup-trigger" type="button" class="btn btn-primary">点击显示定位浮层</button>
+    <p class="text-sm text-base-content/60">浮层通过 Floating UI 定位，视觉层使用 daisyUI。</p>
+  </div></div>
+        </div>
+      </section>
+      <details class="collapse collapse-arrow rounded-2xl border border-base-300 bg-base-100">
+        <summary class="collapse-title font-semibold">查看 JavaScript 源码</summary>
+        <div class="collapse-content">
+          <pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>import { popup } from &#39;../../src/components/popup.js&#39;;
+
+popup.render({
+  elem: &#39;#route-popup-trigger&#39;,
+  content: &#39;&lt;div class=&quot;max-w-64 p-2&quot;&gt;&lt;strong class=&quot;block&quot;&gt;浮层内容&lt;/strong&gt;&lt;p class=&quot;mt-1 text-sm opacity-70&quot;&gt;由 Floating UI 计算定位。&lt;/p&gt;&lt;/div&gt;&#39;,
+  trigger: &#39;click&#39;,
+  placement: &#39;bottom&#39;,
+  showArrow: true
+});</code></pre>
+          <div class="mt-3 text-xs text-base-content/50">完整 HTML 文件包含结构、样式引用与上面的模块脚本。</div>
+        </div>
+      </details>
+    </main>
+    <footer class="mt-8 border-t border-base-300 pt-4 text-xs text-base-content/45">
+      Layui × daisyUI · 直接打开此 HTML 即可独立运行
+    </footer>
+  </div>
+  <script type="module">
+import { popup } from '../../src/components/popup.js';
+
+popup.render({
+  elem: '#route-popup-trigger',
+  content: '<div class="max-w-64 p-2"><strong class="block">浮层内容</strong><p class="mt-1 text-sm opacity-70">由 Floating UI 计算定位。</p></div>',
+  trigger: 'click',
+  placement: 'bottom',
+  showArrow: true
+});
+</script>
+</body>
+</html>

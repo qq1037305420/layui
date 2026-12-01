@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/daisyui-adapter
+      - feat/component-docs-pages
   workflow_dispatch:
 
 permissions:

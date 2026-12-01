@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Layui 组件独立 HTML 示例，使用浏览器原生 ES Modules 与 daisyUI 5。">
+  <title>Layui × daisyUI · 组件示例</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="min-w-80 bg-base-200 text-base-content">
+  <div class="drawer min-h-screen lg:drawer-open">
+    <input id="docs-sidebar-toggle" type="checkbox" class="drawer-toggle">
+    <div class="drawer-content flex min-h-screen min-w-0 flex-col">
+      <header class="navbar sticky top-0 z-30 h-16 min-h-16 border-b border-base-300 bg-base-100/95 px-4 backdrop-blur sm:px-6">
+        <div class="navbar-start min-w-0 gap-3">
+          <label for="docs-sidebar-toggle" class="btn btn-square btn-ghost btn-sm lg:hidden" aria-label="打开组件导航">☰</label>
+          <a href="./index.html" class="truncate font-bold tracking-tight">Layui <span class="text-primary">×</span> daisyUI</a>
+          <span class="badge badge-success badge-outline hidden sm:inline-flex">Native ESM</span>
+        </div>
+        <div class="navbar-end">
+          <label class="input input-bordered input-sm flex w-full max-w-xs items-center gap-2 bg-base-200/60">
+            <span class="opacity-50">⌕</span>
+            <input id="component-search" type="search" placeholder="搜索示例…" autocomplete="off" class="grow">
+            <kbd class="kbd kbd-xs">/</kbd>
+          </label>
+        </div>
+      </header>
+      <main class="mx-auto w-full max-w-[1500px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
+        <section class="mb-8 rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm sm:p-9">
+          <div class="mb-3 flex flex-wrap gap-2">
+            <span class="badge badge-primary badge-outline">43 独立示例</span>
+            <span class="badge badge-secondary badge-outline">No build step</span>
+            <span class="badge badge-accent badge-outline">daisyUI 5</span>
+          </div>
+          <div class="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div>
+              <h1 class="text-3xl font-black tracking-tight sm:text-5xl">组件实验室</h1>
+              <p class="mt-3 max-w-3xl text-sm leading-7 text-base-content/65 sm:text-base">每个示例都是独立 HTML 页面。浏览器通过 <code>type="module"</code> 直接导入所需模块，不经过汇总入口、打包或编译。</p>
+              <p class="mt-3 text-xs text-base-content/45">进入任意示例后，可展开 JavaScript 源码或打开完整 HTML 文件。</p>
+            </div>
+            <div class="stats stats-vertical border border-base-300 bg-base-200/50 shadow-none sm:stats-horizontal">
+              <div class="stat px-5 py-3"><div class="stat-title">Examples</div><div class="stat-value text-primary">43</div></div>
+              <div class="stat px-5 py-3"><div class="stat-title">Build</div><div class="stat-value">0</div></div>
+            </div>
+          </div>
+        </section>
+        <div id="component-groups" class="space-y-10"></div>
+        <p id="no-results" class="hidden rounded-xl border border-dashed border-base-300 p-8 text-center text-sm text-base-content/60">没有匹配的组件示例。</p>
+      </main>
+      <footer class="border-t border-base-300 bg-base-100 px-4 py-5 text-center text-xs text-base-content/45">Layui × daisyUI · Browser-native ES Modules · GitHub Pages</footer>
+    </div>
+    <div class="drawer-side z-40">
+      <label for="docs-sidebar-toggle" class="drawer-overlay" aria-label="关闭组件导航"></label>
+      <aside class="flex min-h-full w-72 flex-col border-r border-base-300 bg-base-100">
+        <div class="flex h-16 items-center border-b border-base-300 px-5">
+          <div><div class="font-bold">组件导航</div><div class="text-[10px] tracking-[0.16em] text-base-content/40">COMPONENT LIBRARY</div></div>
+        </div>
+        <nav id="component-sidebar" class="menu menu-md flex-1 gap-1 overflow-y-auto p-4" aria-label="组件分类"></nav>
+      </aside>
+    </div>
+  </div>
+  <script type="module">
+    const components = [{"id":"base","title":"基础方法测试","description":"核心工具与数据处理","href":"#/base"},{"id":"button","title":"按钮","description":"按钮样式、尺寸、状态与组合","href":"#/button"},{"id":"carousel","title":"轮播","description":"轮播内容与切换控制","href":"#/carousel"},{"id":"code","title":"代码展示","description":"代码片段、复制与语言展示","href":"#/code"},{"id":"collapse","title":"折叠面板","description":"手风琴与折叠内容","href":"#/collapse"},{"id":"colorPicker","title":"颜色选择器","description":"颜色与透明度选择","href":"#/colorPicker"},{"id":"datePicker","title":"日期选择器","description":"日期、时间与范围输入","href":"#/datePicker"},{"id":"dropdown","title":"下拉菜单","description":"触发器、菜单项与定位","href":"#/dropdown"},{"id":"esm","title":"ES Modules","description":"原生模块导入与模块入口","href":"#/esm"},{"id":"floatbar","title":"悬浮工具栏","description":"回到顶部与快捷操作","href":"#/floatbar"},{"id":"flow","title":"流加载","description":"滚动加载与分页追加","href":"#/flow"},{"id":"form","title":"表单","description":"输入、校验与提交","href":"#/form"},{"id":"i18n","title":"国际化","description":"语言切换与本地化文本","href":"#/i18n"},{"id":"layer","title":"弹层","description":"消息、对话框与抽屉","href":"#/layer"},{"id":"layout-admin","title":"管理后台布局","description":"侧栏、顶栏与内容区","href":"#/layout-admin"},{"id":"layout-grid","title":"栅格布局","description":"响应式网格与列布局","href":"#/layout-grid"},{"id":"laypage","title":"分页","description":"页码、跳转与每页条数","href":"#/laypage"},{"id":"laytpl","title":"模板引擎","description":"模板渲染与数据绑定","href":"#/laytpl"},{"id":"loader","title":"模块加载器","description":"动态模块加载流程","href":"#/loader"},{"id":"menu","title":"菜单","description":"多级菜单与选中状态","href":"#/menu"},{"id":"nav","title":"导航","description":"导航栏与下拉分组","href":"#/nav"},{"id":"popup","title":"弹出层","description":"浮层与定位","href":"#/popup"},{"id":"progress","title":"进度条","description":"任务进度与状态","href":"#/progress"},{"id":"rate","title":"评分","description":"星级评分与只读展示","href":"#/rate"},{"id":"router","title":"路由","description":"hash 路由与页面切换","href":"#/router"},{"id":"slider","title":"滑块","description":"范围值与步进控制","href":"#/slider"},{"id":"static","title":"静态资源","description":"静态展示与基础排版","href":"#/static"},{"id":"table-static","title":"静态表格","description":"只读数据表格","href":"#/table-static"},{"id":"table-test-border","title":"表格边框测试","description":"表格边框与密度","href":"#/table-test-border"},{"id":"table-test","title":"表格测试","description":"数据表格、排序与分页","href":"#/table-test"},{"id":"table","title":"数据表格","description":"列配置、数据与操作","href":"#/table"},{"id":"tabs","title":"标签页","description":"标签切换与面板内容","href":"#/tabs"},{"id":"template-pr-preview","title":"PR 预览模板","description":"Pull Request 预览页面","href":"#/template-pr-preview"},{"id":"template-release-test","title":"发布模板测试","description":"发布页面模板验证","href":"#/template-release-test"},{"id":"text-md","title":"Markdown 文本","description":"Markdown 内容展示","href":"#/text-md"},{"id":"transfer","title":"穿梭框","description":"双栏选择与搜索","href":"#/transfer"},{"id":"tree","title":"树形组件","description":"层级节点与展开收起","href":"#/tree"},{"id":"treeTable-async","title":"异步树表格","description":"异步加载树形数据","href":"#/treeTable-async"},{"id":"treeTable-crud","title":"树表格 CRUD","description":"树形数据增删改查","href":"#/treeTable-crud"},{"id":"treeTable-test-reloadData","title":"树表格重载","description":"数据刷新与重载","href":"#/treeTable-test-reloadData"},{"id":"treeTable","title":"树形表格","description":"层级表格数据","href":"#/treeTable"},{"id":"upload","title":"文件上传","description":"文件选择与上传状态","href":"#/upload"},{"id":"utils","title":"工具方法","description":"日期、格式化与辅助函数","href":"#/utils"}];
+    const groups = [{"title":"基础与核心","ids":["base","esm","loader","router","i18n","utils"]},{"title":"表单与输入","ids":["button","form","datePicker","colorPicker","slider","rate","upload"]},{"title":"数据展示","ids":["table","table-static","table-test","table-test-border","tree","treeTable","treeTable-async","treeTable-crud","treeTable-test-reloadData","transfer","laypage","progress"]},{"title":"导航与布局","ids":["menu","nav","dropdown","collapse","tabs","layout-admin","layout-grid","floatbar"]},{"title":"反馈与媒体","ids":["layer","popup","carousel","flow","code"]},{"title":"内容与模板","ids":["laytpl","static","text-md","template-pr-preview","template-release-test"]}];
+    const byId = new Map(components.map((item) => [item.id, item]));
+    const sidebar = document.querySelector('#component-sidebar');
+    const host = document.querySelector('#component-groups');
+    const makeLink = (item) => '<a class="min-w-0 py-2" href="./components/' + encodeURIComponent(item.id) + '.html"><span class="truncate">' + item.title + '</span></a>';
+    sidebar.innerHTML = groups.map((group, index) => {
+      const links = group.ids.map((id) => byId.get(id)).filter(Boolean);
+      return '<li class="menu-title mt-2"><span>' + group.title + '</span></li>' +
+        links.map((item) => '<li>' + makeLink(item) + '</li>').join('');
+    }).join('');
+    host.innerHTML = groups.map((group, index) => {
+      const links = group.ids.map((id) => byId.get(id)).filter(Boolean);
+      return '<section id="group-' + index + '" class="scroll-mt-24">' +
+        '<div class="mb-4 flex items-end justify-between gap-3"><div><h2 class="text-xl font-bold">' + group.title + '</h2><p class="mt-1 text-xs text-base-content/50">' + links.length + ' 个示例</p></div><span class="badge badge-ghost">' + String(index + 1).padStart(2, '0') + '</span></div>' +
+        '<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">' +
+        links.map((item) => '<a data-component-card data-search="' + (item.title + ' ' + item.description + ' ' + item.id).toLocaleLowerCase() + '" href="./components/' + encodeURIComponent(item.id) + '.html" class="card border border-base-300 bg-base-100 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"><div class="card-body gap-2 p-5"><div class="flex items-center justify-between gap-2"><h3 class="font-bold">' + item.title + '</h3><span class="text-xs text-base-content/35">↗</span></div><p class="text-sm leading-6 text-base-content/60">' + item.description + '</p><div class="mt-2 text-xs font-semibold text-primary">打开独立示例 →</div></div></a>').join('') +
+        '</div></section>';
+    }).join('');
+    const search = document.querySelector('#component-search');
+    const filter = () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      document.querySelectorAll('[data-component-card]').forEach((card) => {
+        const show = card.dataset.search.includes(query);
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      host.querySelectorAll('section').forEach((section) => {
+        section.hidden = !section.querySelector('[data-component-card]:not([hidden])');
+      });
+      document.querySelector('#no-results').classList.toggle('hidden', visible > 0);
+    };
+    search.addEventListener('input', filter);
+    document.addEventListener('keydown', (event) => {
+      const target = event.target;
+      const editing = target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if (event.key === '/' && !editing) { event.preventDefault(); search.focus(); }
+      if (event.key === 'Escape' && target === search) { search.value = ''; filter(); search.blur(); }
+    });
+    document.querySelectorAll('#component-sidebar a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const toggle = document.querySelector('#docs-sidebar-toggle');
+        if (window.matchMedia('(max-width: 1023px)').matches) toggle.checked = false;
+      });
+    });
+  </script>
+</body>
+</html>
