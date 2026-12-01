@@ -147,6 +147,7 @@ export class DatePicker extends Component {
     const $host = options.$elem;
     const nativeHost = $host.is('input');
 
+    this.$nativeHost = $host.is('input') ? $host : null;
     this.$root = $('<div class="lay-date-picker-native">')
       .attr('data-lay-component', 'datePicker');
 
@@ -253,6 +254,9 @@ export class DatePicker extends Component {
   }
 
   destroy() {
+    if (this.$nativeHost?.length && this.$root?.length) {
+      this.$root.before(this.$nativeHost);
+    }
     this.$root?.remove();
     super.destroy();
   }
