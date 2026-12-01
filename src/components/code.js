@@ -4,7 +4,6 @@
  * Syntax highlighting can be provided by an external highlighter through
  * options.codeRender; no legacy Layui icon font or code widget CSS is used.
  */
-import { lay } from '../core/lay.js';
 import { $ } from 'jquery';
 
 const defaults = {
