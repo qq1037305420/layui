@@ -61,7 +61,7 @@ export class Rate extends Component {
     }
 
     this.$rootElem = $rating;
-    this.$textElem = $('<output class="lay-rating-value">');
+    this.$textElem = $('<output class="label-text-alt text-sm ms-2">');
     if (options.text) {
       this.$textElem.text(options.setText?.(value) ?? value);
     }
