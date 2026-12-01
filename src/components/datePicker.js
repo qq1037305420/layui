@@ -177,7 +177,7 @@ export class DatePicker extends Component {
     const nativeHost = $host.is('input');
 
     this.$nativeHost = $host.is('input') ? $host : null;
-    this.$root = $('<div class="lay-date-picker-native">').attr(
+    this.$root = $('<div class="flex flex-wrap items-center gap-2">').attr(
       'data-lay-component',
       'datePicker',
     );
