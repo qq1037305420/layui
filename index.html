@@ -892,7 +892,7 @@ report('carousel', () =>
             });
           });
 
-          routeCarousel.addEventListener('scrollend', () => {
+          routeCarousel.addEventListener('scroll', () => {
             const nearest = Math.round(routeCarousel.scrollLeft / routeCarousel.clientWidth);
             if (nearest >= 0 && nearest < slides.length && nearest !== activeSlide) {
               activeSlide = nearest;
