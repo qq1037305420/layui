@@ -330,8 +330,8 @@ export class Tabs extends Component {
     let $panels = $root.children('.tabs-panels');
 
     if (!$header.length) {
-      const $oldHeader = $root.children('.lay-tabs-header').first();
-      const $oldPanels = $root.children('.lay-tabs-body').first();
+      const $oldHeader = $root.children('.').first();
+      const $oldPanels = $root.children('.').first();
       if ($oldHeader.length) {
         $header = $('<div class="tabs tabs-border" role="tablist">');
         $oldHeader.children().each((index, elem) => {
