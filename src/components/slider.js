@@ -57,7 +57,7 @@ export class Slider extends Component {
       );
     }
 
-    const $root = $('<div class="lay-slider-native">').attr(
+    const $root = $('<div class="flex items-center gap-3">').attr(
       'data-orientation',
       options.type === 'vertical' ? 'vertical' : 'horizontal',
     );
@@ -93,7 +93,7 @@ export class Slider extends Component {
       $root.append($range);
     });
 
-    this.$valueOutput = $('<output class="lay-slider-value">');
+    this.$valueOutput = $('<output class="whitespace-nowrap">');
     if (options.tips || options.tipsAlways) {
       $root.append(this.$valueOutput);
     }
