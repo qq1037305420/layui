@@ -360,6 +360,18 @@ export class Popup extends Component {
 
     this.#applyRootElemAttrs();
 
+    // Popup is mounted under body rather than inside a daisyUI .dropdown
+    // wrapper, so daisyUI's scoped .dropdown-content positioning rule does
+    // not apply. Apply Floating UI's required absolute positioning ourselves
+    // before the first position calculation to keep the panel out of document
+    // flow (otherwise opening it increases the page height).
+    $rootElem.css({
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      zIndex: 1000,
+    });
+
     // 移除可能存在的旧的箭头元素
     $rootElem.children(`.${CONST.ELEM_ARROW}`).remove();
 
