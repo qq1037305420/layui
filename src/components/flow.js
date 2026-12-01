@@ -1,9 +1,7 @@
 /**
  * flow
- * 流加载组件
+ * Infinite loading based on native IntersectionObserver and daisyUI controls.
  */
-
-import { loader } from '../core/loader.js';
 import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
 import { Component } from '../core/component.js';
@@ -11,228 +9,159 @@ import { Component } from '../core/component.js';
 export class Flow extends Component {
   static componentName = 'flow';
 
-  static get CONST() {
-    return {
-      ...super.CONST,
-      ELEM_LOAD:
-        '<i class="lay-anim lay-anim-rotate lay-anim-loop lay-icon lay-icon-loading-1"></i>',
-      ELEM_MORE: 'lay-flow-more',
-    };
-  }
+  static options = {
+    elem: '[data-lay-component="flow"]',
+    mb: 50,
+    isAuto: true,
+    moreText: '',
+    end: '',
+    direction: 'bottom',
+    scrollElem: null,
+    isLazyimg: false,
+  };
 
-  // 渲染
   render() {
     const options = this.options;
-    const Constructor = this.constructor;
+    const $root = options.$elem;
+    if (!$root.length) return;
 
-    let page = 0;
-    let locked;
-    let finished;
+    this.page = 0;
+    this.locked = false;
+    this.finished = false;
+    this.$rootElem = $root.attr('data-lay-component', 'flow');
+    this.$sentinel = $('<div class="lay-flow-sentinel" aria-live="polite">');
+    this.$moreButton = $('<button type="button" class="btn btn-ghost">');
+    this.$status = $('<span class="lay-flow-status">');
+    this.$sentinel.append(this.$status, this.$moreButton);
 
-    const $elem = options.$elem;
-    if (!$elem[0]) return;
+    if (options.direction === 'top') $root.prepend(this.$sentinel);
+    else $root.append(this.$sentinel);
 
-    const scrollElem = $(options.scrollElem || document); // 滚动条所在元素
-    const threshold = 'mb' in options ? options.mb : 50; // 临界距离
-    const isAuto = 'isAuto' in options ? options.isAuto : true; // 否自动滚动加载
-    const moreText = options.moreText || i18n.$t('flow.loadMore'); // 手动加载时，加载更多按钮文案
-    const endText = options.end || i18n.$t('flow.noMore'); // “末页”显示文案
-    const direction = options.direction || 'bottom';
-    const isTop = direction === 'top';
+    this.$moreButton.on('click', () => this.#loadNext());
+    this.#setIdle();
 
-    // 滚动条所在元素是否为 document
-    const notDocument = options.scrollElem && options.scrollElem !== document;
+    const scrollRoot = options.scrollElem && options.scrollElem !== document
+      ? $(options.scrollElem)[0]
+      : null;
 
-    // 加载更多
-    const ELEM_TEXT = `<cite>${moreText}</cite>`;
-    const $more = $(
-      `<div class="${CONST.ELEM_MORE}"><a href="javascript:;">${ELEM_TEXT}</a></div>`,
+    this.observer?.disconnect();
+    this.observer = null;
+    if (options.isAuto && 'IntersectionObserver' in window) {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            this.#loadNext();
+          }
+        },
+        {
+          root: scrollRoot,
+          rootMargin: (Number(options.mb) || 50) + 'px',
+          threshold: 0,
+        },
+      );
+      this.observer.observe(this.$sentinel[0]);
+    }
+  }
+
+  destroy() {
+    this.observer?.disconnect();
+    this.$sentinel?.remove();
+    super.destroy();
+  }
+
+  #setIdle() {
+    if (this.finished) {
+      this.$moreButton
+        .prop('disabled', true)
+        .text(this.options.end || i18n.$t('flow.noMore'));
+      this.$status.empty();
+      return;
+    }
+
+    this.$moreButton
+      .prop('disabled', false)
+      .text(this.options.moreText || i18n.$t('flow.loadMore'));
+    this.$status.empty();
+  }
+
+  #setLoading() {
+    this.$moreButton.prop('disabled', true).text(i18n.$t('flow.loading'));
+    this.$status.empty().append(
+      $('<span class="loading loading-spinner loading-sm" aria-label="Loading">'),
     );
+  }
 
-    $elem.find('.' + CONST.ELEM_MORE).remove(); // 清除旧的「加载更多」元素
-    $elem[isTop ? 'prepend' : 'append']($more);
+  #loadNext() {
+    if (this.locked || this.finished) return;
+    this.locked = true;
+    this.#setLoading();
+    const page = ++this.page;
+    const next = (content, status) => {
+      const html = content?.jquery ? content : $(content);
+      if (this.options.direction === 'top') {
+        this.$sentinel.after(html);
+      } else {
+        this.$sentinel.before(html);
+      }
 
-    // 加载下一个元素
-    const next = function (content, status) {
-      const scrollHeightStart = notDocument
-        ? scrollElem.prop('scrollHeight')
-        : document.documentElement.scrollHeight;
-      const scrollTopStart = scrollElem.scrollTop();
+      this.finished = status === 0 || status === true;
+      this.locked = false;
+      this.#setIdle();
 
-      $more[isTop ? 'after' : 'before'](content);
-      status = status == 0 ? true : null;
-      status ? $more.html(endText) : $moreBtn.html(ELEM_TEXT);
-      finished = status;
-      locked = null;
-
-      // 如果允许图片懒加载
-      if (options.isLazyimg) {
-        Constructor.lazyimg({
-          elem: $elem.find('img[lay-src]'),
-          scrollElem: options.scrollElem,
-          direction: options.direction,
-          id: options.id,
+      if (this.options.isLazyimg) {
+        Flow.lazyimg({
+          elem: this.options.$elem.find('img[lay-src]'),
+          scrollElem: this.options.scrollElem,
+          id: this.options.id,
         });
       }
 
-      if (isTop) {
-        const scrollHeightEnd = notDocument
-          ? scrollElem.prop('scrollHeight')
-          : document.documentElement.scrollHeight;
-        if (page === 1) {
-          // 首次渲染后滑动到底部
-          scrollElem.scrollTop(scrollHeightEnd);
-        } else if (page > 1) {
-          const nextElementHeight = scrollHeightEnd - scrollHeightStart;
-          scrollElem.scrollTop(scrollTopStart + nextElementHeight);
-        }
-      }
+      this.options.onNext?.({ instance: this, options: this.options, page });
     };
-    const $moreBtn = $more.find('a');
 
-    // 触发请求
-    const done = function fn() {
-      locked = true;
-      $moreBtn.html(CONST.ELEM_LOAD);
-      options.done?.({ instance: this, options, page: ++page, next });
-      return fn.bind(this);
-    }.apply(this);
-
-    // 不自动滚动加载
-    $moreBtn.on('click', function () {
-      if (finished) return;
-      locked || done();
-    });
-
-    if (!isAuto) return this;
-
-    // 实例级事件命名空间
-    const scopedNamespace = `${CONST.EVENT_NAMESPACE}_${options.id}`;
-
-    // 滚动条滚动事件
-    let timer;
-    const scrollEventName = `scroll${scopedNamespace}`;
-    scrollElem.off(scrollEventName).on(scrollEventName, function () {
-      const $this = $(this);
-      const top = $this.scrollTop();
-
-      if (timer) clearTimeout(timer);
-
-      // 如果已经结束，或者元素处于隐藏状态，则不执行滚动加载
-      if (finished || !$elem.width()) return;
-
-      timer = setTimeout(function () {
-        // 计算滚动所在容器的可视高度
-        const height = notDocument ? $this.height() : $(window).height();
-
-        // 计算滚动所在容器的实际高度
-        const scrollHeight = notDocument
-          ? $this.prop('scrollHeight')
-          : document.documentElement.scrollHeight;
-
-        // 临界点
-        if (
-          !isTop ? scrollHeight - top - height <= threshold : top <= threshold
-        ) {
-          locked || done();
-        }
-      }, 100);
+    this.options.done?.({
+      instance: this,
+      options: this.options,
+      page,
+      next,
     });
   }
 
-  // 图片懒加载
-  static lazyimg(options) {
-    options = options || {};
+  static lazyimg(options = {}) {
+    const $images = options.elem
+      ? $(options.elem)
+      : $(options.scrollElem || document).find('img[lay-src]');
 
-    const scrollElem = $(options.scrollElem || document); // 滚动条所在元素
-    const elem = options.elem || 'img';
-    const direction = options.direction || 'bottom';
-    const isTop = direction === 'top';
-    let index = 0;
+    const load = (image) => {
+      const src = image.getAttribute('lay-src');
+      if (!src) return;
+      image.src = src;
+      image.loading = 'lazy';
+      image.removeAttribute('lay-src');
+    };
 
-    // 滚动条所在元素是否为 document
-    const notDocument = options.scrollElem && options.scrollElem !== document;
+    if (!('IntersectionObserver' in window)) {
+      $images.each((_, image) => load(image));
+      return () => {};
+    }
 
-    // 显示图片
-    const render = (function fn(othis) {
-      const $elem = $(elem);
+    const root = options.scrollElem && options.scrollElem !== document
+      ? $(options.scrollElem)[0]
+      : null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          load(entry.target);
+          observer.unobserve(entry.target);
+        });
+      },
+      { root, rootMargin: '100px' },
+    );
 
-      // 计算滚动所在容器的可视高度
-      const height = notDocument ? scrollElem.height() : $(window).height();
-      const start = scrollElem.scrollTop();
-      const end = start + height;
-
-      const show = function (item) {
-        const elemTop = notDocument
-          ? (function () {
-              return item.offset().top - scrollElem.offset().top + start;
-            })()
-          : item.offset().top;
-
-        /* 始终只加载在当前屏范围内的图片 */
-        if (
-          (isTop ? elemTop + item.height() : elemTop) >= start &&
-          elemTop <= end
-        ) {
-          if (item.attr('lay-src')) {
-            const src = item.attr('lay-src');
-            loader.image(src, {
-              success() {
-                const next = $elem.eq(index);
-                item.attr('src', src).removeAttr('lay-src');
-
-                /* 当前图片加载就绪后，检测下一个图片是否在当前屏 */
-                next[0] && fn(next);
-                index++;
-              },
-              error() {
-                item.removeAttr('lay-src');
-              },
-            });
-          }
-        }
-      };
-
-      if (othis) {
-        show(othis);
-      } else {
-        // 计算未加载过的图片
-        for (let i = 0; i < $elem.length; i++) {
-          const item = $elem.eq(i);
-          const elemTop = notDocument
-            ? (function () {
-                return item.offset().top - scrollElem.offset().top + start;
-              })()
-            : item.offset().top;
-
-          show(item);
-          index = i;
-
-          // 如果图片的 top 坐标，超出了当前屏，则终止后续图片的遍历
-          if (elemTop > end) break;
-        }
-      }
-
-      return fn;
-    })();
-
-    // 滚动事件
-    let timer;
-    const id = options.id || '';
-    const scopedNamespace = `${CONST.EVENT_NAMESPACE}_lazyimg_${id}`;
-    const scrollEventName = `scroll${scopedNamespace}`;
-
-    scrollElem.off(scrollEventName).on(scrollEventName, function () {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(function () {
-        render();
-      }, 50);
-    });
-
-    return render;
+    $images.each((_, image) => observer.observe(image));
+    return () => observer.disconnect();
   }
 }
-
-const CONST = Flow.CONST;
 
 export { Flow as flow };
