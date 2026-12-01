@@ -303,7 +303,56 @@ function demoFor(route) {
   if (id.includes('collapse')) return `<div class="join join-vertical w-full"><div class="collapse collapse-arrow join-item border border-base-300"><input type="radio" name="route-collapse" checked><div class="collapse-title font-semibold">组件 API</div><div class="collapse-content text-sm">保留配置、实例与事件接口。</div></div><div class="collapse collapse-arrow join-item border border-base-300"><input type="radio" name="route-collapse"><div class="collapse-title font-semibold">视觉层</div><div class="collapse-content text-sm">统一使用 daisyUI 与原生 HTML。</div></div></div>`;
   if (id.includes('transfer')) return `<div class="grid grid-cols-2 gap-3 max-w-xl"><div class="rounded-box border border-base-300 p-3"><b>可选项</b><label class="label cursor-pointer"><span>HTML</span><input type="checkbox" class="checkbox" checked></label><label class="label cursor-pointer"><span>CSS</span><input type="checkbox" class="checkbox"></label></div><div class="rounded-box border border-base-300 p-3"><b>已选择</b><p class="mt-3 text-sm">JavaScript</p></div></div>`;
   if (id.includes('upload')) return `<div class="flex flex-wrap items-center gap-3"><input id="route-file" type="file" class="file-input file-input-bordered w-full max-w-sm"><span id="file-name" class="text-sm opacity-70">尚未选择文件</span></div>`;
-  if (id.includes('carousel')) return `<div class="space-y-3"><div id="route-carousel" class="carousel w-full overflow-x-auto rounded-box scroll-smooth snap-x snap-mandatory"><div class="carousel-item w-full shrink-0 snap-start"><div class="grid h-40 w-full place-items-center bg-primary text-2xl font-bold text-primary-content">Slide 1</div></div><div class="carousel-item w-full shrink-0 snap-start"><div class="grid h-40 w-full place-items-center bg-secondary text-2xl font-bold text-secondary-content">Slide 2</div></div><div class="carousel-item w-full shrink-0 snap-start"><div class="grid h-40 w-full place-items-center bg-accent text-2xl font-bold text-accent-content">Slide 3</div></div></div><div class="flex items-center justify-center gap-2"><button type="button" class="btn btn-sm btn-primary" data-carousel-index="0">1</button><button type="button" class="btn btn-sm" data-carousel-index="1">2</button><button type="button" class="btn btn-sm" data-carousel-index="2">3</button><span class="ml-2 text-xs opacity-60">自动播放 · 悬停暂停</span></div></div>`;
+  if (id.includes('carousel')) return `<div class="space-y-3">
+    <div id="route-carousel-stage" class="relative overflow-hidden rounded-2xl border border-base-300 bg-neutral shadow-xl" role="region" aria-roledescription="carousel" aria-label="组件特性轮播">
+      <div id="route-carousel" class="carousel w-full overflow-x-auto scroll-smooth snap-x snap-mandatory" tabindex="0">
+        <section class="carousel-item w-full shrink-0 snap-start" aria-label="第 1 张，共 3 张">
+          <div class="hero min-h-72 bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-700 text-white md:min-h-96">
+            <div class="hero-content w-full justify-start px-12 py-12 md:px-20">
+              <div class="max-w-2xl">
+                <div class="mb-4 flex flex-wrap gap-2"><span class="badge badge-outline border-white/40 text-white">01 / NATIVE WEB</span><span class="badge badge-success">原生模块</span></div>
+                <h2 class="text-3xl font-black leading-tight tracking-tight sm:text-5xl">从组件，到原生体验。</h2>
+                <p class="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base">保留熟悉的 Layui API，用原生 HTML 与浏览器能力驱动交互，让页面更轻、更直接。</p>
+                <div class="mt-7 flex flex-wrap gap-2"><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">HTML</span><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">ES Modules</span><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">Browser APIs</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="carousel-item w-full shrink-0 snap-start" aria-label="第 2 张，共 3 张">
+          <div class="hero min-h-72 bg-gradient-to-br from-cyan-950 via-teal-900 to-emerald-700 text-white md:min-h-96">
+            <div class="hero-content w-full justify-start px-12 py-12 md:px-20">
+              <div class="max-w-2xl">
+                <div class="mb-4 flex flex-wrap gap-2"><span class="badge badge-outline border-white/40 text-white">02 / DESIGN SYSTEM</span><span class="badge badge-success">daisyUI 5</span></div>
+                <h2 class="text-3xl font-black leading-tight tracking-tight sm:text-5xl">一致的视觉，顺手的交互。</h2>
+                <p class="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base">按钮、表单、导航与反馈统一由 daisyUI 主题体系呈现，组件行为仍由 Layui API 组织。</p>
+                <div class="mt-7 flex flex-wrap gap-2"><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">Themes</span><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">Accessible</span><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">Responsive</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="carousel-item w-full shrink-0 snap-start" aria-label="第 3 张，共 3 张">
+          <div class="hero min-h-72 bg-gradient-to-br from-fuchsia-950 via-violet-900 to-indigo-700 text-white md:min-h-96">
+            <div class="hero-content w-full justify-start px-12 py-12 md:px-20">
+              <div class="max-w-2xl">
+                <div class="mb-4 flex flex-wrap gap-2"><span class="badge badge-outline border-white/40 text-white">03 / ZERO BUILD</span><span class="badge badge-success">No Bundle</span></div>
+                <h2 class="text-3xl font-black leading-tight tracking-tight sm:text-5xl">打开浏览器，就是运行时。</h2>
+                <p class="mt-4 max-w-xl text-sm leading-7 text-white/75 sm:text-base">通过 importmap 直接加载 ES Modules，无需打包流程，也不需要额外的开发服务器构建步骤。</p>
+                <div class="mt-7 flex flex-wrap gap-2"><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">Import Maps</span><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">GitHub Pages</span><span class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold">Zero Build</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <button type="button" class="btn btn-circle btn-lg absolute left-3 top-1/2 z-20 -translate-y-1/2 border-white/20 bg-black/35 text-white shadow-lg backdrop-blur hover:bg-black/60" data-carousel-prev aria-label="上一张">❮</button>
+      <button type="button" class="btn btn-circle btn-lg absolute right-3 top-1/2 z-20 -translate-y-1/2 border-white/20 bg-black/35 text-white shadow-lg backdrop-blur hover:bg-black/60" data-carousel-next aria-label="下一张">❯</button>
+      <div class="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/25 px-3 py-2 backdrop-blur" aria-label="轮播分页">
+        <button type="button" class="h-2.5 w-7 rounded-full bg-white transition-all" data-carousel-index="0" aria-label="转到第 1 张" aria-current="true"></button>
+        <button type="button" class="h-2.5 w-2.5 rounded-full bg-white/55 transition-all" data-carousel-index="1" aria-label="转到第 2 张" aria-current="false"></button>
+        <button type="button" class="h-2.5 w-2.5 rounded-full bg-white/55 transition-all" data-carousel-index="2" aria-label="转到第 3 张" aria-current="false"></button>
+      </div>
+    </div>
+    <p class="flex items-center justify-center gap-2 text-xs text-base-content/50"><span class="inline-block size-1.5 rounded-full bg-success"></span>自动播放 · 悬停或聚焦时暂停 · 支持触摸滑动</p>
+  </div>`;
   if (id.includes('router')) return `<div class="alert alert-info">当前路由：<code id="current-route"></code></div><p class="mt-3 text-sm">点击左侧任意页面，地址栏 hash 会同步变化；GitHub Pages 可直接使用。</p>`;
   if (id.includes('i18n')) return `<div class="flex items-center gap-3"><select id="locale-select" class="select select-bordered"><option value="zh-CN">简体中文</option><option value="en-US">English</option><option value="ja-JP">日本語</option></select><span id="locale-output" class="badge badge-outline">你好，世界</span></div>`;
   if (id.includes('dropdown') || id.includes('menu') || id.includes('nav')) return `<div class="dropdown"><div tabindex="0" role="button" class="btn btn-primary">打开菜单</div><ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-10 w-52 p-2 shadow"><li><a>菜单项一</a></li><li><a>菜单项二</a></li><li><a>菜单项三</a></li></ul></div>`;
