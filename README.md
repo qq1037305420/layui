@@ -41,7 +41,7 @@ python -m http.server 8000
 </script>
 
 <script type="module">
-  import { form, layer, table } from "./src/index.js";
+  import { form } from "./src/components/form.js";
   form.render();
 </script>
 ```
