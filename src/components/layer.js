@@ -36,10 +36,9 @@ const toElement = (value) => {
 };
 
 const appendContent = ($target, content) => {
-  const elem = toElement(content);
-  if (elem) {
-    $target.append(elem);
-  } else if (content?.jquery) {
+  if (content?.jquery) {
+    $target.append(content);
+  } else if (content?.nodeType) {
     $target.append(content);
   } else {
     $target.html(content == null ? '' : String(content));
@@ -128,7 +127,7 @@ const layer = {
       const header = document.createElement('header');
       header.className = 'modal-title';
       const heading = document.createElement('h3');
-      heading.className = 'font-bold text-lg';
+      heading.className = 'layui-modal-heading';
       heading.innerHTML = String(title);
       header.append(heading);
 
@@ -287,6 +286,9 @@ const layer = {
   load(icon, options = {}) {
     const config = {
       ...options,
+      title: false,
+      btn: false,
+      closeBtn: false,
       time: 0,
       shade: false,
       content: '<span class="loading loading-spinner loading-lg" aria-label="Loading"></span>',
