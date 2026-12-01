@@ -657,17 +657,17 @@ lay.getStyle = function (node, name) {
  * @example
  * ```
  * <style id="test">
- *   .lay-card{
+ *   .card{
  *     color: #000;
  *   }
- *   .lay-btn-success{
+ *   .btn-success{
  *     color: green;
  *   }
  * </style>
  *
  * lay.getStyleRules($('#test')[0], function(rule, index){
- *   if(rule.selectorText === '.lay-card'){
- *     console.log(index, rule.cssText) // 0 '.lay-card{color: #000}'
+ *   if(rule.selectorText === '.card'){
+ *     console.log(index, rule.cssText) // 0 '.card{color: #000}'
  *     rule.style.color = '#EEE';
  *     return true; // 终止遍历
  *   }
