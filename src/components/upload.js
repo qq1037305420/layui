@@ -4,7 +4,6 @@
  */
 import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
-import { openWindow } from '../utils/browser.js';
 import { Component } from '../core/component.js';
 import { layer } from './layer.js';
 
