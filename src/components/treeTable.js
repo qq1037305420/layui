@@ -188,6 +188,10 @@ class TreeTableInstance {
     return this.options;
   }
 
+  refresh() {
+    return this.#refresh();
+  }
+
   getData(isSimpleData = false) {
     if (!isSimpleData) return this.originalData;
     const flat = [];
@@ -324,6 +328,14 @@ class TreeTableInstance {
     return table.checkStatus(this.id);
   }
 
+  checkAllNodes(checked = true) {
+    walkTree(this.originalData, this.names, (node) => {
+      node.LAY_CHECKED = Boolean(checked);
+    });
+    this.#refresh();
+    return this;
+  }
+
   sort(field, type = 'asc') {
     const compare = (a, b) => {
       const left = a[field];
@@ -360,7 +372,7 @@ class TreeTableInstance {
     this.$host?.off('.lay-tree-table-' + this.id);
     instances.delete(this.id);
     table.cache[this.id] = [];
-    this.tableInstance?.dispose?.();
+    table.destroy(this.id);
   }
 }
 
@@ -441,12 +453,7 @@ export const treeTable = {
     return instances.get(id)?.checkStatus() || table.checkStatus(id);
   },
   checkAllNodes(id, checked = true) {
-    const instance = instances.get(id);
-    if (!instance) return;
-    walkTree(instance.originalData, instance.names, (node) => {
-      node.LAY_CHECKED = Boolean(checked);
-    });
-    instance.#refresh;
+    return instances.get(id)?.checkAllNodes(checked);
   },
   sort(id, field, type) {
     return instances.get(id)?.sort(field, type);
@@ -459,9 +466,6 @@ export const treeTable = {
     instance.expanded.delete(String(nodeId));
     return instance.expandNode({ id: nodeId, expandFlag: true });
   },
-  getNodeByIdData(id, dataId) {
-    return instances.get(id)?.getNodeById(dataId);
-  },
-};
+  };
 
 export { treeTable as treeTableApi };
