@@ -1,9 +1,9 @@
 /**
  * Layui native browser stylesheet.
  *
- * daisyUI 5 ships precompiled CSS for no-build projects. No PostCSS, Tailwind
- * CLI, Rollup, or browser-side Tailwind Play CDN is required for component
- * styles. Keep this import first so the browser processes the remote sheet.
+ * daisyUI 5 ships precompiled component CSS. Tailwind's browser runtime
+ * provides utility classes without a local build step. Load this stylesheet
+ * after the daisyUI CDN stylesheet in the document head.
  */
 @import url('https://cdn.jsdelivr.net/npm/daisyui@5');
 @import url('./daisyui.css');
