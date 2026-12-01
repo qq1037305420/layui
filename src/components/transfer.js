@@ -148,8 +148,9 @@ export class Transfer extends Component {
   }
 
   #syncValue() {
+    // Search only changes visibility; it must never remove selected values.
     this.options.value = this.$panels[1]
-      .list.children('li:visible')
+      .list.children('li')
       .map((_, item) => String($(item).find('input').val()))
       .get();
     return this;
