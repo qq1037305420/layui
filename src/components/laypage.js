@@ -62,7 +62,7 @@ export class Laypage extends Component {
 
     const templates = {
       count: () =>
-        $('<span class="flex flex-wrap items-center gap-3-count">').text(
+        $('<span class="text-sm opacity-70">').text(
           i18n.$t('laypage.total', { total: options.count }),
         ),
       prev: () =>
@@ -74,7 +74,7 @@ export class Laypage extends Component {
         ),
       page: () => this.#pages(totalPages),
       simplePage: () =>
-        $('<span class="flex flex-wrap items-center gap-3-simple">').text(
+        $('<span class="text-sm opacity-70">').text(
           options.current + ' / ' + totalPages,
         ),
       next: () =>
@@ -209,7 +209,7 @@ export class Laypage extends Component {
   }
 
   #jumpControl(totalPages) {
-    const $wrapper = $('<label class="flex flex-wrap items-center gap-3-jump">');
+    const $wrapper = $('<label class="label flex items-center gap-2" data-pagination-jump>');
     const $input = $(
       '<input class="input input-bordered input-sm" type="number" min="1">',
     )
@@ -242,11 +242,11 @@ export class Laypage extends Component {
     });
 
     const jumpFromInput = () => {
-      const value = Number($root.find('.flex flex-wrap items-center gap-3-jump input').val());
+      const value = Number($root.find('.label flex items-center gap-2 input').val());
       if (value >= 1) this.jump(value);
     };
-    $root.on('click' + namespace, '.flex flex-wrap items-center gap-3-jump button', jumpFromInput);
-    $root.on('keydown' + namespace, '.flex flex-wrap items-center gap-3-jump input', (event) => {
+    $root.on('click' + namespace, '.label flex items-center gap-2 button', jumpFromInput);
+    $root.on('keydown' + namespace, '.label flex items-center gap-2 input', (event) => {
       if (event.key === 'Enter') jumpFromInput();
     });
     $root.on('click' + namespace, '[data-refresh]', () => {
