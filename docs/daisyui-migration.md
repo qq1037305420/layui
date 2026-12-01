@@ -1,55 +1,57 @@
-# Layui + daisyUI migration
+# Layui native ESM + daisyUI rewrite
 
-## Goal
+## Direction
 
-Replace the built-in visual layer of every Layui component with daisyUI/Tailwind
-styling while preserving the existing public JavaScript API and component
-behavior. The migration is additive until compatibility and visual parity are
-verified; the default `main` branch and legacy stylesheet remain untouched.
+The UI layer is being replaced, not adapted. New component implementations
+create native HTML and daisyUI component structures directly. Old Layui widget
+markup and CSS are not the target rendering layer.
 
-## Architecture
+The public Layui JavaScript API remains the compatibility boundary: exported
+names, major method signatures, configuration keys, event names, callbacks and
+return-value semantics are retained where practical. This does not mean the old
+DOM structure, CSS selectors, skins or visual behaviors are kept.
 
-- Keep `src/core/**`, component public methods, events, options, lifecycle,
-  data handling, validation, upload, and table behavior as the compatibility
-  contract.
-- Introduce an opt-in stylesheet entry at `src/css/daisyui.css`, built
-  independently as `dist/css/daisyui.css`.
-- Migrate component render templates to semantic daisyUI classes in small
-  groups, retaining Layui structural/data attributes and selectors required
-  by existing behavior.
-- Do not remove legacy styles or selectors until the corresponding component
-  passes API, interaction, accessibility, and visual regression tests.
-- Components requiring behavior not supplied by daisyUI (date/time picker,
-  tree, transfer, upload, table data operations, color picker, layer lifecycle)
-  retain or receive dedicated JavaScript behavior; daisyUI supplies their
-  visual primitives.
+## Runtime architecture
 
-## Compatibility rules
+- Browser-native ES modules loaded from `src/index.js`.
+- Consumers use `<script type="module">` and an `importmap` for bare imports.
+- daisyUI 5 is loaded from its precompiled no-build CDN stylesheet.
+- The package ships source modules and CSS directly; no Rollup, PostCSS,
+  Tailwind CLI or `dist/` bundle is generated.
+- The legacy widget styles are no longer imported by the new CSS entry.
+- Native form controls stay native; the form module does not build proxy select,
+  checkbox or radio widgets.
 
-1. Preserve module exports, method signatures, event names, callback order,
-   configuration keys, DOM data attributes, and documented return values.
-2. Keep stable Layui classes used as JS hooks. Add daisyUI classes alongside
-   them rather than renaming hooks.
-3. Keep the existing CSS entry and build untouched during migration.
-4. Add tests for each component before removing its old visual implementation.
-5. Avoid a global Tailwind preflight reset from leaking into host applications;
-   review/reset strategy before declaring the theme production-ready.
+## Compatibility boundary
 
-## Migration order
+Keep Layui JavaScript API contracts where possible, including `form.render()`,
+`form.val()`, `form.getValue()`, `form.verify()`, `form.validate()` and
+`form.on()`. The appearance and DOM contract are intentionally replaced.
+Applications that depended on undocumented `.lay-*` widget markup or CSS
+selectors must move to daisyUI classes and native HTML.
 
-1. Build/tooling and opt-in theme entry.
-2. Shared primitives: buttons, inputs, select, checkbox, radio, badges,
-   alerts, loading and popup primitives.
-3. Form, tabs, menu/navigation, breadcrumb, collapse and progress.
-4. Layer/dialog, dropdown, pagination and carousel.
-5. Table/tree table, tree, transfer, upload and date/color pickers.
-6. Remaining components, visual regression coverage, documentation and release.
+## Component rewrite order
+
+1. Forms and shared native controls.
+2. Dialog/layer, dropdown and popup.
+3. Buttons, menus, navigation, tabs and breadcrumbs.
+4. Pagination, progress, rate, slider and carousel.
+5. Table and tree table.
+6. Tree, transfer and upload.
+7. Date/time picker, color picker and remaining components.
+
+Every component is rewritten around daisyUI classes and native browser
+interaction. Features daisyUI does not implement (data operations, file upload,
+date calculations, tree state, sorting, filtering, pagination and positioning)
+remain JavaScript responsibilities.
 
 ## Status
 
-- [x] Create isolated feature branch.
-- [x] Add opt-in daisyUI stylesheet entry and dedicated PostCSS config.
-- [ ] Install dependencies and verify the dedicated CSS build in CI.
-- [ ] Add component compatibility and visual parity tests.
-- [ ] Migrate all component templates and styles.
-- [ ] Publish migration and usage documentation.
+- [x] Isolated feature branch.
+- [x] Replace bundle entry with native ESM package exports.
+- [x] Remove compilation scripts from the package workflow.
+- [x] Add no-build daisyUI stylesheet entry.
+- [x] Replace the legacy form widget renderer with native controls.
+- [ ] Rewrite the remaining component modules and templates.
+- [ ] Add browser-level API and interaction tests.
+- [ ] Verify the full example page in supported browsers.
