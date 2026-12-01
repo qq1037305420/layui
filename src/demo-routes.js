@@ -394,10 +394,12 @@ function demoFor(route) {
       </div>
       <button type="button" class="btn btn-circle btn-lg absolute left-3 top-1/2 z-20 -translate-y-1/2 border-white/20 bg-black/35 text-white shadow-lg backdrop-blur hover:bg-black/60" data-carousel-prev aria-label="上一张">❮</button>
       <button type="button" class="btn btn-circle btn-lg absolute right-3 top-1/2 z-20 -translate-y-1/2 border-white/20 bg-black/35 text-white shadow-lg backdrop-blur hover:bg-black/60" data-carousel-next aria-label="下一张">❯</button>
-      <div class="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/25 px-3 py-2 backdrop-blur" aria-label="轮播分页">
-        <button type="button" class="h-2.5 w-7 rounded-full bg-white transition-all" data-carousel-index="0" aria-label="转到第 1 张" aria-current="true"></button>
-        <button type="button" class="h-2.5 w-2.5 rounded-full bg-white/55 transition-all" data-carousel-index="1" aria-label="转到第 2 张" aria-current="false"></button>
-        <button type="button" class="h-2.5 w-2.5 rounded-full bg-white/55 transition-all" data-carousel-index="2" aria-label="转到第 3 张" aria-current="false"></button>
+      <div data-carousel-indicators aria-label="轮播分页" style="position:absolute;left:0;right:0;bottom:1.25rem;width:100%;display:flex;align-items:center;justify-content:center;z-index:20;pointer-events:none;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.5rem .75rem;border-radius:9999px;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);pointer-events:auto;">
+          <button type="button" data-carousel-index="0" aria-label="转到第 1 张" aria-current="true" style="display:block;width:1.75rem;height:.625rem;padding:0;border:0;border-radius:9999px;background:#fff;cursor:pointer;transition:all .2s ease;"></button>
+          <button type="button" data-carousel-index="1" aria-label="转到第 2 张" aria-current="false" style="display:block;width:.625rem;height:.625rem;padding:0;border:0;border-radius:9999px;background:rgba(255,255,255,.55);cursor:pointer;transition:all .2s ease;"></button>
+          <button type="button" data-carousel-index="2" aria-label="转到第 3 张" aria-current="false" style="display:block;width:.625rem;height:.625rem;padding:0;border:0;border-radius:9999px;background:rgba(255,255,255,.55);cursor:pointer;transition:all .2s ease;"></button>
+        </div>
       </div>
     </div>
     <p class="flex items-center justify-center gap-2 text-xs text-base-content/50"><span class="inline-block size-1.5 rounded-full bg-success"></span>自动播放 · 悬停或聚焦时暂停 · 支持触摸滑动</p>
