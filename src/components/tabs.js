@@ -291,17 +291,16 @@ export class Tabs extends Component {
 
   getHeaderItem(index) {
     const items = this.getContainer().header.items;
-    if (typeof index === 'string')
-      return items.filter('[data-tab-id="' + index.replace(/"/g, '\"') + '"]');
+    if (typeof index === 'string') {
+      return items.filter((_, elem) => $(elem).attr('data-tab-id') === index);
+    }
     return items.eq(Number(index));
   }
 
   getBodyItem(index) {
     const items = this.getContainer().body.items;
     if (typeof index === 'string') {
-      const match = items.filter(
-        '[data-tab-id="' + index.replace(/"/g, '\"') + '"]',
-      );
+      const match = items.filter((_, elem) => $(elem).attr('data-tab-id') === index);
       if (match.length) return match;
       return items.eq(this.getHeaderItem(index).index());
     }
