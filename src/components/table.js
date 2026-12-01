@@ -915,5 +915,3 @@ export const table = {
 
   renderDataCache: {},
 };
-
-export { table };
