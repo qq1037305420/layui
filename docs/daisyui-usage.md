@@ -17,6 +17,8 @@ The example uses an import map to resolve Layui's bare dependencies and imports
 the source entry directly:
 
 ```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <link rel="stylesheet" href="../../src/css/index.css" />
 
 <script type="importmap">
@@ -34,10 +36,12 @@ the source entry directly:
 </script>
 ```
 
-The daisyUI 5 stylesheet is precompiled and served from jsDelivr. This avoids
-the Tailwind Play CDN runtime and avoids a local CSS compilation step. For
-production deployments, self-host or pin the daisyUI CSS version and the two
-ES module dependencies according to your own CDN and CSP policy.
+The daisyUI 5 component stylesheet is precompiled and served from jsDelivr.
+Tailwind's browser runtime scans utility classes in the page, so this setup has
+no local CLI, Rollup, PostCSS, or output bundle. The browser runtime is not a
+production build pipeline; for production, you can replace its utility layer
+with a precompiled stylesheet while keeping these ESM modules unchanged.
+Pin or self-host CDN assets and dependencies according to your CSP policy.
 
 ## Native form controls
 
