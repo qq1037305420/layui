@@ -66,6 +66,7 @@ export class ColorPicker extends Component {
     const $root = $('<div class="lay-color-picker-native grid gap-2">')
       .attr('data-lay-component', 'colorPicker');
     this.$nativeHost = options.$elem.is('input') ? options.$elem : null;
+    if (this.$nativeHost?.length) options.$elem.after($root);
     const $controlRow = $('<div class="flex flex-wrap items-center gap-2">');
     this.$colorInput = this.$nativeHost || $('<input type="color" class="input input-bordered w-16 p-1">');
     this.$colorInput.attr('type', 'color').addClass('input input-bordered w-16 p-1')
@@ -115,10 +116,7 @@ export class ColorPicker extends Component {
       $root.append($actions);
     }
 
-    if (this.$nativeHost?.length) {
-      options.$elem.after($root);
-      $root.append(this.$nativeHost);
-    } else {
+    if (!this.$nativeHost?.length) {
       options.$elem.empty().append($root);
     }
     options.$elem.attr('data-lay-component', 'colorPicker');
