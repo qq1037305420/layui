@@ -414,14 +414,21 @@ function demoFor(route) {
 }
 
 export function renderDemoRoute(route) {
-  return `<section class="min-w-0 py-8">
-    <div class="rounded-3xl border border-base-300 bg-base-100 p-6 sm:p-8">
-      <div class="badge badge-primary badge-outline mb-3">Route · #/${esc(route.id)}</div>
-      <h1 class="text-3xl font-black tracking-tight">${esc(route.title)}</h1>
-      <p class="mt-2 text-base-content/60">${esc(route.description)}</p>
-      <div class="divider"></div>
-      <h2 class="mb-4 text-lg font-bold">交互演示</h2>
-      <div class="rounded-2xl bg-base-200/70 p-4 sm:p-6">${demoFor(route)}</div>
+  return `<section class="min-w-0 space-y-5 py-2">
+    <div class="flex flex-col gap-3 border-b border-base-300 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">Component / #/${esc(route.id)}</div>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">${esc(route.title)}</h1>
+        <p class="mt-1.5 text-sm text-base-content/60">${esc(route.description)}</p>
+      </div>
+      <span class="badge badge-outline">Interactive demo</span>
+    </div>
+    <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm sm:p-6">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h2 class="text-sm font-bold">交互演示</h2>
+        <span class="text-xs text-base-content/45">Live component</span>
+      </div>
+      <div class="rounded-xl bg-base-200/60 p-4 sm:p-6">${demoFor(route)}</div>
     </div>
   </section>`;
 }
