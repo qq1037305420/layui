@@ -198,9 +198,7 @@ export class Popup extends Component {
       if (typeof rootElem.showPopover === 'function') {
         rootElem.style.removeProperty('z-index');
         rootElem.showPopover();
-        this.usesTopLayer = true;
       } else {
-        this.usesTopLayer = false;
         this.#applyFallbackZIndex();
       }
 
@@ -395,6 +393,9 @@ export class Popup extends Component {
       width: 'max-content',
       maxWidth: 'calc(100vw - 16px)',
       margin: 0,
+      padding: 0,
+      overflow: 'visible',
+      boxSizing: 'border-box',
     });
 
     // 移除可能存在的旧的箭头元素
