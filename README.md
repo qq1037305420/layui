@@ -16,9 +16,6 @@
   <a href="https://github.com/layui/layui/actions/workflows/ci.yml">
     <img src="https://github.com/layui/layui/actions/workflows/ci.yml/badge.svg" alt="CI Status">
   </a>
-  <a href="https://www.npmjs.com/package/layui">
-    <img src="https://img.shields.io/npm/v/layui" alt="NPM Version">
-  </a>
   <a href="https://github.com/layui/layui/blob/main/LICENSE">
     <img src="https://img.shields.io/github/license/layui/layui" alt="License">
   </a>
@@ -28,8 +25,8 @@
 
 ## 原生浏览器使用（Layui 3 新 UI 实验分支）
 
-当前 `feat/daisyui-adapter` 分支采用原生 ES Modules，不生成 `dist` 文件，
-也不需要 Rollup、PostCSS 或 Tailwind 编译。通过浏览器 `importmap` 解析依赖，
+当前 `feat/daisyui-adapter` 分支采用纯静态原生 ES Modules，不生成 `dist` 文件，
+不需要 Node.js、npm、`node_modules`、构建工具或编译步骤。通过浏览器 `importmap` 解析依赖，
 直接导入 `src/index.js`。组件视觉层使用 daisyUI 5。
 
 ```html

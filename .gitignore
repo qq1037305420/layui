@@ -22,7 +22,6 @@ Thumbs.db
 .svn/
 _site/
 .vscode/
-node_modules/
 
 # AI IDE configuration
 .claude/
@@ -39,8 +38,6 @@ node_modules/
 .eslintcache
 
 # Build artifacts
-dist/
-build/
 
 # Published folders
 /release/
