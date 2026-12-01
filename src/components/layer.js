@@ -122,9 +122,25 @@ const layer = {
     if (title !== null) {
       const header = document.createElement('header');
       header.className = 'modal-title';
+      Object.assign(header.style, {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '1rem',
+        minHeight: '2.5rem',
+        marginBottom: '1rem',
+      });
+
       const heading = document.createElement('h3');
       heading.className = 'layui-modal-heading';
       heading.innerHTML = String(title);
+      Object.assign(heading.style, {
+        minWidth: '0',
+        margin: '0',
+        fontSize: '1.25rem',
+        fontWeight: '700',
+        lineHeight: '1.5',
+      });
       header.append(heading);
 
       if (config.closeBtn !== false && config.closeBtn !== 0) {
@@ -132,7 +148,13 @@ const layer = {
         closeButton.type = 'button';
         closeButton.className = 'btn btn-sm btn-circle btn-ghost';
         closeButton.setAttribute('aria-label', 'Close dialog');
+        closeButton.title = '关闭';
         closeButton.textContent = '×';
+        Object.assign(closeButton.style, {
+          flex: 'none',
+          marginLeft: 'auto',
+          alignSelf: 'center',
+        });
         closeButton.addEventListener('click', () => {
           const result = config.cancel?.(index, $(dialog));
           if (result !== false) removeInstance(index);
@@ -176,6 +198,13 @@ const layer = {
     if (buttons.length) {
       const footer = document.createElement('footer');
       footer.className = 'modal-action';
+      Object.assign(footer.style, {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: '.5rem',
+        marginTop: '1.5rem',
+      });
       buttons.forEach((label, buttonIndex) => {
         const button = document.createElement('button');
         button.type = 'button';
