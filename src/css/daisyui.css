@@ -1,0 +1,15 @@
+/**
+ * Layui + daisyUI theme entry.
+ *
+ * This is an opt-in stylesheet while the compatibility adapters are migrated.
+ * Keep the legacy stylesheet available until every component has parity tests.
+ */
+@import "tailwindcss";
+@plugin "daisyui";
+
+/*
+ * Scan Layui templates and consumer markup so Tailwind utilities used by
+ * compatible component templates are included in the generated stylesheet.
+ */
+@source "../";
+@source "../../tests/";
