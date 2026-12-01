@@ -20,25 +20,25 @@ const SELECT_ERROR_CLASS = 'select-error';
 
 const defaultVerify = {
   required(value) {
-    if (value === undefined || value === null || !/[\\S]+/.test(String(value))) {
+    if (value === undefined || value === null || !/[\S]+/.test(String(value))) {
       return i18n.$t('form.validateMessages.required');
     }
   },
   phone(value) {
-    if (value && !/^1\\d{10}$/.test(value)) {
+    if (value && !/^1\d{10}$/.test(value)) {
       return i18n.$t('form.validateMessages.phone');
     }
   },
   email(value) {
     if (
       value &&
-      !/^([a-zA-Z0-9_.-])+@(([a-zA-Z0-9-])+\\.)+([a-zA-Z0-9]{2,})+$/.test(value)
+      !/^([a-zA-Z0-9_.-])+@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,})+$/.test(value)
     ) {
       return i18n.$t('form.validateMessages.email');
     }
   },
   url(value) {
-    if (value && !/^(https?:)?\\/\\//.test(value)) {
+    if (value && !/^(https?:)?\/\//.test(value)) {
       return i18n.$t('form.validateMessages.url');
     }
   },
@@ -48,19 +48,18 @@ const defaultVerify = {
     }
   },
   date(value) {
-    if (value && !/^\\d{4}[-/]\\d{1,2}([-/]\\d{1,2})?$/.test(value)) {
+    if (value && !/^\d{4}[-/]\d{1,2}([-/]\d{1,2})?$/.test(value)) {
       return i18n.$t('form.validateMessages.date');
     }
   },
   identity(value) {
-    if (value && !/(^\\d{15}$)|(^\\d{17}(x|X|\\d)$)/.test(value)) {
+    if (value && !/(^\d{15}$)|(^\d{17}(x|X|\d)$)/.test(value)) {
       return i18n.$t('form.validateMessages.identity');
     }
   },
 };
 
 const isJQuery = (value) => Boolean(value && value.jquery);
-const toElements = (value) => (isJQuery(value) ? value.toArray() : $(value).toArray());
 
 const getControlClass = (elem) => {
   const tagName = elem.tagName.toLowerCase();
@@ -146,7 +145,7 @@ class Form {
 
     $forms.each(function () {
       Object.entries(values).forEach(([name, value]) => {
-        const $fields = $(this).find('[name="' + name.replace(/"/g, '\\"') + '"]');
+        const $fields = $(this).find('input,select,textarea').filter(function () { return this.name === name; });
         if (!$fields.length) return;
 
         const first = $fields[0];
@@ -184,7 +183,7 @@ class Form {
       if (['checkbox', 'radio'].includes(elem.type) && !elem.checked) return;
 
       let key = name;
-      if (/^.*\\[\\]$/.test(name)) {
+      if (/^.*\[\]$/.test(name)) {
         const base = name.slice(0, -2);
         const index = nameIndex[base] || 0;
         nameIndex[base] = index + 1;
@@ -208,7 +207,7 @@ class Form {
     let $scope = this.getFormElem(filter);
     let controls;
 
-    if (isJQuery(type) || type instanceof Element) {
+    if (isJQuery(type) || (typeof Element !== 'undefined' && type instanceof Element)) {
       const $target = $(type);
       if ($target.is(ELEM)) {
         $scope = $target;
