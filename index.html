@@ -51,7 +51,7 @@
     </header>
     <aside id="demo-sidebar" class="fixed bottom-0 left-0 top-16 z-40 hidden w-64 overflow-y-auto border-r border-base-300 bg-base-100 p-3 lg:block">
       <div class="mb-3 flex items-center justify-between px-3"><span class="text-xs font-bold uppercase tracking-wider text-base-content/50">组件导航</span><span class="badge badge-primary badge-sm">45</span></div>
-      <ul id="demo-nav" class="menu menu-sm w-full gap-1"></ul>
+      <ul id="demo-nav" class="menu menu-sm w-full gap-1 p-2"></ul>
       <div class="mt-4 border-t border-base-300 pt-3"><a class="btn btn-ghost btn-sm w-full justify-start" href="#">⌂ 返回首页</a></div>
     </aside>
     <details id="mobile-demo-nav" class="mx-4 mt-3 rounded-box border border-base-300 bg-base-100 p-2 lg:hidden">
@@ -809,7 +809,7 @@ report('carousel', () =>
       let routeCarouselTimer = null;
 
       const navMarkup = demoRoutes.map((item) =>
-        `<li><a href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`
+        `<li><a class="min-w-0 px-3 py-2" href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`
       ).join('');
       document.getElementById('demo-nav').innerHTML = navMarkup;
       document.getElementById('mobile-demo-nav-list').innerHTML = navMarkup;
