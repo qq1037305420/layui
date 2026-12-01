@@ -1,8 +1,7 @@
 /**
  * initializer
- * 初始化渲染器
+ * Initialize declaratively opted-in native components.
  */
-
 import { lay } from '../core/lay.js';
 import { $ } from 'jquery';
 import { menu } from './menu.js';
@@ -14,41 +13,46 @@ import { form } from './form.js';
 import { tabs } from './tabs.js';
 
 const components = {
-  menu,
-  nav,
-  breadcrumb,
-  collapse,
-  progress,
-  form,
-  tabs,
+  menu: { component: menu, selector: '[data-lay-component="menu"]' },
+  nav: { component: nav, selector: '[data-lay-component="nav"]' },
+  breadcrumb: {
+    component: breadcrumb,
+    selector: '[data-lay-component="breadcrumb"]',
+  },
+  collapse: {
+    component: collapse,
+    selector: '[data-lay-component="collapse"]',
+  },
+  progress: {
+    component: progress,
+    selector: '[data-lay-component="progress"]',
+  },
+  form: { component: form, selector: '.lay-form' },
+  tabs: { component: tabs, selector: '[data-lay-component="tabs"]' },
 };
 
 export class Initializer {
   /**
-   * 初始化需自动渲染的组件。
-   * @param {Object} [options] - 初始化配置
-   * @param {string|Element|JQuery} [options.elem] - 渲染作用域容器
+   * Initialize components in the provided scope.
+   * @param {{elem?: string|Element|JQuery}} [options]
    * @returns {typeof Initializer}
    */
   static render(options = {}) {
     const $container = options.elem ? $(options.elem) : null;
 
-    for (const [componentName, component] of Object.entries(components)) {
-      const CLASS_ELEM = `.lay-${componentName}`;
-      const elem = $container
-        ? $container.find(CLASS_ELEM).addBack(CLASS_ELEM)
-        : component?.options?.elem || CLASS_ELEM;
-      const $elem = $(elem);
+    for (const { component, selector } of Object.values(components)) {
+      const $elem = $container
+        ? $container.find(selector).addBack(selector)
+        : $(selector);
 
-      // 仅当元素存在时渲染组件
       if (!$elem.length) continue;
 
-      if (componentName === 'form') {
+      if (component === form) {
         component.render($elem);
         continue;
       }
 
-      component.render({ elem });
+      $elem.each((_, elem) => component.render({ elem }));
     }
 
     return this;
