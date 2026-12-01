@@ -102,7 +102,7 @@
           </div>
         </div>
         <div class="flex flex-none flex-wrap gap-2">
-          <a href="#components" data-scroll-target="components" class="btn btn-primary btn-sm">探索组件 <span aria-hidden="true">↓</span></a>
+          <a href="#/button" class="btn btn-primary btn-sm">浏览组件 <span aria-hidden="true">→</span></a>
           <a href="#quickstart" data-scroll-target="quickstart" class="btn btn-outline btn-sm">开始使用</a>
           <a href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" class="btn btn-ghost btn-sm" target="_blank" rel="noreferrer">查看源码 ↗</a>
         </div>
@@ -133,299 +133,7 @@
         </div>
       </section>
 
-      <section id="components" class="scroll-mt-24 mt-10">
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <div class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Live component playground</div>
-            <h2 class="text-3xl font-black tracking-tight">组件展台</h2>
-            <p class="mt-2 text-sm text-base-content/60">
-              以下示例直接调用当前分支中的 Layui API，而不是静态 UI mockup。
-            </p>
-          </div>
-          <span class="badge badge-outline">Interactive demos</span>
-        </div>
-
-        <div class="grid gap-4 lg:grid-cols-2">
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Form · Validation</span>
-              <h3 class="mb-4 text-lg font-bold">原生表单与校验</h3>
-              <form id="profile-form" data-component="form" lay-filter="profile">
-                <label class="my-4 grid gap-2"
-                  ><span class="label-text">昵称</span
-                  ><input
-                    class="input input-bordered w-full"
-                    name="nickname"
-                    placeholder="输入昵称"
-                    lay-verify="required"
-                /></label>
-                <label class="my-4 grid gap-2"
-                  ><span class="label-text">邮箱</span
-                  ><input
-                    class="input input-bordered w-full"
-                    name="email"
-                    type="email"
-                    placeholder="name@example.com"
-                    lay-verify="required|email"
-                /></label>
-                <label class="my-4 grid gap-2"
-                  ><span class="label-text">角色</span
-                  ><select class="select select-bordered w-full" name="role">
-                    <option value="developer">Developer</option>
-                    <option value="designer">Designer</option>
-                    <option value="product">Product</option>
-                  </select></label
-                >
-                <label class="flex items-center gap-2 py-1"
-                  ><input
-                    class="checkbox checkbox-primary"
-                    type="checkbox"
-                    name="updates"
-                    value="yes"
-                    checked
-                  /><span class="text-sm">接收项目更新</span></label
-                >
-                <div class="mt-4 flex flex-wrap gap-2">
-                  <button class="btn btn-primary btn-sm" type="submit">
-                    提交校验</button
-                  ><button
-                    class="btn btn-outline btn-sm"
-                    type="button"
-                    id="read-form"
-                  >
-                    读取 form.val()
-                  </button>
-                </div>
-              </form>
-              <pre
-                id="form-output"
-                class="min-h-10 whitespace-pre-wrap break-words mt-3 rounded-xl bg-base-200 p-3 text-xs"
-                aria-live="polite"
-              >
-提交表单或点击读取按钮…</pre>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Table · Data</span>
-              <h3 class="mb-4 text-lg font-bold">数据表格</h3>
-              <div id="table-demo" class="min-w-0 [&>*]:max-w-full"></div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Date picker · Native input</span>
-              <h3 class="mb-4 text-lg font-bold">日期选择</h3>
-              <div id="date-demo" class="min-w-0 [&>*]:max-w-full"></div>
-              <p class="mt-3 text-xs text-base-content/50">
-                由浏览器原生日期控件负责日历、键盘与本地化输入。
-              </p>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Color picker · Native color input</span>
-              <h3 class="mb-4 text-lg font-bold">颜色选择</h3>
-              <div id="color-demo" class="min-w-0 [&>*]:max-w-full"></div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Slider · Range</span>
-              <h3 class="mb-4 text-lg font-bold">滑块</h3>
-              <div id="slider-demo" class="min-w-0 [&>*]:max-w-full"></div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Rate · Radio group</span>
-              <h3 class="mb-4 text-lg font-bold">评分</h3>
-              <div id="rate-demo" class="min-w-0 [&>*]:max-w-full"></div>
-              <p
-                id="rate-output"
-                class="mt-2 text-xs text-base-content/50"
-                aria-live="polite"
-              >
-                当前评分：4
-              </p>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Progress · HTML progress</span>
-              <h3 class="mb-4 text-lg font-bold">进度条</h3>
-              <div id="progress-demo" class="min-w-0 [&>*]:max-w-full"></div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Pagination · Join</span>
-              <h3 class="mb-4 text-lg font-bold">分页</h3>
-              <div id="page-demo" class="min-w-0 [&>*]:max-w-full"></div>
-              <p
-                id="page-output"
-                class="mt-3 text-xs text-base-content/50"
-                aria-live="polite"
-              >
-                当前第 1 页
-              </p>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Tree · Nested disclosure</span>
-              <h3 class="mb-4 text-lg font-bold">树形菜单</h3>
-              <div id="tree-demo" class="min-w-0 [&>*]:max-w-full"></div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Transfer · Two list selector</span>
-              <h3 class="mb-4 text-lg font-bold">穿梭框</h3>
-              <div id="transfer-demo" class="min-w-0 [&>*]:max-w-full"></div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Tabs · Native panels</span>
-              <h3 class="mb-4 text-lg font-bold">标签页</h3>
-              <div id="tabs-demo" class="min-w-0 [&>*]:max-w-full"></div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Collapse · Details / Summary</span>
-              <h3 class="mb-4 text-lg font-bold">折叠面板</h3>
-              <div id="collapse-demo" class="min-w-0 [&>*]:max-w-full space-y-2">
-                <details>
-                  <summary>为什么采用原生控件？</summary>
-                  <p class="px-4 py-3 text-sm text-base-content/70">
-                    交互语义交给浏览器，组件只负责 Layui API 与展示层组织。
-                  </p>
-                </details>
-                <details>
-                  <summary>项目是否需要构建？</summary>
-                  <p class="px-4 py-3 text-sm text-base-content/70">
-                    示例直接加载 src ESM，通过 importmap 解析外部依赖。
-                  </p>
-                </details>
-              </div>
-            </div>
-          </article>
-<article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Carousel · Scroll snap</span>
-              <h3 class="mb-4 text-lg font-bold">轮播</h3>
-              <div
-                id="carousel-demo"
-                class="min-w-0 [&>*]:max-w-full overflow-hidden rounded-xl"
-              >
-                <div carousel-item>
-                  <div
-                    class="grid h-44 w-full place-items-center rounded-xl bg-primary text-3xl font-black text-primary-content"
-                  >
-                    NATIVE HTML
-                  </div>
-                </div>
-                <div carousel-item>
-                  <div
-                    class="grid h-44 w-full place-items-center rounded-xl bg-secondary text-3xl font-black text-secondary-content"
-                  >
-                    daisyUI 5
-                  </div>
-                </div>
-                <div carousel-item>
-                  <div
-                    class="grid h-44 w-full place-items-center rounded-xl bg-accent text-3xl font-black text-accent-content"
-                  >
-                    NO BUILD
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Menu · Disclosure</span>
-              <h3 class="mb-4 text-lg font-bold">菜单</h3>
-              <ul
-                id="menu-demo"
-                class="menu max-w-full w-full rounded-box bg-base-200"
-              >
-                <li><a href="#components">Overview</a></li>
-                <li>
-                  <details open>
-                    <summary>Components</summary>
-                    <ul>
-                      <li><a href="#components">Form</a></li>
-                      <li><a href="#components">Table</a></li>
-                    </ul>
-                  </details>
-                </li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Layer · Dialog / Toast</span>
-              <h3 class="mb-4 text-lg font-bold">消息与弹层</h3>
-              <div class="flex flex-wrap gap-2">
-                <button id="toast-demo" class="btn btn-primary btn-sm">
-                  显示 Toast</button
-                ><button id="dialog-demo" class="btn btn-outline btn-sm">
-                  打开 Dialog
-                </button>
-              </div>
-              <p class="mt-3 text-xs text-base-content/50">
-                原生 dialog + daisyUI modal / alert 结构。
-              </p>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Code · Mockup</span>
-              <h3 class="mb-4 text-lg font-bold">代码展示</h3>
-              <div id="code-demo" class="min-w-0 [&>*]:max-w-full">
-                const app = 'native';\nconsole.log(app);
-              </div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Flow · IntersectionObserver</span>
-              <h3 class="mb-4 text-lg font-bold">滚动加载</h3>
-              <div
-                id="flow-demo"
-                class="min-w-0 [&>*]:max-w-full max-h-52 overflow-auto rounded-xl border border-base-300 p-3"
-              >
-                <p class="text-sm text-base-content/60">
-                  点击按钮追加内容，也支持滚动触发。
-                </p>
-              </div>
-            </div>
-          </article>
-        </div>
-        <div
-          id="demo-errors"
-          class="mt-6 hidden rounded-xl border border-error/30 bg-error/5 p-4 text-sm"
-          role="status"
-        ></div>
-      </section>
+      
 
       <section id="quickstart" class="scroll-mt-24 mt-16">
         <div class="mb-6">
@@ -537,7 +245,7 @@
 
     <script type="module">
       import { router } from './src/core/router.js';
-      import { demoRoutes, renderDemoRoute } from './src/demo-routes.js?v=20261201-dashboard-layout';
+      import { demoRoutes, renderDemoRoute } from './src/demo-routes.js?v=20261201-routes';
 
       import {
         form,
@@ -560,257 +268,14 @@
         floatbar,
       } from './src/index.js';
 
-      const errors = [];
-      const report = (label, callback) => {
-        try {
-          callback();
-        } catch (error) {
-          errors.push(label + ': ' + (error?.message || String(error)));
-          console.error('[showcase]', label, error);
-        }
-      };
-      const output = (id, value) => {
-        const target = document.getElementById(id);
-        if (target)
-          target.textContent =
-            typeof value === 'string' ? value : JSON.stringify(value, null, 2);
-      };
-
-      report('form', () => {
-        form.render();
-        document.getElementById('read-form').addEventListener('click', () => {
-          output('form-output', form.getValue('profile'));
-        });
-        form.on('submit(profile)', ({ field }) => {
-          output('form-output', field);
-          return false;
-        });
-      });
-
-      report('table', () => {
-        table.render({
-          elem: '#table-demo',
-          id: 'showcase-users',
-          title: '团队成员',
-          cols: [
-            [
-              { field: 'name', title: 'Name', minWidth: 120 },
-              { field: 'role', title: 'Role', minWidth: 110 },
-              { field: 'status', title: 'Status', minWidth: 90 },
-            ],
-          ],
-          data: [
-            { name: 'Alex Chen', role: 'Developer', status: 'Active' },
-            { name: 'Morgan Lee', role: 'Designer', status: 'Active' },
-            { name: 'Sam Rivera', role: 'Product', status: 'Review' },
-          ],
-          page: false,
-        });
-      });
-
-      report('date picker', () =>
-        datePicker.render({
-          elem: '#date-demo',
-          type: 'date',
-          value: '2026-12-01',
-        }),
-      );
-      report('color picker', () =>
-        colorPicker.render({
-          elem: '#color-demo',
-          color: '#16b777',
-          predefine: true,
-          alpha: true,
-        }),
-      );
-      report('slider', () =>
-        slider.render({
-          elem: '#slider-demo',
-          min: 0,
-          max: 100,
-          value: 42,
-          input: true,
-          tips: true,
-        }),
-      );
-      report('rate', () =>
-        rate.render({
-          elem: '#rate-demo',
-          length: 5,
-          value: 4,
-          text: true,
-          choose: (value) => output('rate-output', '当前评分：' + value),
-        }),
-      );
-      report('progress', () =>
-        progress.render({
-          elem: '#progress-demo',
-          percent: 72,
-          showPercent: true,
-          size: 'lg',
-        }),
-      );
-      report('pagination', () =>
-        laypage.render({
-          elem: '#page-demo',
-          count: 96,
-          current: 1,
-          limit: 10,
-          layout: ['prev', 'page', 'next'],
-          onChange: ({ options }) =>
-            output('page-output', '当前第 ' + options.current + ' 页'),
-        }),
-      );
-      report('tree', () =>
-        tree.render({
-          elem: '#tree-demo',
-          showCheckbox: true,
-          data: [
-            {
-              id: 'docs',
-              title: 'Documentation',
-              spread: true,
-              children: [
-                { id: 'guide', title: 'Getting started' },
-                { id: 'api', title: 'API reference' },
-              ],
-            },
-            {
-              id: 'community',
-              title: 'Community',
-              children: [
-                { id: 'issues', title: 'Issues' },
-                { id: 'discussions', title: 'Discussions' },
-              ],
-            },
-          ],
-        }),
-      );
-      report('transfer', () =>
-        transfer.render({
-          elem: '#transfer-demo',
-          showSearch: true,
-          data: [
-            { value: 'html', title: 'HTML' },
-            { value: 'css', title: 'CSS' },
-            { value: 'js', title: 'JavaScript' },
-            { value: 'a11y', title: 'Accessibility' },
-          ],
-          value: ['js'],
-        }),
-      );
-      report('tabs', () =>
-        tabs.render({
-          elem: '#tabs-demo',
-          index: 0,
-          header: [
-            { id: 'api', title: 'API' },
-            { id: 'design', title: 'Design' },
-            { id: 'runtime', title: 'Runtime' },
-          ],
-          body: [
-            {
-              id: 'api',
-              content:
-                '<p class="p-4 text-sm">保留 Layui 的配置、实例与事件 API。</p>',
-            },
-            {
-              id: 'design',
-              content:
-                '<p class="p-4 text-sm">视觉层由 daisyUI 和语义化 HTML 负责。</p>',
-            },
-            {
-              id: 'runtime',
-              content:
-                '<p class="p-4 text-sm">浏览器原生 ESM + importmap，无需 bundle。</p>',
-            },
-          ],
-        }),
-      );
-      report('collapse', () =>
-        collapse.render({ elem: '#collapse-demo', accordion: true }),
-      );
-report('carousel', () =>
-        carousel.render({
-          elem: '#carousel-demo',
-          width: '100%',
-          height: '176px',
-          autoplay: true,
-          arrow: 'always',
-          indicator: 'inside',
-        }),
-      );
-      report('menu', () => menu.render({ elem: '#menu-demo' }));
-      report('code', () =>
-        code({
-          elem: '#code-demo',
-          title: 'ES Module',
-          lang: 'javascript',
-          header: true,
-          ln: true,
-          copy: true,
-        }),
-      );
-
-      report('flow', () =>
-        flow.render({
-          elem: '#flow-demo',
-          isAuto: false,
-          moreText: '加载更多示例',
-          end: '演示内容已加载完毕',
-          done: ({ next, page }) => {
-            next(
-              '<div class="alert alert-info mt-2"><span>原生加载回调 · 第 ' +
-                page +
-                ' 批</span></div>',
-              page >= 3,
-            );
-          },
-        }),
-      );
-
-      document.getElementById('toast-demo').addEventListener('click', () => {
-        layer.msg('Hello, daisyUI!', { icon: 1, time: 2200 });
-      });
-      document.getElementById('dialog-demo').addEventListener('click', () => {
-        layer.open({
-          title: 'Native dialog',
-          content:
-            '<p class="py-2">这个弹窗由浏览器原生 &lt;dialog&gt; 提供交互语义，样式来自 daisyUI。</p>',
-          btn: ['知道了'],
-        });
-      });
-      document
-        .getElementById('copy-code')
-        .addEventListener('click', async () => {
-          const text = document.getElementById('quickstart-code').textContent;
-          const button = document.getElementById('copy-code');
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = '已复制';
-          } catch {
-            button.textContent = '复制失败';
-          }
-        });
-
       const status = document.getElementById('boot-status');
-      if (errors.length) {
-        status.innerHTML =
-          '<span class="badge badge-error badge-sm">部分组件加载失败</span><span>查看下方错误详情</span>';
-        const panel = document.getElementById('demo-errors');
-        panel.classList.remove('hidden');
-        panel.textContent = errors.join('\n');
-      } else {
-        status.innerHTML =
-          '<span class="badge badge-success badge-sm">模块加载成功</span><span>当前展示页通过浏览器原生 ESM 运行</span>';
-      }
+      if (status) status.innerHTML = '<span class="badge badge-success badge-sm">模块入口就绪</span><span>从左侧组件导航打开交互示例</span>';
 
       const main = document.querySelector('main');
       const originalSections = [...main.children];
       const routeHost = document.createElement('div');
       routeHost.id = 'route-host';
       main.prepend(routeHost);
-      let routeCarouselTimer = null;
       let routeFlowTimer = null;
       let routeComponentInstances = [];
       let flowDemoAuto = true;
@@ -986,8 +451,6 @@ report('carousel', () =>
       }
 
       function renderCurrentRoute() {
-        clearInterval(routeCarouselTimer);
-        routeCarouselTimer = null;
         destroyRouteComponents();
         const path = router.hash().pathname.split('/').filter(Boolean).join('/');
         const route = demoRoutes.find((item) => item.id === path);
@@ -1006,189 +469,162 @@ report('carousel', () =>
           return;
         }
         routeHost.innerHTML = renderDemoRoute(route);
-        if (path === "floatbar") {
-          const instance = floatbar.render({
-            elem: "#floatbar-demo-mount",
-            target: "#floatbar-demo-mount",
-            scroll: "#floatbar-demo-scroll",
-            scrollThreshold: 80,
-            showDefaultBar: true,
-            bars: [
-              { type: "help", icon: "?", label: "帮助" },
-              { type: "share", icon: "↗", label: "分享" },
-              { type: "feedback", icon: "✉", label: "反馈" },
-              { type: "top", icon: "↑", label: "回到顶部" },
-            ],
-            css: "position:absolute;right:1rem;bottom:1rem;",
-            onClick: ({ item }) => {
-              const labels = { help: "帮助", share: "分享", feedback: "反馈", top: "回到顶部" };
-              const output = document.getElementById("floatbar-demo-output");
-              if (output) output.textContent = `已触发「${labels[item.type] || item.type}」操作。`;
-            },
-          });
-          routeComponentInstances.push(instance);
-        }
 
-        if (path === "flow") {
-          mountFlowDemo(true);
-          routeHost.querySelector("#flow-mode-auto")?.addEventListener("click", () => mountFlowDemo(true));
-          routeHost.querySelector("#flow-mode-manual")?.addEventListener("click", () => mountFlowDemo(false));
-          routeHost.querySelector("#flow-reset")?.addEventListener("click", () => mountFlowDemo(flowDemoAuto));
-        }
-        const routeCarousel = routeHost.querySelector('#route-carousel');
-        if (routeCarousel) {
-          const stage = routeHost.querySelector('#route-carousel-stage');
-          const slides = [...routeCarousel.querySelectorAll('.carousel-item')];
-          const dots = [...stage.querySelectorAll('[data-carousel-index]')];
-          let activeSlide = 0;
-          let paused = false;
-
-          const syncDots = () => {
-            dots.forEach((dot, index) => {
-              const active = index === activeSlide;
-              dot.style.width = active ? '1.75rem' : '.625rem';
-              dot.style.backgroundColor = active ? '#fff' : 'rgba(255,255,255,.55)';
-              dot.setAttribute('aria-current', active ? 'true' : 'false');
-            });
-          };
-
-          const startRouteCarousel = () => {
-            clearInterval(routeCarouselTimer);
-            if (paused || slides.length < 2) return;
-            routeCarouselTimer = setInterval(() => showSlide(activeSlide + 1, false), 4000);
-          };
-
-          const showSlide = (index, restart = true) => {
-            activeSlide = (index + slides.length) % slides.length;
-            routeCarousel.scrollTo({
-              left: slides[activeSlide].offsetLeft,
-              behavior: 'smooth',
-            });
-            syncDots();
-            if (restart) startRouteCarousel();
-          };
-
-          stage.querySelector('[data-carousel-prev]')?.addEventListener('click', () => {
-            showSlide(activeSlide - 1);
-          });
-          stage.querySelector('[data-carousel-next]')?.addEventListener('click', () => {
-            showSlide(activeSlide + 1);
-          });
-          dots.forEach((dot) => {
-            dot.addEventListener('click', () => {
-              showSlide(Number(dot.dataset.carouselIndex));
-            });
-          });
-
-          routeCarousel.addEventListener('scroll', () => {
-            const nearest = Math.round(routeCarousel.scrollLeft / routeCarousel.clientWidth);
-            if (nearest >= 0 && nearest < slides.length && nearest !== activeSlide) {
-              activeSlide = nearest;
-              syncDots();
+        const mountRouteComponent = (label, callback) => {
+          try {
+            const instance = callback();
+            if (instance && typeof instance.destroy === 'function') {
+              routeComponentInstances.push(instance);
             }
+            return instance;
+          } catch (error) {
+            console.error('[route demo]', label, error);
+            const notice = document.createElement('div');
+            notice.className = 'alert alert-error mb-4';
+            notice.textContent = label + ' 初始化失败：' + (error?.message || String(error));
+            routeHost.prepend(notice);
+            return null;
+          }
+        };
+        const writeRouteOutput = (selector, value) => {
+          const target = routeHost.querySelector(selector);
+          if (target) target.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+        };
+
+        if (path === 'form') {
+          mountRouteComponent('form', () => form.render());
+          const routeForm = routeHost.querySelector('#route-form');
+          routeForm?.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (!form.validate(routeForm.querySelectorAll('[lay-verify]'))) return;
+            writeRouteOutput('#route-form-output', form.getValue('profile', routeForm));
           });
-          stage.addEventListener('mouseenter', () => {
-            paused = true;
-            clearInterval(routeCarouselTimer);
-          });
-          stage.addEventListener('mouseleave', () => {
-            paused = false;
-            startRouteCarousel();
-          });
-          stage.addEventListener('focusin', () => {
-            paused = true;
-            clearInterval(routeCarouselTimer);
-          });
-          stage.addEventListener('focusout', (event) => {
-            if (stage.contains(event.relatedTarget)) return;
-            paused = false;
-            startRouteCarousel();
-          });
-          startRouteCarousel();
-        }
-        const searchInput = routeHost.querySelector('#table-search');
-        const tableBody = routeHost.querySelector('#demo-table-body');
-        if (searchInput && tableBody) {
-          const rows = [...tableBody.rows];
-          searchInput.addEventListener('input', () => {
-            const query = searchInput.value.trim().toLocaleLowerCase();
-            let shown = 0;
-            rows.forEach((row) => {
-              const matches = row.textContent.toLocaleLowerCase().includes(query);
-              row.hidden = !matches;
-              if (matches) shown++;
-            });
-            routeHost.querySelector('#table-empty').classList.toggle('hidden', shown > 0);
-          });
-          let ascending = true;
-          routeHost.querySelector('#table-sort')?.addEventListener('click', () => {
-            rows.sort((a, b) => ascending
-              ? a.cells[0].textContent.localeCompare(b.cells[0].textContent)
-              : b.cells[0].textContent.localeCompare(a.cells[0].textContent));
-            rows.forEach((row) => tableBody.append(row));
-            ascending = !ascending;
+          routeHost.querySelector('#route-form-read')?.addEventListener('click', () => {
+            writeRouteOutput('#route-form-output', form.getValue('profile', routeForm));
           });
         }
-        const treeRoot = routeHost.querySelector('#demo-tree');
-        if (treeRoot) {
-          const updateSelection = () => {
-            const count = treeRoot.querySelectorAll('input[type="checkbox"]:checked').length;
-            routeHost.querySelector('#tree-selection').textContent = '已选择 ' + count + ' 个节点';
-          };
-          treeRoot.addEventListener('change', (event) => {
-            if (!event.target.matches('input[type="checkbox"]')) return;
-            event.target.closest('li')?.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
-              checkbox.checked = event.target.checked;
-            });
-            updateSelection();
-          });
-          routeHost.querySelector('#tree-expand-all')?.addEventListener('click', () => {
-            treeRoot.querySelectorAll('details').forEach((item) => item.open = true);
-          });
-          routeHost.querySelector('#tree-collapse-all')?.addEventListener('click', () => {
-            treeRoot.querySelectorAll('details').forEach((item) => item.open = false);
-          });
+
+        if (path === 'table' || path === 'table-static' || path === 'table-test' || path === 'table-test-border') {
+          mountRouteComponent('table', () => table.render({
+            elem: '#route-table-demo',
+            id: 'route-' + path,
+            title: '团队成员',
+            cols: [[
+              { field: 'name', title: 'Name', minWidth: 130 },
+              { field: 'role', title: 'Role', minWidth: 130 },
+              { field: 'department', title: 'Department', minWidth: 130 },
+              { field: 'status', title: 'Status', minWidth: 100 },
+            ]],
+            data: [
+              { name: 'Alex Chen', role: 'Developer', department: 'Engineering', status: 'Active' },
+              { name: 'Morgan Lee', role: 'Designer', department: 'Product', status: 'Active' },
+              { name: 'Sam Rivera', role: 'Product', department: 'Product', status: 'Review' },
+              { name: 'Jamie Park', role: 'QA Engineer', department: 'Quality', status: 'Active' },
+              { name: 'Taylor Kim', role: 'Product Manager', department: 'Product', status: 'Trial' },
+              { name: 'Jordan Wu', role: 'Architect', department: 'Engineering', status: 'Active' },
+            ],
+            page: false,
+          }));
         }
-        routeHost.querySelector('#route-form')?.addEventListener('submit', (event) => {
-          event.preventDefault();
-          const values = Object.fromEntries(new FormData(event.currentTarget));
-          routeHost.querySelector('#route-output').textContent = JSON.stringify(values, null, 2);
-        });
-        routeHost.querySelector('#range-input')?.addEventListener('input', (event) => {
-          routeHost.querySelector('#range-value').textContent = event.target.value;
-        });
-        routeHost.querySelectorAll('[data-tab]').forEach((tab) => {
-          tab.addEventListener('click', () => {
-            routeHost.querySelectorAll('[data-tab]').forEach((item) => item.classList.remove('tab-active'));
-            tab.classList.add('tab-active');
-            routeHost.querySelector('#tab-content').textContent = {
-              api: '保留 Layui JavaScript API。',
-              design: '视觉层统一使用 daisyUI。',
-              runtime: '浏览器原生 ES Modules，无需构建。',
-            }[tab.dataset.tab];
-          });
-        });
-        routeHost.querySelector('#route-file')?.addEventListener('change', (event) => {
-          routeHost.querySelector('#file-name').textContent = event.target.files[0]?.name || '尚未选择文件';
-        });
-        routeHost.querySelector('#locale-select')?.addEventListener('change', (event) => {
-          routeHost.querySelector('#locale-output').textContent = {
-            'zh-CN': '你好，世界',
-            'en-US': 'Hello, world',
-            'ja-JP': 'こんにちは世界',
-          }[event.target.value];
-        });
-        routeHost.querySelector('#route-toast')?.addEventListener('click', () => {
-          const toast = document.createElement('div');
-          toast.className = 'toast toast-top toast-end z-[100]';
-          toast.innerHTML = '<div class="alert alert-success"><span>操作成功</span></div>';
-          routeHost.append(toast);
-          setTimeout(() => toast.remove(), 2200);
-        });
-        routeHost.querySelector('#route-dialog')?.addEventListener('click', () => {
-          routeHost.querySelector('#route-modal')?.showModal();
-        });
-        routeHost.querySelector('#current-route')?.replaceChildren(document.createTextNode(location.hash));
+
+        if (path === 'datePicker') {
+          mountRouteComponent('date picker', () => datePicker.render({
+            elem: '#route-date-demo', type: 'date', value: '2026-12-01',
+          }));
+        }
+        if (path === 'colorPicker') {
+          mountRouteComponent('color picker', () => colorPicker.render({
+            elem: '#route-color-demo', color: '#16b777', predefine: true, alpha: true,
+          }));
+        }
+        if (path === 'slider') {
+          mountRouteComponent('slider', () => slider.render({
+            elem: '#route-slider-demo', min: 0, max: 100, value: 42, input: true, tips: true,
+          }));
+        }
+        if (path === 'rate') {
+          mountRouteComponent('rate', () => rate.render({
+            elem: '#route-rate-demo', length: 5, value: 4, text: true,
+            choose: (value) => writeRouteOutput('#route-rate-output', '当前评分：' + value),
+          }));
+        }
+        if (path === 'progress') {
+          mountRouteComponent('progress', () => progress.render({
+            elem: '#route-progress-demo', percent: 72, showPercent: true, size: 'lg',
+          }));
+        }
+        if (path === 'laypage') {
+          mountRouteComponent('pagination', () => laypage.render({
+            elem: '#route-page-demo', count: 96, current: 1, limit: 10,
+            layout: ['prev', 'page', 'next'],
+            onChange: ({ options }) => writeRouteOutput('#route-page-output', '当前第 ' + options.current + ' 页'),
+          }));
+        }
+        if (path === 'tree') {
+          mountRouteComponent('tree', () => tree.render({
+            elem: '#route-tree-demo',
+            showCheckbox: true,
+            data: [
+              { id: 'docs', title: 'Documentation', spread: true, children: [
+                { id: 'guide', title: 'Getting started' },
+                { id: 'api', title: 'API reference' },
+                { id: 'examples', title: 'Examples' },
+              ] },
+              { id: 'community', title: 'Community', children: [
+                { id: 'issues', title: 'Issues' },
+                { id: 'discussions', title: 'Discussions' },
+              ] },
+              { id: 'resources', title: 'Resources', children: [
+                { id: 'plugins', title: 'Plugins' },
+                { id: 'themes', title: 'Themes' },
+              ] },
+            ],
+          }));
+        }
+        if (path === 'transfer') {
+          mountRouteComponent('transfer', () => transfer.render({
+            elem: '#route-transfer-demo', showSearch: true,
+            data: [
+              { value: 'html', title: 'HTML' },
+              { value: 'css', title: 'CSS' },
+              { value: 'js', title: 'JavaScript' },
+              { value: 'a11y', title: 'Accessibility' },
+              { value: 'esm', title: 'ES Modules' },
+            ],
+            value: ['js'],
+          }));
+        }
+        if (path === 'tabs') {
+          mountRouteComponent('tabs', () => tabs.render({
+            elem: '#route-tabs-demo', index: 0,
+            header: [
+              { id: 'api', title: 'API' },
+              { id: 'design', title: 'Design' },
+              { id: 'runtime', title: 'Runtime' },
+            ],
+            body: [
+              { id: 'api', content: '<p class="p-4 text-sm">保留 Layui 的配置、实例与事件 API。</p>' },
+              { id: 'design', content: '<p class="p-4 text-sm">视觉层由 daisyUI 和语义化 HTML 负责。</p>' },
+              { id: 'runtime', content: '<p class="p-4 text-sm">浏览器原生 ESM + importmap，无需 bundle。</p>' },
+            ],
+          }));
+        }
+        if (path === 'collapse') {
+          mountRouteComponent('collapse', () => collapse.render({
+            elem: '#route-collapse-demo', accordion: true,
+          }));
+        }
+        if (path === 'carousel') {
+          mountRouteComponent('carousel', () => carousel.render({
+            elem: '#route-carousel-demo', width: '100%', height: '360px',
+            autoplay: true, interval: 4000, arrow: 'always', indicator: 'inside',
+          }));
+        }
+        if (path === 'menu') {
+          mountRouteComponent('menu', () => menu.render({ elem: '#route-menu-demo' }));
+        }
+        if (path === 'layer' || path === 'popup') {
+          routeHost.querySelector('#current-route')?.replaceChildren(document.createTextNode(location.hash));
       }
 
       router.onRouteChange(renderCurrentRoute);
