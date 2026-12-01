@@ -31,7 +31,9 @@ export class Rate extends Component {
     options.value = value;
 
     const groupName = 'layui-rating-' + options.id;
-    const $rating = $('<div class="rating">').attr('role', 'radiogroup');
+    const $rating = $('<div class="rating">')
+      .toggleClass('rating-half', Boolean(options.half))
+      .attr('role', 'radiogroup');
     const maxSteps = Math.round(length / step);
 
     for (let index = 1; index <= maxSteps; index++) {
