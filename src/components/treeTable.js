@@ -46,6 +46,7 @@ const toFlat = (
   path = [],
   depth = 0,
   visible = true,
+  parentId = null,
 ) => {
   const rows = [];
   (nodes || []).forEach((node, index) => {
@@ -61,7 +62,7 @@ const toFlat = (
       __treeDepth: depth,
       __treeHasChildren: hasChildren,
       __treeExpanded: open,
-      __treeParentId: path.length ? String(path[path.length - 1]) : null,
+      __treeParentId: parentId,
       LAY_DATA_INDEX: nodePath.join('-'),
     };
 
@@ -74,6 +75,7 @@ const toFlat = (
       nodePath,
       depth + 1,
       descendantsVisible,
+      key,
     );
     if (descendants.length) rows.push(...descendants);
   });
@@ -134,44 +136,60 @@ class TreeTableInstance {
 
   #decorateColumns(cols) {
     const rows = Array.isArray(cols?.[0]) ? cols : [cols || []];
-    const first = rows
-      .flat()
-      .find((column) => column.type !== 'checkbox' && column.type !== 'radio');
+    const columns = rows.flat();
+    const structuralTypes = ['checkbox', 'radio', 'numbers', 'space'];
+    const first = columns.find(
+      (column) => !structuralTypes.includes(column.type),
+    );
     if (!first) return rows;
 
-    const existingTemplet = first.templet;
-    first.templet = (row, context) => {
-      const rawTitle =
-        row[this.names.name] ?? row[first.field] ?? row.title ?? '';
-      const title = existingTemplet
-        ? existingTemplet.call(first, row, context)
-        : escapeHtml(rawTitle);
-      const indent = Math.max(0, Number(row.__treeDepth) || 0) * 1.25;
-      const toggle = row.__treeHasChildren
-        ? '<button type="button" class="btn btn-ghost btn-xs tree-table-toggle" ' +
-          'data-tree-id="' +
-          escapeHtml(row.__treeId) +
-          '" ' +
-          'aria-label="' +
-          (row.__treeExpanded ? 'Collapse' : 'Expand') +
-          '" ' +
-          'aria-expanded="' +
-          String(Boolean(row.__treeExpanded)) +
-          '">' +
-          (row.__treeExpanded ? '−' : '+') +
-          '</button>'
-        : '<span class="inline-block w-6"></span>';
+    columns.forEach((column) => {
+      if (structuralTypes.includes(column.type)) return;
+      const existingTemplet = column.templet;
 
-      return (
-        '<div class="flex items-center gap-1 min-w-0" style="padding-inline-start:' +
-        indent +
-        'rem">' +
-        toggle +
-        '<span class="min-w-0">' +
-        title +
-        '</span></div>'
-      );
-    };
+      if (column === first) {
+        column.templet = (row, context) => {
+          const rawTitle =
+            row[this.names.name] ?? row[first.field] ?? row.title ?? '';
+          const title = existingTemplet
+            ? existingTemplet.call(first, row, context)
+            : escapeHtml(rawTitle);
+          const indent = Math.max(0, Number(row.__treeDepth) || 0) * 1.25;
+          const toggle = row.__treeHasChildren
+            ? '<button type="button" class="btn btn-ghost btn-xs tree-table-toggle" ' +
+              'data-tree-id="' +
+              escapeHtml(row.__treeId) +
+              '" ' +
+              'aria-label="' +
+              (row.__treeExpanded ? 'Collapse' : 'Expand') +
+              '" ' +
+              'aria-expanded="' +
+              String(Boolean(row.__treeExpanded)) +
+              '">' +
+              (row.__treeExpanded ? '−' : '+') +
+              '</button>'
+            : '<span class="inline-block w-6"></span>';
+
+          return (
+            '<div class="flex items-center gap-1 min-w-0" style="padding-inline-start:' +
+            indent +
+            'rem">' +
+            toggle +
+            '<span class="min-w-0">' +
+            title +
+            '</span></div>'
+          );
+        };
+      } else if (existingTemplet) {
+        column.templet = (row, context) =>
+          existingTemplet.call(column, row, context);
+      } else if (column.field) {
+        // The table renderer outputs templet values as HTML; escape plain cell
+        // values here so tree-table can safely render its own toggle markup.
+        column.templet = (row) => escapeHtml(row[column.field] ?? '');
+      }
+    });
+
     return rows;
   }
 
@@ -183,6 +201,8 @@ class TreeTableInstance {
       id: this.id,
       data,
       page: false,
+      // Tree cells contain escaped text plus trusted, component-generated controls.
+      escape: false,
       cols: this.#decorateColumns(
         Array.isArray(this.options.cols?.[0])
           ? this.options.cols.map((row) => row.map((col) => ({ ...col })))
