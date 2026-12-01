@@ -19,7 +19,6 @@ python -m http.server 8000
 打开：
 
 - 组件展示页：`http://localhost:8000/`
-- 最小使用示例：`http://localhost:8000/examples/native/`
 
 请使用 HTTP，不要通过 `file://` 打开。
 
