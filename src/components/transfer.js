@@ -98,7 +98,7 @@ export class Transfer extends Component {
         ).attr('placeholder', i18n.$t('transfer.searchPlaceholder'))
       : $();
 
-    const $list = $('<ul class="menu p-0 lay-transfer-list">')
+    const $list = $('<ul class="menu p-0">')
       .css({ overflowY: 'auto', minHeight: '8rem' })
       .attr('aria-label', title);
 
