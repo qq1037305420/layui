@@ -266,6 +266,7 @@ class Form {
       elem.classList.remove(errorClass);
       elem.removeAttribute('aria-invalid');
       elem.setCustomValidity?.('');
+      elem.setCustomValidity?.('');
 
       for (const name of rules) {
         const rule = this.config.verify[name];
@@ -284,18 +285,8 @@ class Form {
           elem.classList.add(errorClass);
           elem.setAttribute('aria-invalid', 'true');
 
-          const mode = elem.getAttribute('lay-vertype');
-          if (mode === 'tips') {
-            layer.tips(error, elem, { tips: 1 });
-          } else if (mode === 'alert') {
-            layer.alert(error, {
-              title: i18n.$t('form.verifyErrorPromptTitle'),
-              shadeClose: true,
-            });
-          } else if (typeof error === 'string' || typeof error === 'number') {
-            layer.msg(error, { icon: 5, shift: 6 });
-          }
-
+          elem.setCustomValidity?.(String(error));
+          elem.reportValidity?.();
           elem.focus?.();
           break;
         }
