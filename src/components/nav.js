@@ -15,7 +15,7 @@ const readChildren = ($list) => {
   $list.children('li').each((_, elem) => {
     const $item = $(elem);
     const $link = $item.children('a,button').first();
-    const $sub = $item.children('ul,.lay-nav-child').first();
+    const $sub = $item.children('ul').first();
 
     if (!$link.length) {
       if ($item.is('hr')) result.push({ type: '-' });
