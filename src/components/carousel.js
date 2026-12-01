@@ -28,7 +28,13 @@ export class Carousel extends Component {
   render() {
     const options = this.options;
     const $container = options.$elem;
-    const $items = $container.find('>*[carousel-item]>*');
+    let $items = $container.find('>*[carousel-item]>*');
+    if (!$items.length) {
+      $items = $container
+        .children('.lay-carousel-frame')
+        .find('>.lay-carousel>.carousel-item')
+        .children();
+    }
     this.$itemElem = $items;
 
     options.index = Math.max(0, Math.min($items.length - 1, Number(options.index) || 0));
