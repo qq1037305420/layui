@@ -72,8 +72,11 @@ export class Dropdown extends Popup {
   [popupHooks.kAfterCreate]() {
     const { $rootElem, $contentElem } = this;
 
-    // 添加组件专属 className
-    $rootElem.addClass(CONST.ELEM);
+    // 添加组件专属 className 和 daisyUI 弹层表面样式
+    // 弹层挂载在 body 下，不处于 .dropdown 的内部，因此显式补齐面板外观。
+    $rootElem.addClass(
+      `${CONST.ELEM} bg-base-100 rounded-box border border-base-300 shadow-lg`,
+    );
     $contentElem.addClass(menu.CONST.ELEM_CONTAINER);
   }
 
