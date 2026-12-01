@@ -148,6 +148,7 @@ class TreeTableInstance {
       const existingTemplet = column.templet;
 
       if (column === first) {
+        column.templetHtml = true;
         column.templet = (row, context) => {
           const rawTitle =
             row[this.names.name] ?? row[first.field] ?? row.title ?? '';
@@ -201,8 +202,6 @@ class TreeTableInstance {
       id: this.id,
       data,
       page: false,
-      // Tree cells contain escaped text plus trusted, component-generated controls.
-      escape: false,
       cols: this.#decorateColumns(
         Array.isArray(this.options.cols?.[0])
           ? this.options.cols.map((row) => row.map((col) => ({ ...col })))

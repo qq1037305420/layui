@@ -372,9 +372,14 @@ class TableView {
           $td.text('');
         } else {
           const value = parseCell(column, row, dataIndex);
-          if (options.escape !== false && typeof value === 'string')
+          if (column.templetHtml === true && typeof value === 'string') {
+            // Explicit opt-in for component-generated HTML (e.g. tree toggles).
+            $td.html(value);
+          } else if (options.escape !== false && typeof value === 'string') {
             $td.text(value);
-          else $td.html(value);
+          } else {
+            $td.html(value);
+          }
         }
 
         if (column.align) $td.css('text-align', column.align);
