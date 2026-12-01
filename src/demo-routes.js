@@ -208,18 +208,6 @@ export const demoRoutes = [
     "href": "#/template-release-test"
   },
   {
-    "id": "template-release-免责声明",
-    "title": "免责声明",
-    "description": "项目免责声明页面",
-    "href": "#/template-release-免责声明"
-  },
-  {
-    "id": "template-release-官方文档",
-    "title": "官方文档",
-    "description": "文档入口页面",
-    "href": "#/template-release-官方文档"
-  },
-  {
     "id": "text-md",
     "title": "Markdown 文本",
     "description": "Markdown 内容展示",
