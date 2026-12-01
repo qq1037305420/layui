@@ -179,7 +179,8 @@
 
       if (isHome) {
         document.title = 'Layui × daisyUI · 组件示例';
-        routeObserverCleanup();
+        frameObserver?.disconnect();
+        frameObserver = null;
         routeFrame.removeAttribute('src');
         routeError.classList.add('hidden');
         routeFrame.classList.remove('hidden');
@@ -207,7 +208,7 @@
       }
     };
 
-    const routeObserverCleanup = router.onRouteChange(renderRoute);
+    router.onRouteChange(renderRoute);
     renderRoute();
   </script>
 </body>
