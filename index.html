@@ -534,7 +534,7 @@
 
     <script type="module">
       import { router } from './src/core/router.js';
-      import { demoRoutes, renderDemoRoute } from './src/demo-routes.js?v=20261201-carousel';
+      import { demoRoutes, renderDemoRoute } from './src/demo-routes.js?v=20261201-carousel-center';
 
       import {
         form,
@@ -960,10 +960,8 @@ report('carousel', () =>
           const syncDots = () => {
             dots.forEach((dot, index) => {
               const active = index === activeSlide;
-              dot.classList.toggle('w-7', active);
-              dot.classList.toggle('w-2.5', !active);
-              dot.classList.toggle('bg-white', active);
-              dot.classList.toggle('bg-white/55', !active);
+              dot.style.width = active ? '1.75rem' : '.625rem';
+              dot.style.backgroundColor = active ? '#fff' : 'rgba(255,255,255,.55)';
               dot.setAttribute('aria-current', active ? 'true' : 'false');
             });
           };
