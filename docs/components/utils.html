@@ -59,8 +59,9 @@ document.querySelector(&#39;#utils-result&#39;).textContent =
   <script type="module">
 import * as utils from '../../src/utils/index.js';
 
-document.querySelector('#utils-result').textContent =
-  Object.keys(utils).sort().join('\n');
+const names = Object.keys(utils).sort();
+document.querySelector('#utils-count').textContent = names.length;
+document.querySelector('#utils-result').textContent = names.join(String.fromCharCode(10));
 </script>
 </body>
 </html>
