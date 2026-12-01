@@ -56,26 +56,26 @@ export class Component {
       EVENT_NAMESPACE: `.lay_${this.componentName}_events`, // 组件事件命名空间
 
       // 状态类名
-      CLASS_IS_ACTIVE: 'lay-is-active', // 激活
-      CLASS_IS_SELECTED: 'lay-is-selected', // 选中
-      CLASS_IS_CHECKED: 'lay-is-checked', // 勾选
-      CLASS_IS_DISABLED: 'lay-is-disabled', // 禁用
-      CLASS_IS_OPEN: 'lay-is-open', // 打开
-      CLASS_IS_EXPANDED: 'lay-is-expanded', // 展开
-      CLASS_IS_LOADING: 'lay-is-loading', // 加载中
-      CLASS_IS_EMPTY: 'lay-is-empty', // 空的
-      CLASS_IS_VISIBLE: 'lay-is-visible', // 可见
-      CLASS_IS_HIDDEN: 'lay-is-hidden', // 隐藏
-      CLASS_IS_INVISIBLE: 'lay-is-invisible', // 隐形
-      CLASS_IS_TRANSPARENT: 'lay-is-transparent', // 透明
+      CLASS_IS_ACTIVE: 'active', // 激活
+      CLASS_IS_SELECTED: 'tab-active', // 选中
+      CLASS_IS_CHECKED: 'checked', // 勾选
+      CLASS_IS_DISABLED: 'disabled', // 禁用
+      CLASS_IS_OPEN: 'dropdown-open', // 打开
+      CLASS_IS_EXPANDED: 'collapse-open', // 展开
+      CLASS_IS_LOADING: 'loading', // 加载中
+      CLASS_IS_EMPTY: 'opacity-60', // 空的
+      CLASS_IS_VISIBLE: 'visible', // 可见
+      CLASS_IS_HIDDEN: 'hidden', // 隐藏
+      CLASS_IS_INVISIBLE: 'invisible', // 隐形
+      CLASS_IS_TRANSPARENT: 'opacity-0', // 透明
 
       // legacy (后续移除)
-      CLASS_THIS: 'lay-this',
-      CLASS_SHOW: 'lay-show',
-      CLASS_HIDE: 'lay-hide',
-      CLASS_HIDEV: 'lay-hide-v',
-      CLASS_DISABLED: 'lay-disabled',
-      CLASS_NONE: 'lay-none',
+      CLASS_THIS: 'tab-active',
+      CLASS_SHOW: 'block',
+      CLASS_HIDE: 'hidden',
+      CLASS_HIDEV: 'invisible',
+      CLASS_DISABLED: 'disabled',
+      CLASS_NONE: 'hidden',
     };
   }
 
