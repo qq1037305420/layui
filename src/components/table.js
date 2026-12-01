@@ -142,6 +142,7 @@ class TableView {
   }
 
   reload(options = {}, deep = false, type) {
+    void type;
     this.options = $.extend(deep, {}, this.options, options);
     this.options.where = this.options.where || {};
     if (options.page?.current) this.page = Number(options.page.current);
