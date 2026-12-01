@@ -12,7 +12,7 @@ import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
 
 const MOD_NAME = 'form';
-const ELEM = '.lay-form';
+const ELEM = '[data-component="form"]';
 const ERROR_CLASS = 'input-error';
 const TEXTAREA_ERROR_CLASS = 'textarea-error';
 const SELECT_ERROR_CLASS = 'select-error';
