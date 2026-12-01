@@ -21,37 +21,27 @@
     "url": "git+ssh://git@github.com/layui/layui.git"
   },
   "type": "module",
-  "main": "dist/layui.js",
+  "main": "./src/index.js",
   "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "require": "./dist/layui.js"
-    },
-    "./utils": {
-      "import": "./dist/utils/index.js"
-    },
-    "./css": "./dist/css/layui.css",
-    "./daisyui": "./dist/css/daisyui.css"
+    ".": "./src/index.js",
+    "./utils": "./src/utils/index.js",
+    "./css": "./src/css/index.css"
   },
   "files": [
-    "dist"
+    "src",
+    "docs",
+    "examples",
+    "LICENSE",
+    "README.md"
   ],
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "serve": "serve tests/visual -p 3003 --cors -L -n",
-    "build": "run-s clean:dist build:*",
-    "build:css": "postcss src/css/index.css -o dist/css/layui.css --verbose",
-    "build:js": "rollup -c",
-    "build:dev": "cross-env RUN=true node scripts/dev-builder.mjs",
+    "dev": "serve . -p 3003 --cors -L -n",
+    "serve": "serve . -p 3003 --cors -L -n",
     "format": "prettier --write --cache .",
     "format:check": "prettier --check --cache .",
     "lint": "eslint . --cache",
     "prepare": "node .husky/install.mjs",
-    "test": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --no-cache",
-    "clean:dist": "del-cli dist/*",
-    "prepublishOnly": "npm run build",
-    "release": "node scripts/release.mjs",
-    "build:css:daisyui": "postcss src/css/daisyui.css -o dist/css/daisyui.css --config postcss.daisyui.config.js --verbose"
+    "test": "node --disable-warning=ExperimentalWarning --experimental-vm-modules node_modules/jest/bin/jest.js --no-cache"
   },
   "lint-staged": {
     "*": [
@@ -93,10 +83,7 @@
     "prettier": "^3.9.10",
     "rollup": "^4.65.0",
     "serve": "^14.2.6",
-    "shelljs": "^0.10.0",
-    "@tailwindcss/postcss": "^4.0.0",
-    "daisyui": "^5.0.0",
-    "tailwindcss": "^4.0.0"
+    "shelljs": "^0.10.0"
   },
   "overrides": {
     "serve": {
@@ -106,5 +93,9 @@
   "dependencies": {
     "@floating-ui/dom": "^1.7.6",
     "jquery": "^4.0.0"
-  }
+  },
+  "module": "./src/index.js",
+  "sideEffects": [
+    "**/*.css"
+  ]
 }
