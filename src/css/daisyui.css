@@ -87,3 +87,42 @@
   max-height: 100%;
   object-fit: contain;
 }
+
+.modal-box {
+  max-height: min(90vh, 60rem);
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--color-base-300, #e5e7eb);
+}
+
+.layui-modal-heading {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.modal-content {
+  min-width: 0;
+}
+
+.layer-tooltip {
+  position: fixed;
+  z-index: 10000;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 1rem));
+  box-shadow: var(--shadow-lg);
+}
+
+.layer-photo-view > img {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: auto;
+}
