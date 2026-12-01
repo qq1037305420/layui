@@ -27,3 +27,63 @@
   margin-inline-start: 0.5rem;
   font-size: 0.875rem;
 }
+
+.lay-slider-native {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lay-slider-native[data-orientation="vertical"] {
+  flex-direction: column;
+}
+
+.lay-slider-native > input[type="range"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.lay-slider-value {
+  white-space: nowrap;
+}
+
+.lay-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.lay-pagination-count,
+.lay-pagination-simple,
+.lay-pagination-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lay-pagination-sm .btn {
+  min-height: 2rem;
+  height: 2rem;
+}
+
+.lay-pagination-lg .btn {
+  min-height: 3rem;
+  height: 3rem;
+}
+
+.lay-carousel-frame {
+  overflow: hidden;
+  border-radius: var(--radius-box, 1rem);
+}
+
+.lay-carousel {
+  height: 100%;
+  scroll-behavior: smooth;
+}
+
+.lay-carousel .carousel-item > * {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
