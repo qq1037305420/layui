@@ -53,8 +53,6 @@ export class Laypage extends Component {
     this.$rootElem = $('<nav class="flex flex-wrap items-center gap-3" aria-label="Pagination">');
     this.$rootElem.addClass(options.className || '');
     if (options.align) this.$rootElem.attr('data-align', options.align);
-    if (options.size === 'sm') this.$rootElem.find('.btn').addClass('btn-sm');
-    if (options.size === 'lg') this.$rootElem.find('.btn').addClass('btn-lg');
     if (options.css) this.$rootElem.attr('style', options.css);
 
     const $items = $('<div class="join" role="group">');
@@ -109,6 +107,9 @@ export class Laypage extends Component {
         $items.append(result);
       }
     });
+
+    if (options.size === 'sm') $items.find('.btn').addClass('btn-sm');
+    if (options.size === 'lg') $items.find('.btn').addClass('btn-lg');
 
     options.$elem.empty().append(this.$rootElem);
     this.#events();
