@@ -10,40 +10,54 @@ export class Collapse extends Component {
   static componentName = 'collapse';
 
   static options = {
-    elem: '.lay-collapse',
+    elem: '[data-lay-component="collapse"]',
     accordion: false,
+    data: null,
   };
 
   render() {
-    const { $elem, accordion, id } = this.options;
-    const groupName = 'layui-collapse-' + id;
+    const options = this.options;
+    const $root = options.$elem;
+    $root.attr('data-lay-component', 'collapse');
 
-    $elem.children('.lay-collapse-item').each((index, item) => {
-      const $item = $(item);
-      const $title = $item.children('.lay-collapse-title').first();
-      const $content = $item.children('.lay-collapse-content').first();
-      if (!$title.length || !$content.length) return;
-
-      const isOpen = !$content.is(':hidden');
-      const $details = $('<details class="collapse collapse-arrow">')
-        .prop('open', isOpen);
-      if (accordion) $details.attr('name', groupName);
-
-      const $summary = $('<summary class="collapse-title">')
-        .append($title.contents());
-      const $body = $('<div class="collapse-content">')
-        .append($content.contents());
-
-      $details.append($summary, $body);
-      $item.replaceWith($details);
-
-      $details.on('toggle' + Collapse.CONST.EVENT_NAMESPACE, () => {
-        lay.event.call($details[0], Collapse.componentName, 'click(' + $elem.attr('lay-filter') + ')', {
-          title: $summary,
-          content: $body,
-          show: $details.prop('open'),
-        });
+    if (Array.isArray(options.data)) {
+      const $items = options.data.map((item) => {
+        const $details = $('<details class="collapse collapse-arrow">')
+          .prop('open', Boolean(item.open));
+        const $summary = $('<summary class="collapse-title">').text(item.title || '');
+        const $content = $('<div class="collapse-content">').html(item.content || '');
+        if (item.disabled) $details.attr('aria-disabled', 'true');
+        $details.append($summary, $content);
+        return $details;
       });
+      $root.empty().append($items);
+    } else {
+      $root.children('details').each((_, elem) => {
+        const $details = $(elem).addClass('collapse collapse-arrow');
+        $details.children('summary').first().addClass('collapse-title');
+        $details.children(':not(summary)').addClass('collapse-content');
+      });
+    }
+
+    if (options.accordion) {
+      $root.children('details').attr('name', 'layui-collapse-' + options.id);
+    } else {
+      $root.children('details').removeAttr('name');
+    }
+
+    const namespace = Collapse.CONST.EVENT_NAMESPACE;
+    $root.off(namespace).on('toggle' + namespace, 'details', (event) => {
+      const $details = $(event.currentTarget);
+      lay.event.call(
+        $details[0],
+        Collapse.componentName,
+        'click(' + $root.attr('lay-filter') + ')',
+        {
+          title: $details.children('summary'),
+          content: $details.children('.collapse-content'),
+          show: $details.prop('open'),
+        },
+      );
     });
   }
 }
