@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="任务进度与状态">
+  <title>进度条 · Layui × daisyUI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
+        "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+      }
+    }
+  </script>
+</head>
+<body class="min-w-80 bg-base-200 text-base-content">
+  <div class="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <a href="../index.html" class="btn btn-ghost btn-sm">← 全部组件</a>
+      <a href="https://github.com/qq1037305420/layui/blob/feat/component-docs-pages/docs/components/progress.html" class="btn btn-outline btn-sm" target="_blank" rel="noreferrer">查看完整 HTML 源码 ↗</a>
+    </header>
+    <main class="space-y-6">
+      <section class="flex flex-col justify-between gap-4 border-b border-base-300 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <div class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">Component / progress</div>
+          <h1 class="text-3xl font-black tracking-tight sm:text-4xl">进度条</h1>
+          <p class="mt-2 text-sm text-base-content/60">任务进度与状态</p>
+        </div>
+        <span class="badge badge-success badge-outline">独立 HTML · Native ESM</span>
+      </section>
+      <section class="card rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-4 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold">交互示例</h2>
+            <span class="text-xs text-base-content/45">Live demo</span>
+          </div>
+          <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3"><p class="text-sm text-base-content/60">任务进度与百分比状态。</p><div id="route-progress-demo" class="max-w-xl"></div></div></div>
+        </div>
+      </section>
+      <details class="collapse collapse-arrow rounded-2xl border border-base-300 bg-base-100">
+        <summary class="collapse-title font-semibold">查看 JavaScript 源码</summary>
+        <div class="collapse-content">
+          <pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>import { progress } from &#39;../../src/components/progress.js&#39;;
+
+progress.render({
+  elem: &#39;#route-progress-demo&#39;,
+  percent: 72,
+  showPercent: true,
+  size: &#39;lg&#39;
+});</code></pre>
+          <div class="mt-3 text-xs text-base-content/50">完整 HTML 文件包含结构、样式引用与上面的模块脚本。</div>
+        </div>
+      </details>
+    </main>
+    <footer class="mt-8 border-t border-base-300 pt-4 text-xs text-base-content/45">
+      Layui × daisyUI · 直接打开此 HTML 即可独立运行
+    </footer>
+  </div>
+  <script type="module">
+import { progress } from '../../src/components/progress.js';
+
+progress.render({
+  elem: '#route-progress-demo',
+  percent: 72,
+  showPercent: true,
+  size: 'lg'
+});
+</script>
+</body>
+</html>

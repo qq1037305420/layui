@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="树形数据增删改查">
+  <title>树表格 CRUD · Layui × daisyUI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
+        "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+      }
+    }
+  </script>
+</head>
+<body class="min-w-80 bg-base-200 text-base-content">
+  <div class="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <a href="../index.html" class="btn btn-ghost btn-sm">← 全部组件</a>
+      <a href="https://github.com/qq1037305420/layui/blob/feat/component-docs-pages/docs/components/treeTable-crud.html" class="btn btn-outline btn-sm" target="_blank" rel="noreferrer">查看完整 HTML 源码 ↗</a>
+    </header>
+    <main class="space-y-6">
+      <section class="flex flex-col justify-between gap-4 border-b border-base-300 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <div class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">Component / treeTable-crud</div>
+          <h1 class="text-3xl font-black tracking-tight sm:text-4xl">树表格 CRUD</h1>
+          <p class="mt-2 text-sm text-base-content/60">树形数据增删改查</p>
+        </div>
+        <span class="badge badge-success badge-outline">独立 HTML · Native ESM</span>
+      </section>
+      <section class="card rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-4 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold">交互示例</h2>
+            <span class="text-xs text-base-content/45">Live demo</span>
+          </div>
+          <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3">
+    <div class="flex flex-wrap gap-2"><button id="tree-add-node" class="btn btn-primary btn-sm">添加前端小组</button><button id="tree-remove-node" class="btn btn-outline btn-sm">删除新增节点</button></div>
+    <div id="route-tree-table-demo" class="min-w-0"></div>
+    <p id="tree-crud-status" class="text-xs text-base-content/60" aria-live="polite">使用按钮测试节点增删。</p>
+  </div></div>
+        </div>
+      </section>
+      <details class="collapse collapse-arrow rounded-2xl border border-base-300 bg-base-100">
+        <summary class="collapse-title font-semibold">查看 JavaScript 源码</summary>
+        <div class="collapse-content">
+          <pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>import { treeTable } from &#39;../../src/components/treeTable.js&#39;;
+
+const data = [
+  { id: &quot;product&quot;, name: &quot;产品中心&quot;, owner: &quot;林晓&quot;, headcount: 12, status: &quot;运行中&quot;, expanded: true, children: [
+    { id: &quot;planning&quot;, name: &quot;产品规划&quot;, owner: &quot;周宁&quot;, headcount: 8, status: &quot;规划中&quot; },
+    { id: &quot;design&quot;, name: &quot;体验设计&quot;, owner: &quot;陈悦&quot;, headcount: 4, status: &quot;运行中&quot; }
+  ]},
+  { id: &quot;engineering&quot;, name: &quot;研发中心&quot;, owner: &quot;王磊&quot;, headcount: 28, status: &quot;运行中&quot;, children: [
+    { id: &quot;web&quot;, name: &quot;Web 前端&quot;, owner: &quot;赵凯&quot;, headcount: 9, status: &quot;运行中&quot; },
+    { id: &quot;server&quot;, name: &quot;服务端&quot;, owner: &quot;孙浩&quot;, headcount: 13, status: &quot;运行中&quot; },
+    { id: &quot;qa&quot;, name: &quot;QA 测试&quot;, owner: &quot;吴敏&quot;, headcount: 6, status: &quot;迭代中&quot; }
+  ]},
+  { id: &quot;market&quot;, name: &quot;市场中心&quot;, owner: &quot;许佳&quot;, headcount: 16, status: &quot;运行中&quot; }
+];
+treeTable.render({
+  elem: &#39;#route-tree-table-demo&#39;,
+  id: &#39;tree-table-treeTable-crud&#39;,
+  data,
+  page: false,
+  cols: [[
+    { field: &#39;name&#39;, title: &#39;组织节点&#39;, minWidth: 220 },
+    { field: &#39;owner&#39;, title: &#39;负责人&#39;, minWidth: 120 },
+    { field: &#39;headcount&#39;, title: &#39;人数&#39;, width: 90 },
+    { field: &#39;status&#39;, title: &#39;状态&#39;, width: 110 }
+  ]]
+});
+
+document.querySelector(&#39;#tree-add-node&#39;).addEventListener(&#39;click&#39;, () =&gt; {
+  treeTable.addNodes(&#39;tree-table-treeTable-crud&#39;, &#39;engineering&#39;, [
+    { id: &#39;web-new&#39;, name: &#39;新增前端小组&#39;, owner: &#39;Jamie Park&#39;, headcount: 3, status: &#39;新建&#39; }
+  ]);
+  document.querySelector(&#39;#tree-crud-status&#39;).textContent = &#39;已新增前端小组&#39;;
+});
+document.querySelector(&#39;#tree-remove-node&#39;).addEventListener(&#39;click&#39;, () =&gt; {
+  treeTable.removeNode(&#39;tree-table-treeTable-crud&#39;, &#39;web-new&#39;);
+  document.querySelector(&#39;#tree-crud-status&#39;).textContent = &#39;已删除新增节点&#39;;
+});</code></pre>
+          <div class="mt-3 text-xs text-base-content/50">完整 HTML 文件包含结构、样式引用与上面的模块脚本。</div>
+        </div>
+      </details>
+    </main>
+    <footer class="mt-8 border-t border-base-300 pt-4 text-xs text-base-content/45">
+      Layui × daisyUI · 直接打开此 HTML 即可独立运行
+    </footer>
+  </div>
+  <script type="module">
+import { treeTable } from '../../src/components/treeTable.js';
+
+const data = [
+  { id: "product", name: "产品中心", owner: "林晓", headcount: 12, status: "运行中", expanded: true, children: [
+    { id: "planning", name: "产品规划", owner: "周宁", headcount: 8, status: "规划中" },
+    { id: "design", name: "体验设计", owner: "陈悦", headcount: 4, status: "运行中" }
+  ]},
+  { id: "engineering", name: "研发中心", owner: "王磊", headcount: 28, status: "运行中", children: [
+    { id: "web", name: "Web 前端", owner: "赵凯", headcount: 9, status: "运行中" },
+    { id: "server", name: "服务端", owner: "孙浩", headcount: 13, status: "运行中" },
+    { id: "qa", name: "QA 测试", owner: "吴敏", headcount: 6, status: "迭代中" }
+  ]},
+  { id: "market", name: "市场中心", owner: "许佳", headcount: 16, status: "运行中" }
+];
+treeTable.render({
+  elem: '#route-tree-table-demo',
+  id: 'tree-table-treeTable-crud',
+  data,
+  page: false,
+  cols: [[
+    { field: 'name', title: '组织节点', minWidth: 220 },
+    { field: 'owner', title: '负责人', minWidth: 120 },
+    { field: 'headcount', title: '人数', width: 90 },
+    { field: 'status', title: '状态', width: 110 }
+  ]]
+});
+
+document.querySelector('#tree-add-node').addEventListener('click', () => {
+  treeTable.addNodes('tree-table-treeTable-crud', 'engineering', [
+    { id: 'web-new', name: '新增前端小组', owner: 'Jamie Park', headcount: 3, status: '新建' }
+  ]);
+  document.querySelector('#tree-crud-status').textContent = '已新增前端小组';
+});
+document.querySelector('#tree-remove-node').addEventListener('click', () => {
+  treeTable.removeNode('tree-table-treeTable-crud', 'web-new');
+  document.querySelector('#tree-crud-status').textContent = '已删除新增节点';
+});
+</script>
+</body>
+</html>
