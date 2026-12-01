@@ -109,7 +109,7 @@ export function code(inputOptions = {}) {
 
     const lines = source.split(/\r?\n/);
     const $root = $(
-      '<section class="card bg-base-100 border border-base-300 lay-code-native">',
+      '<section class="card bg-base-100 border border-base-300">',
     ).attr('data-lay-component', 'code');
 
     if (options.header || options.title || options.about) {
@@ -131,8 +131,8 @@ export function code(inputOptions = {}) {
       $root.append($header);
     }
 
-    const $codeArea = $('<div class="mockup-code lay-code-block">');
-    if (options.wordWrap) $codeArea.addClass('lay-code-wrap');
+    const $codeArea = $('<div class="mockup-code overflow-x-auto max-w-full">');
+    if (options.wordWrap) $codeArea.addClass('whitespace-pre-wrap break-words');
     if (options.highlightLine?.focus?.range) {
       $codeArea.addClass('code-has-highlight');
     }
