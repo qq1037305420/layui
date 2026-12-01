@@ -44,7 +44,7 @@ export class Progress extends Component {
 
     this.$progressBar = progress;
     this.$progressInfo = showPercent
-      ? $('<output class="lay-progress-label">').text(value + '%')
+      ? $('<output class="label-text-alt text-sm">').text(value + '%')
       : null;
 
     this.options.$elem.empty().append(progress);
