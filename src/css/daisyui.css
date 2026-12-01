@@ -197,3 +197,62 @@
 .lay-transfer-list > li > label > span {
   flex: 1;
 }
+
+/* DaisyUI dropdown visibility is controlled by the Popup lifecycle. */
+.dropdown-content {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  display: block;
+  position: absolute;
+  z-index: 50;
+  background: var(--color-base-100, white);
+  color: var(--color-base-content, #1f2937);
+  border: 1px solid var(--color-base-300, #e5e7eb);
+  border-radius: var(--radius-box, 1rem);
+  box-shadow: var(--shadow-lg);
+}
+
+.dropdown-content-body {
+  min-width: 12rem;
+}
+
+.tree-table-toggle {
+  flex: 0 0 auto;
+}
+
+.lay-date-picker-native {
+  align-items: center;
+}
+
+.lay-date-picker-native input {
+  min-width: 0;
+}
+
+.lay-code-wrap pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code-line-highlighted {
+  background: color-mix(in srgb, var(--color-primary) 13%, transparent);
+}
+
+.lay-code-native .mockup-code {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.lay-code-native .mockup-code pre {
+  min-width: max-content;
+}
+
+.lay-table-root .table {
+  width: 100%;
+}
+
+.lay-table-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
