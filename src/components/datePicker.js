@@ -191,12 +191,8 @@ export class DatePicker extends Component {
     }
 
     if (nativeHost) {
-      $host.removeClass('input').addClass('input input-bordered');
       $host.after(this.$root);
-      this.$root.append(this.$inputs[0]);
-      if (options.range) {
-        this.$root.prepend(this.$inputs[0]);
-      }
+      this.$inputs.forEach(($input) => this.$root.append($input));
     } else {
       this.$inputs.forEach(($input) => this.$root.append($input));
       $host.empty().append(this.$root);
@@ -239,7 +235,7 @@ export class DatePicker extends Component {
 
     const namespace = DatePicker.CONST.EVENT_NAMESPACE;
     this.$root.off(namespace).on('change' + namespace, 'input', () => {
-      const current = this.$inputs.map(($input) => $input.val()).get();
+      const current = this.$inputs.map(($input) => $input.val());
       if (options.range && current[0] && current[1] && current[0] > current[1]) {
         this.showMessage(i18n.$t('datePicker.rangeError') || 'End must be after start');
         return;
