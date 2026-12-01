@@ -29,7 +29,7 @@ const INPUT_TYPES = {
 
 const pad = (value, length = 2) => String(value).padStart(length, '0');
 
-const parseDate = (value, type) => {
+const parseDate = (value) => {
   if (value instanceof Date) return new Date(value.getTime());
   if (!value) return null;
 
