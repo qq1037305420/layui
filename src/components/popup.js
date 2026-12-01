@@ -181,7 +181,12 @@ export class Popup extends Component {
       delete options._renderMode;
     } else {
       // 填充内容
-      $contentElem.html(options.content);
+      $contentElem.empty();
+      if (options.content?.jquery || options.content?.nodeType) {
+        $contentElem.append(options.content);
+      } else {
+        $contentElem.html(options.content);
+      }
 
       this.close(); // 关闭旧层
       options.$target.append($rootElem); // 添加新层
@@ -269,7 +274,9 @@ export class Popup extends Component {
   updateContent(content = '') {
     if (this.isRootElemMounted()) {
       this.options.content = content;
-      this.$rootElem.children(`.${CONST.ELEM_CONTENT}`).html(content);
+      const $content = this.$rootElem.children(`.${CONST.ELEM_CONTENT}`).empty();
+      if (content?.jquery || content?.nodeType) $content.append(content);
+      else $content.html(content);
     }
   }
 
