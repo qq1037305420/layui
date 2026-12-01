@@ -10,7 +10,7 @@ export class Floatbar extends Component {
   static componentName = 'floatbar';
 
   static options = {
-    target: 'body',
+    target: null,
     bars: [],
     showDefaultBar: true,
     scrollThreshold: 160,
@@ -25,10 +25,11 @@ export class Floatbar extends Component {
 
   render() {
     const options = this.options;
-    const $target = $(options.target);
+    const target = options.target || options.elem || 'body';
+    const $target = $(target);
     const $scroll = options.scroll
       ? $(options.scroll)
-      : $(options.target === 'body' ? window : $target);
+      : $(target === 'body' ? window : $target);
     const bars = [...(options.bars || [])];
 
     if (options.showDefaultBar && !bars.some((item) => item.type === 'top')) {
