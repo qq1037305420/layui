@@ -2,56 +2,58 @@
 
 ## Direction
 
-The UI layer is being replaced, not adapted. New component implementations
-create native HTML and daisyUI component structures directly. Old Layui widget
-markup and CSS are not the target rendering layer.
+The UI layer is replaced, not adapted. Component implementations render native
+HTML and daisyUI component structures directly. Legacy Layui widget markup,
+icon fonts, skin selectors and widget CSS are not the target rendering layer.
 
 The public Layui JavaScript API remains the compatibility boundary: exported
 names, major method signatures, configuration keys, event names, callbacks and
-return-value semantics are retained where practical. This does not mean the old
-DOM structure, CSS selectors, skins or visual behaviors are kept.
+return-value semantics are retained where practical. The old DOM structure and
+CSS selector contract are intentionally not retained.
 
 ## Runtime architecture
 
 - Browser-native ES modules loaded from `src/index.js`.
 - Consumers use `<script type="module">` and an `importmap` for bare imports.
-- daisyUI 5 is loaded from its precompiled no-build CDN stylesheet.
-- The package ships source modules and CSS directly; no Rollup, PostCSS,
+- daisyUI 5 is loaded from its precompiled CDN stylesheet.
+- Tailwind utility classes are supplied by the browser runtime for the no-build
+  demo; consumers can substitute a precompiled utility stylesheet in production.
+- Package exports point at source modules and CSS; no Rollup, PostCSS,
   Tailwind CLI or `dist/` bundle is generated.
-- The legacy widget styles are no longer imported by the new CSS entry.
-- Native form controls stay native; the form module does not build proxy select,
-  checkbox or radio widgets.
+- `src/css/index.css` contains only Layui-specific additions, so the daisyUI
+  CDN stylesheet is not fetched twice.
+- Native form controls remain the source of truth; no proxy selects, checkboxes
+  or radio widgets are created.
 
 ## Compatibility boundary
 
 Keep Layui JavaScript API contracts where possible, including `form.render()`,
 `form.val()`, `form.getValue()`, `form.verify()`, `form.validate()` and
-`form.on()`. The appearance and DOM contract are intentionally replaced.
-Applications that depended on undocumented `.lay-*` widget markup or CSS
-selectors must move to daisyUI classes and native HTML.
+`form.on()`. Data operations that are not provided by daisyUI (upload,
+sorting, filtering, tree state, pagination and positioning) remain JavaScript
+responsibilities. Applications that depended on undocumented `.lay-*` widget
+markup or CSS selectors must move to daisyUI classes and native HTML.
 
-## Component rewrite order
+## Component conversion
 
-1. Forms and shared native controls.
-2. Dialog/layer, dropdown and popup.
-3. Buttons, menus, navigation, tabs and breadcrumbs.
-4. Pagination, progress, rate, slider and carousel.
-5. Table and tree table.
-6. Tree, transfer and upload.
-7. Date/time picker, color picker and remaining components.
+All exported UI component modules in `src/components` now render using native
+HTML controls/semantics and daisyUI classes. That includes layer/popup/dropdown,
+form, menu/navigation/breadcrumb/collapse/tabs, pagination, table/tree-table,
+tree/transfer/upload, date and color pickers, progress/rate/slider/carousel,
+flow/floatbar and code display. Popup positioning still uses Floating UI; that
+is behavior, not a legacy widget rendering dependency.
 
-Every component is rewritten around daisyUI classes and native browser
-interaction. Features daisyUI does not implement (data operations, file upload,
-date calculations, tree state, sorting, filtering, pagination and positioning)
-remain JavaScript responsibilities.
+## Verification status
 
-## Status
+- [x] Work isolated on `feat/daisyui-adapter`; `main` is not the target branch.
+- [x] ESM package entry and source exports.
+- [x] No build/bundle script or Rollup/PostCSS/Tailwind CLI dependency.
+- [x] Browser import map for `jquery` and `@floating-ui/dom` documented.
+- [x] Component renderers converted to native HTML and daisyUI structures.
+- [x] No-build example and GitHub Pages showcase source added.
+- [ ] Automated CI run on this branch.
+- [ ] Browser-level interaction coverage and cross-browser visual review.
 
-- [x] Isolated feature branch.
-- [x] Replace bundle entry with native ESM package exports.
-- [x] Remove compilation scripts from the package workflow.
-- [x] Add no-build daisyUI stylesheet entry.
-- [x] Replace the legacy form widget renderer with native controls.
-- [ ] Rewrite the remaining component modules and templates.
-- [ ] Add browser-level API and interaction tests.
-- [ ] Verify the full example page in supported browsers.
+A green lint/unit workflow is necessary but not sufficient to prove full
+behavioral compatibility. The existing Jest suite is small, so API parity must
+continue to be validated against the original Layui examples and downstream use.
