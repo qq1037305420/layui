@@ -15,7 +15,7 @@ export class Progress extends Component {
   static componentName = 'progress';
 
   static options = {
-    elem: '.lay-progress',
+    elem: '[data-lay-component="progress"]',
     percent: 0,
     showPercent: false,
     color: '',
