@@ -1,20 +1,21 @@
 # Native browser usage
 
-Layui is loaded as source ES modules. No bundler or compilation step is needed.
-
-## Example
-
-Serve the repository root over HTTP (ES modules and import maps are not loaded
-reliably from `file://` URLs):
+Layui is loaded as source ES modules. There is no bundler or local compilation
+step. Serve the repository root over HTTP (browser modules and import maps are
+not loaded reliably from `file://` URLs):
 
 ```sh
 npm run dev
 ```
 
-Open [examples/native/](../examples/native/).
+Open [examples/native/](../examples/native/) for the minimal form example or
+[the component showcase](../index.html) for the full interactive gallery.
 
-The example uses an import map to resolve Layui's bare dependencies and imports
-the source entry directly:
+## CDN and import map
+
+Load the daisyUI component stylesheet once, then the Tailwind browser utility
+runtime and Layui's small stylesheet. The two bare module dependencies are
+resolved with an import map:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" />
@@ -37,11 +38,12 @@ the source entry directly:
 ```
 
 The daisyUI 5 component stylesheet is precompiled and served from jsDelivr.
-Tailwind's browser runtime scans utility classes in the page, so this setup has
-no local CLI, Rollup, PostCSS, or output bundle. The browser runtime is not a
-production build pipeline; for production, you can replace its utility layer
-with a precompiled stylesheet while keeping these ESM modules unchanged.
-Pin or self-host CDN assets and dependencies according to your CSP policy.
+Tailwind's browser runtime discovers utility classes in the page, so this setup
+has no local CLI, Rollup, PostCSS or output bundle. The browser runtime is a
+demo/development convenience, not a production build pipeline; for production,
+replace its utility layer with a precompiled stylesheet while keeping these ESM
+modules unchanged. Pin or self-host CDN assets and dependencies according to
+your CSP policy.
 
 ## Native form controls
 
