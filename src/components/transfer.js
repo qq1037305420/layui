@@ -1,498 +1,233 @@
 /**
  * transfer
- * 穿梭框组件
+ * Accessible two-list transfer selector using daisyUI cards and checkboxes.
  */
-
 import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
 import { Component } from '../core/component.js';
-import { laytpl } from '../core/laytpl.js';
-import { form } from './form.js';
 
 export class Transfer extends Component {
   static componentName = 'transfer';
 
-  // 默认配置
   static options = {
-    width: 200,
+    elem: '[data-lay-component="transfer"]',
+    width: 240,
     height: 360,
-    data: [], // 数据源
-    value: [], // 选中的数据
-    showSearch: false, // 是否开启搜索
+    data: [],
+    value: [],
+    showSearch: false,
+    title: null,
+    text: {
+      none: i18n.$t('transfer.noData'),
+      searchNone: i18n.$t('transfer.noMatch'),
+    },
   };
 
-  static get CONST() {
-    return {
-      ...super.CONST,
-      ELEM: 'lay-transfer',
-      ELEM_BOX: 'lay-transfer-box',
-      ELEM_HEADER: 'lay-transfer-header',
-      ELEM_SEARCH: 'lay-transfer-search',
-      ELEM_ACTIVE: 'lay-transfer-active',
-      ELEM_DATA: 'lay-transfer-data',
-      BTN_DISABLED: 'lay-btn-disabled',
-    };
-  }
-
-  // 实例方法静态委托
   static {
     this.delegateInstanceMethods(['getData']);
   }
 
   constructor(options) {
     super(options);
-    this.options = $.extend(
-      {
-        title: i18n.$t('transfer.title'),
-        text: {
-          none: i18n.$t('transfer.noData'),
-          searchNone: i18n.$t('transfer.noMatch'),
-        },
-      },
-      this.options,
-      options,
-    );
+    this.options.title = options?.title || [
+      i18n.$t('transfer.title')[0] || 'Available',
+      i18n.$t('transfer.title')[1] || 'Selected',
+    ];
+    this.options.text = {
+      ...this.options.text,
+      ...(options?.text || {}),
+    };
   }
 
-  // 渲染
   render() {
     const options = this.options;
+    options.data = (options.data || []).map((item) => ({ ...item }));
+    options.value = [...(options.value || [])].map(String);
+    this.$rootElem = $('<div class="lay-transfer grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3">')
+      .attr('data-lay-component', 'transfer');
 
-    // 穿梭框模板
-    const TPL_BOX = function (obj) {
-      obj = obj || {};
-      return `
-<div class="lay-transfer-box" data-index="${obj.index}">
-  <div class="lay-transfer-header">
-    <input
-      type="checkbox"
-      name="${obj.checkAllName}"
-      lay-filter="layTransferCheckbox"
-      lay-type="all"
-      lay-skin="primary"
-      title="{{= d.data.title[${obj.index}] || 'list${obj.index + 1}' }}">
-  </div>
-  {{ if(d.data.showSearch){ }}
-    <div class="lay-transfer-search">
-      <i class="lay-icon lay-icon-search"></i>
-      <input type="text" class="lay-input" placeholder="${i18n.$t('transfer.searchPlaceholder')}">
-    </div>
-  {{ } }}
-  <ul class="lay-transfer-data"></ul>
-</div>
-      `;
-    };
+    this.$panels = [0, 1].map((index) => this.#createPanel(index));
+    this.$actions = $('<div class="lay-transfer-actions flex md:flex-col gap-2 justify-center">');
+    this.$moveRight = $('<button type="button" class="btn btn-primary" aria-label="Move selected right">→</button>');
+    this.$moveLeft = $('<button type="button" class="btn btn-outline" aria-label="Move selected left">←</button>');
+    this.$actions.append(this.$moveRight, this.$moveLeft);
 
-    // 主模板
-    const TPL_MAIN = `
-<div class="lay-transfer lay-form lay-border-box" lay-filter="LAY-transfer-{{= d.index }}">
-  ${TPL_BOX({
-    index: 0,
-    checkAllName: 'layTransferLeftCheckAll',
-  })}
-  <div class="lay-transfer-active">
-    <button type="button" class="lay-btn lay-btn-sm lay-btn-primary lay-btn-disabled" data-index="0">
-      <i class="lay-icon lay-icon-next"></i>
-    </button>
-    <button type="button" class="lay-btn lay-btn-sm lay-btn-primary lay-btn-disabled" data-index="1">
-      <i class="lay-icon lay-icon-prev"></i>
-    </button>
-  </div>
-  ${TPL_BOX({
-    index: 1,
-    checkAllName: 'layTransferRightCheckAll',
-  })}
-</div>
-    `;
+    options.$elem.empty().append(
+      this.$panels[0].root,
+      this.$actions,
+      this.$panels[1].root,
+    );
 
-    // 解析模板
-    const $rootElem = (this.$rootElem = $(
-      laytpl(TPL_MAIN, {
-        open: '{{', // 标签符前缀
-        close: '}}', // 标签符后缀
-      }).render({
-        data: options,
-        index: this.index, // 索引
-      }),
-    ));
-
-    const $elem = options.$elem;
-    if (!$elem[0]) return;
-
-    // 初始化属性
-    options.data = options.data || [];
-    options.value = options.value || [];
-
-    // 插入组件结构
-    $elem.html($rootElem);
-
-    // 各级容器
-    this.$boxElem = $rootElem.find(`.${CONST.ELEM_BOX}`);
-    this.$headerElem = $rootElem.find(`.${CONST.ELEM_HEADER}`);
-    this.$searchElem = $rootElem.find(`.${CONST.ELEM_SEARCH}`);
-    this.$dataElem = $rootElem.find(`.${CONST.ELEM_DATA}`);
-    this.$btnElem = $rootElem.find(`.${CONST.ELEM_ACTIVE} .lay-btn`);
-
-    // 初始化尺寸
-    this.$boxElem.css({
-      width: options.width,
-      height: options.height,
-    });
-    this.$dataElem.css({
-      height: function () {
-        let height = options.height - this.$headerElem.outerHeight();
-        if (options.showSearch) {
-          height -= this.$searchElem.outerHeight();
-        }
-        return height - 2;
-      }.bind(this)(),
-    });
-
-    this.#renderData(); // 渲染数据
-    this.#events(); // 事件
+    this.#renderLists();
+    this.#bindEvents();
   }
 
-  // 获得右侧面板数据
   getData(value) {
-    const options = this.options;
-    const selectedData = [];
+    this.#syncValue();
+    const ids = (value || this.options.value).map(String);
+    return ids
+      .map((id) => this.options.data.find((item) => String(item.value) === id))
+      .filter(Boolean);
+  }
 
-    this.#setValue();
+  #createPanel(index) {
+    const title = Array.isArray(this.options.title)
+      ? this.options.title[index]
+      : index === 0
+        ? 'Available'
+        : 'Selected';
 
-    (value || options.value).forEach(function (item) {
-      options.data.forEach(function (item2) {
-        delete item2.selected;
-        if (item == item2.value) {
-          selectedData.push(item2);
-        }
-      });
+    const $root = $('<section class="card bg-base-100 border border-base-300">')
+      .attr('data-index', index)
+      .css({ width: '100%', minWidth: 0 });
+    const $body = $('<div class="card-body p-3 gap-2">');
+    const $header = $('<div class="flex items-center gap-2">');
+    const $all = $('<input type="checkbox" class="checkbox checkbox-primary">');
+    const $title = $('<span class="font-semibold">').text(title);
+    const $count = $('<span class="badge badge-sm">');
+    $header.append($all, $title, $count);
+
+    const $search = this.options.showSearch
+      ? $('<input type="search" class="input input-bordered input-sm w-full">')
+          .attr('placeholder', i18n.$t('transfer.searchPlaceholder'))
+      : $();
+
+    const $list = $('<ul class="menu p-0 lay-transfer-list">')
+      .css({ overflowY: 'auto', minHeight: '8rem' })
+      .attr('aria-label', title);
+
+    $body.append($header);
+    if ($search.length) $body.append($search);
+    $body.append($list);
+    $root.append($body);
+
+    return { root: $root, header: $header, all: $all, count: $count, search: $search, list: $list };
+  }
+
+  #renderLists() {
+    const selected = new Set(this.options.value.map(String));
+    this.$panels.forEach((panel, index) => panel.list.empty());
+
+    this.options.data.forEach((item) => {
+      const side = selected.has(String(item.value)) ? 1 : 0;
+      const panel = this.$panels[side];
+      const $item = $('<li>');
+      const $label = $('<label class="flex items-center gap-2">');
+      const $checkbox = $('<input type="checkbox" class="checkbox checkbox-sm checkbox-primary">')
+        .val(item.value)
+        .prop('disabled', Boolean(item.disabled))
+        .prop('checked', Boolean(item.checked));
+      const $text = $('<span class="min-w-0 break-words">').text(item.title ?? item.label ?? item.value);
+      $label.append($checkbox, $text);
+      $item.data('item', item).append($label);
+      panel.list.append($item);
     });
 
-    return selectedData;
+    this.#syncPanelState();
   }
 
-  // 渲染数据
-  #renderData() {
-    const options = this.options;
-
-    // 左右穿梭框差异数据
-    const arr = [
-      {
-        checkName: 'layTransferLeftCheck',
-        views: [],
-      },
-      {
-        checkName: 'layTransferRightCheck',
-        views: [],
-      },
-    ];
-
-    // 解析格式
-    this.#parseData((item) => {
-      // 标注为 selected 的为右边的数据
-      const _index = item.selected ? 1 : 0;
-      const listElem = `
-<li>
-  <input type="checkbox" name="${arr[_index].checkName}" lay-skin="primary" lay-filter="layTransferCheckbox" title="${item.title}"${item.disabled ? ' disabled' : ''}${item.checked ? ' checked' : ''} value="${item.value}">
-</li>
-    `;
-      // 按照 options.value 顺序排列右侧数据
-      if (_index) {
-        options.value.forEach(function (v, i) {
-          if (v == item.value && item.selected) {
-            arr[_index].views[i] = listElem;
-          }
-        });
-      } else {
-        arr[_index].views.push(listElem);
-      }
-      delete item.selected;
+  #syncPanelState() {
+    this.$panels.forEach((panel) => {
+      const $visible = panel.list.children('li:visible');
+      const $checkboxes = $visible.find('input[type="checkbox"]:not(:disabled)');
+      const checkedCount = $checkboxes.filter(':checked').length;
+      panel.count.text($visible.length);
+      panel.all
+        .prop('checked', $checkboxes.length > 0 && checkedCount === $checkboxes.length)
+        .prop('indeterminate', checkedCount > 0 && checkedCount < $checkboxes.length);
+      panel.root.toggleClass('opacity-60', $visible.length === 0);
     });
 
-    this.$dataElem.eq(0).html(arr[0].views.join(''));
-    this.$dataElem.eq(1).html(arr[1].views.join(''));
-
-    this.#renderCheckBtn();
+    this.$moveRight.prop('disabled', !this.#hasChecked(0));
+    this.$moveLeft.prop('disabled', !this.#hasChecked(1));
+    this.#syncValue();
   }
 
-  // 渲染表单
-  #renderForm(type) {
-    form.render(type, `LAY-transfer-${this.index}`);
+  #hasChecked(index) {
+    return this.$panels[index].list.find('input[type="checkbox"]:checked:not(:disabled)').length > 0;
   }
 
-  // 同步复选框和按钮状态
-  #renderCheckBtn(obj) {
-    const options = this.options;
-
-    obj = obj || {};
-
-    this.$boxElem.each((_index, item) => {
-      const $this = $(item);
-      const thisDataElem = $this.find(`.${CONST.ELEM_DATA}`);
-      const allElemCheckbox = $this
-        .find(`.${CONST.ELEM_HEADER}`)
-        .find('input[type="checkbox"]');
-      const listElemCheckbox = thisDataElem.find('input[type="checkbox"]');
-
-      // 同步复选框和按钮状态
-      let nums = 0;
-      let haveChecked = false;
-
-      listElemCheckbox.each(function () {
-        const isHide = $(this).data('hide');
-        if (this.checked || this.disabled || isHide) {
-          nums++;
-        }
-        if (this.checked && !isHide) {
-          haveChecked = true;
-        }
-      });
-
-      allElemCheckbox.prop(
-        'checked',
-        haveChecked && nums === listElemCheckbox.length,
-      ); // 全选复选框状态
-      this.$btnElem
-        .eq(_index)
-        [haveChecked ? 'removeClass' : 'addClass'](CONST.BTN_DISABLED); // 对应的按钮状态
-
-      // 无数据视图
-      if (!obj.stopNone) {
-        const isNone = thisDataElem.children(
-          `li:not(.${CONST.CLASS_HIDE})`,
-        ).length;
-        this.#noneView(thisDataElem, isNone ? '' : options.text.none);
-      }
-    });
-
-    this.#renderForm('checkbox');
-  }
-
-  // 无数据视图
-  #noneView(thisDataElem, text) {
-    const createNoneElem = $(`<p class="lay-none">${text || ''}</p>`);
-    if (thisDataElem.find(`.${CONST.CLASS_NONE}`)[0]) {
-      thisDataElem.find(`.${CONST.CLASS_NONE}`).remove();
-    }
-    text.replace(/\s/g, '') && thisDataElem.append(createNoneElem);
-  }
-
-  // 同步 value 属性值
-  #setValue() {
-    const options = this.options;
-    const arr = [];
-
-    this.$boxElem
-      .eq(1)
-      .find(`.${CONST.ELEM_DATA} input[type="checkbox"]`)
-      .each(function () {
-        const isHide = $(this).data('hide');
-        isHide || arr.push(this.value);
-      });
-    options.value = arr;
-
+  #syncValue() {
+    this.options.value = this.$panels[1]
+      .list.children('li:visible')
+      .map((_, item) => String($(item).find('input').val()))
+      .get();
     return this;
   }
 
-  // 解析数据
-  #parseData(callback) {
-    const options = this.options;
-    const newData = [];
+  #move(index, selectedItems) {
+    const target = this.$panels[index === 0 ? 1 : 0].list;
+    const source = this.$panels[index].list;
+    const moved = [];
 
-    options.data.forEach(function (item) {
-      // 解析格式
-      item =
-        (typeof options.parseData === 'function'
-          ? options.parseData(item)
-          : item) || item;
-
-      newData.push((item = $.extend({}, item)));
-
-      options.value.forEach(function (item2) {
-        if (item2 == item.value) {
-          item.selected = true;
-        }
-      });
-      callback && callback(item);
+    const items = selectedItems || source.children('li').filter(function () {
+      return $(this).find('input[type="checkbox"]').prop('checked') &&
+        !$(this).find('input[type="checkbox"]').prop('disabled');
     });
 
-    options.data = newData;
-    return this;
-  }
+    items.each((_, elem) => {
+      const $item = $(elem);
+      const data = $item.data('item');
+      if (!data || data.disabled) return;
+      $item.find('input').prop('checked', false);
+      target.append($item);
+      moved.push(data);
+    });
 
-  // 执行穿梭
-  #transfer(_index, elem) {
-    const options = this.options;
-    const thisBoxElem = this.$boxElem.eq(_index);
-    const arr = [];
-
-    if (!elem) {
-      // 通过按钮触发找到选中的进行移动
-      thisBoxElem.each((_, item) => {
-        const $this = $(item);
-        const thisDataElem = $this.find(`.${CONST.ELEM_DATA}`);
-
-        thisDataElem.children('li').each((__, listItem) => {
-          const thisList = $(listItem);
-          const thisElemCheckbox = thisList.find('input[type="checkbox"]');
-          const isHide = thisElemCheckbox.data('hide');
-
-          if (thisElemCheckbox[0].checked && !isHide) {
-            thisElemCheckbox[0].checked = false;
-            thisBoxElem
-              .siblings(`.${CONST.ELEM_BOX}`)
-              .find(`.${CONST.ELEM_DATA}`)
-              .append(thisList.clone());
-            thisList.remove();
-
-            // 记录当前穿梭的数据
-            arr.push(thisElemCheckbox[0].value);
-          }
-
-          this.#setValue();
-        });
-      });
-    } else {
-      // 双击单条记录移动
-      const thisList = elem;
-      const thisElemCheckbox = thisList.find('input[type="checkbox"]');
-
-      thisElemCheckbox[0].checked = false;
-      thisBoxElem
-        .siblings(`.${CONST.ELEM_BOX}`)
-        .find(`.${CONST.ELEM_DATA}`)
-        .append(thisList.clone());
-      thisList.remove();
-
-      // 记录当前穿梭的数据
-      arr.push(thisElemCheckbox[0].value);
-
-      this.#setValue();
-    }
-
-    this.#renderCheckBtn();
-
-    // 穿梭时，如果另外一个框正在搜索，则触发匹配
-    const siblingInput = thisBoxElem
-      .siblings(`.${CONST.ELEM_BOX}`)
-      .find(`.${CONST.ELEM_SEARCH} input`);
-    siblingInput.val() === '' || siblingInput.trigger('keyup');
-
-    // 穿梭时的回调
-    options.onChange?.({
+    this.#syncPanelState();
+    this.options.onChange?.({
       instance: this,
-      options,
-      data: this.getData(arr),
-      index: _index,
+      options: this.options,
+      data: moved,
+      index,
+      value: this.options.value.slice(),
     });
   }
 
-  // 事件
-  #events() {
-    const options = this.options;
+  #bindEvents() {
+    const namespace = Transfer.CONST.EVENT_NAMESPACE;
+    this.$rootElem.off(namespace);
 
-    // 左右复选框
-    this.$rootElem.on(
-      'click',
-      'input[lay-filter="layTransferCheckbox"]+',
-      (event) => {
-        const thisElemCheckbox = $(event.currentTarget).prev();
-        const checked = thisElemCheckbox[0].checked;
-        const thisDataElem = thisElemCheckbox
-          .parents(`.${CONST.ELEM_BOX}`)
-          .eq(0)
-          .find(`.${CONST.ELEM_DATA}`);
+    this.$panels.forEach((panel, index) => {
+      panel.all.on('change' + namespace, () => {
+        panel.list.find('input[type="checkbox"]:not(:disabled):visible')
+          .prop('checked', panel.all.prop('checked'));
+        this.#syncPanelState();
+      });
 
-        if (thisElemCheckbox[0].disabled) return;
+      panel.list.on('change' + namespace, 'input[type="checkbox"]', () => {
+        this.#syncPanelState();
+      });
 
-        // 判断是否全选
-        if (thisElemCheckbox.attr('lay-type') === 'all') {
-          thisDataElem.find('input[type="checkbox"]').each(function () {
-            if (this.disabled) return;
-            this.checked = checked;
-          });
-        }
-
-        setTimeout(() => {
-          this.#renderCheckBtn({ stopNone: true });
-        }, 0);
-      },
-    );
-
-    // 双击穿梭
-    this.$rootElem.on('dblclick', `.${CONST.ELEM_DATA}>li`, (event) => {
-      const elemThis = $(event.currentTarget);
-      const thisElemCheckbox = elemThis.children('input[type="checkbox"]');
-      const thisDataElem = elemThis.parent();
-      const thisBoxElem = thisDataElem.parent();
-      const index = thisBoxElem.data('index');
-
-      if (thisElemCheckbox[0].disabled) return;
-
-      // 根据 dblclick 回调函数返回值决定是否执行穿梭 --- 2.9.3+
-      const ret =
-        typeof options.dblclick === 'function'
-          ? options.dblclick({
-              elem: elemThis,
-              data: this.getData([thisElemCheckbox[0].value])[0],
-              index: index,
-            })
-          : null;
-
-      if (ret === false) return;
-
-      this.#transfer(index, elemThis);
-    });
-
-    // 穿梭按钮事件
-    this.$btnElem.on('click', (event) => {
-      const $this = $(event.currentTarget);
-      const _index = $this.data('index');
-
-      if ($this.hasClass(CONST.BTN_DISABLED)) return;
-      this.#transfer(_index);
-    });
-
-    // 搜索
-    this.$searchElem.find('input').on(
-      'keyup',
-      function () {
-        let value = this.value;
-        const thisDataElem = $(this)
-          .parents(`.${CONST.ELEM_SEARCH}`)
-          .eq(0)
-          .siblings(`.${CONST.ELEM_DATA}`);
-        const thisListElem = thisDataElem.children('li');
-
-        thisListElem.each(function () {
-          const thisList = $(this);
-          const thisElemCheckbox = thisList.find('input[type="checkbox"]');
-          let title = thisElemCheckbox[0].title;
-
-          // 是否区分大小写
-          if (options.showSearch !== 'cs') {
-            title = title.toLowerCase();
-            value = value.toLowerCase();
-          }
-
-          const isMatch = title.indexOf(value) !== -1;
-
-          thisList[isMatch ? 'removeClass' : 'addClass'](CONST.CLASS_HIDE);
-          thisElemCheckbox.data('hide', isMatch ? false : true);
+      panel.list.on('dblclick' + namespace, 'li', (event) => {
+        const $item = $(event.currentTarget);
+        const data = $item.data('item');
+        const result = this.options.dblclick?.({
+          elem: $item,
+          data,
+          index,
         });
+        if (result !== false && !data?.disabled) {
+          this.#move(index, $item);
+        }
+      });
 
-        this.#renderCheckBtn();
+      panel.search.on('input' + namespace, () => {
+        const query = panel.search.val().trim();
+        panel.list.children('li').each((_, elem) => {
+          const title = $(elem).find('span').text();
+          const haystack = this.options.showSearch === 'cs' ? title : title.toLowerCase();
+          const needle = this.options.showSearch === 'cs' ? query : query.toLowerCase();
+          $(elem).toggle(!needle || haystack.includes(needle));
+        });
+        this.#syncPanelState();
+      });
+    });
 
-        // 无匹配数据视图
-        const isNone =
-          thisListElem.length ===
-          thisDataElem.children(`li.${CONST.CLASS_HIDE}`).length;
-        this.#noneView(thisDataElem, isNone ? options.text.searchNone : '');
-      }.bind(this),
-    );
+    this.$moveRight.on('click' + namespace, () => this.#move(0));
+    this.$moveLeft.on('click' + namespace, () => this.#move(1));
   }
-}
 
-const CONST = Transfer.CONST;
+}
 
 export { Transfer as transfer };
