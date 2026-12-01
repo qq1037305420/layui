@@ -20,3 +20,10 @@
 .lay-form [aria-invalid="true"] {
   outline-offset: 2px;
 }
+
+.lay-progress-label,
+.lay-rating-value {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  font-size: 0.875rem;
+}
