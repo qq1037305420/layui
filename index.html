@@ -270,6 +270,19 @@
 
       const status = document.getElementById('boot-status');
       if (status) status.innerHTML = '<span class="badge badge-success badge-sm">模块入口就绪</span><span>从左侧组件导航打开交互示例</span>';
+      document.getElementById('copy-code')?.addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        try {
+          await navigator.clipboard.writeText(document.getElementById('quickstart-code').textContent);
+          button.textContent = '已复制';
+        } catch {
+          button.textContent = '复制失败';
+        }
+      });
+      document.querySelector('[data-scroll-target="quickstart"]')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        document.getElementById('quickstart')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
 
       const main = document.querySelector('main');
       const originalSections = [...main.children];
@@ -624,7 +637,36 @@
           mountRouteComponent('menu', () => menu.render({ elem: '#route-menu-demo' }));
         }
         if (path === 'layer' || path === 'popup') {
-          routeHost.querySelector('#current-route')?.replaceChildren(document.createTextNode(location.hash));
+          routeHost.querySelector('#route-toast')?.addEventListener('click', () => {
+            layer.msg('Hello, daisyUI!', { icon: 1, time: 2200 });
+          });
+          routeHost.querySelector('#route-dialog')?.addEventListener('click', () => {
+            layer.open({
+              title: 'Native dialog',
+              content: '<p class="py-2">这个弹窗由 Layui layer API 调用浏览器原生 dialog，样式来自 daisyUI。</p>',
+              btn: ['知道了'],
+            });
+          });
+        }
+        if (path === 'code') {
+          mountRouteComponent('code', () => code({
+            elem: '#route-code-demo', title: 'ES Module', lang: 'javascript',
+            header: true, ln: true, copy: true,
+          }));
+        }
+        routeHost.querySelector('#route-file')?.addEventListener('change', (event) => {
+          const target = routeHost.querySelector('#file-name');
+          if (target) target.textContent = event.target.files[0]?.name || '尚未选择文件';
+        });
+        routeHost.querySelector('#locale-select')?.addEventListener('change', (event) => {
+          const output = routeHost.querySelector('#locale-output');
+          if (output) output.textContent = {
+            'zh-CN': '你好，世界',
+            'en-US': 'Hello, world',
+            'ja-JP': 'こんにちは世界',
+          }[event.target.value];
+        });
+        routeHost.querySelector('#current-route')?.replaceChildren(document.createTextNode(location.hash));
       }
 
       router.onRouteChange(renderCurrentRoute);
