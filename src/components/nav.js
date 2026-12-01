@@ -1,9 +1,6 @@
 /**
  * nav
- * Native semantic navigation menus using daisyUI.
- *
- * The component is retained as a compatibility entry point. New navigation
- * DOM uses the same native menu semantics as the menu component.
+ * Semantic navigation menus using daisyUI.
  */
 import { lay } from '../core/lay.js';
 import { $ } from 'jquery';
@@ -16,16 +13,12 @@ const readChildren = ($list) => {
     const $item = $(elem);
     const $link = $item.children('a,button').first();
     const $sub = $item.children('ul').first();
-
     if (!$link.length) {
       if ($item.is('hr')) result.push({ type: '-' });
       return;
     }
-
     const item = {
-      title:
-        $link.clone().children().remove().end().text().trim() ||
-        $link.text().trim(),
+      title: $link.clone().children().remove().end().text().trim() || $link.text().trim(),
       href: $link.attr('href'),
       target: $link.attr('target'),
       disabled: $item.attr('aria-disabled') === 'true',
@@ -38,12 +31,7 @@ const readChildren = ($list) => {
 
 export class Nav extends Component {
   static componentName = 'nav';
-
-  static options = {
-    elem: '[data-lay-component="nav"]',
-    mode: 'horizontal',
-    data: null,
-  };
+  static options = { elem: '[data-lay-component="nav"]', mode: 'horizontal', data: null };
 
   render() {
     const options = this.options;
@@ -51,28 +39,18 @@ export class Nav extends Component {
     const sourceList = $host.children('ul').first();
     const sourceItems = sourceList.length
       ? readChildren(sourceList)
-      : $host
-          .children('a,li')
-          .map((_, elem) => {
-            const $link = $(elem).is('a')
-              ? $(elem)
-              : $(elem).children('a').first();
-            if (!$link.length) return null;
-            return {
-              title:
-                $link.clone().children().remove().end().text().trim() ||
-                $link.text().trim(),
-              href: $link.attr('href'),
-              target: $link.attr('target'),
-            };
-          })
-          .get()
-          .filter(Boolean);
+      : $host.children('a,li').map((_, elem) => {
+          const $link = $(elem).is('a') ? $(elem) : $(elem).children('a').first();
+          if (!$link.length) return null;
+          return {
+            title: $link.clone().children().remove().end().text().trim() || $link.text().trim(),
+            href: $link.attr('href'),
+            target: $link.attr('target'),
+          };
+        }).get().filter(Boolean);
 
     const data = Array.isArray(options.data) ? options.data : sourceItems;
-    const mode = $host.is('[lay-tree],[data-mode="vertical"]')
-      ? 'vertical'
-      : options.mode;
+    const mode = $host.is('[lay-tree],[data-mode="vertical"]') ? 'vertical' : options.mode;
     const $menu = menu.generate({
       ...options,
       data,
@@ -84,20 +62,20 @@ export class Nav extends Component {
     $host.empty().attr('data-lay-component', 'nav').append($menu);
 
     const namespace = Nav.CONST.EVENT_NAMESPACE;
-    $host.off(namespace).on('click' + namespace, '.menu a', (event) => {
+    $host.off(namespace).on('click' + namespace, '.menu a, .menu button', (event) => {
       const $link = $(event.currentTarget);
       const $item = $link.closest('li');
-      const data = $item.data('item') || {};
+      const item = $item.data('item') || {};
+      if (item.disabled) {
+        event.preventDefault();
+        return;
+      }
       $menu.find('.menu-active').removeClass('menu-active');
       $link.addClass('menu-active');
-
-      lay.event.call(
-        $link[0],
-        Nav.componentName,
-        'click(' + $host.attr('lay-filter') + ')',
-        $link,
-      );
-      if (data.disabled) event.preventDefault();
+      const params = { instance: this, options, item, $item, e: event };
+      const result = options.onClick?.(params);
+      lay.event.call($link[0], Nav.componentName, 'click(' + $host.attr('lay-filter') + ')', params);
+      if (result === false) event.preventDefault();
     });
   }
 }
