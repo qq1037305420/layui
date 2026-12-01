@@ -16,7 +16,6 @@ const INDEX_NAME = 'LAY_INDEX';
 const DISABLED_NAME = 'LAY_DISABLED';
 const instances = new Map();
 
-const clone = (value) => JSON.parse(JSON.stringify(value ?? null));
 const flattenColumns = (cols = []) => {
   const rows = Array.isArray(cols[0]) ? cols : [cols];
   const leaves = [];
