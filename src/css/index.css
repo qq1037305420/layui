@@ -1,38 +1,9 @@
 /**
- * Layui
- * MIT Licensed
+ * Layui native browser stylesheet.
+ *
+ * daisyUI 5 ships precompiled CSS for no-build projects. No PostCSS, Tailwind
+ * CLI, Rollup, or browser-side Tailwind Play CDN is required for component
+ * styles. Keep this import first so the browser processes the remote sheet.
  */
-
-@import './var.css';
-@import './base.css';
-
-@import './modules/icon.css';
-@import './modules/layout.css';
-@import './modules/auxiliary.css';
-@import './modules/progress.css';
-@import './modules/panel.css';
-@import './modules/theme.css';
-@import './modules/text.css';
-@import './modules/button.css';
-@import './modules/popup.css';
-@import './modules/form.css';
-@import './modules/laypage.css';
-@import './modules/flow.css';
-@import './modules/table.css';
-@import './modules/upload.css';
-@import './modules/menu.css';
-@import './modules/tabs.css';
-@import './modules/nav.css';
-@import './modules/timeline.css';
-@import './modules/badge.css';
-@import './modules/carousel.css';
-@import './modules/floatbar.css';
-@import './modules/transfer.css';
-@import './modules/rate.css';
-@import './modules/colorPicker.css';
-@import './modules/slider.css';
-@import './modules/tree.css';
-@import './modules/anim.css';
-@import './modules/code.css';
-@import './modules/datePicker.css';
-@import './modules/layer.css';
+@import url('https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css');
+@import url('./daisyui.css');
