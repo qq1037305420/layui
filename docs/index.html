@@ -164,7 +164,7 @@
     routeFrame.addEventListener('load', fitRouteFrame);
 
     const renderRoute = () => {
-      const pathname = router.hash().pathname.replace(/^\\/+|\\/+$/g, '');
+      const pathname = router.hash().pathname.split('/').filter(Boolean).join('');
       const route = byId.get(pathname);
       const isHome = !pathname;
 
