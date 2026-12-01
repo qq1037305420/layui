@@ -307,18 +307,13 @@ function demoFor(route) {
 
 export function renderDemoRoute(route) {
   return `<section class="min-w-0 py-8">
-    <div class="breadcrumbs text-sm"><ul><li><a href="#">首页</a></li><li>演示路由</li><li>${esc(route.title)}</li></ul></div>
-    <div class="mt-4 rounded-3xl border border-base-300 bg-base-100 p-6 sm:p-8">
+    <div class="rounded-3xl border border-base-300 bg-base-100 p-6 sm:p-8">
       <div class="badge badge-primary badge-outline mb-3">Route · #/${esc(route.id)}</div>
       <h1 class="text-3xl font-black tracking-tight">${esc(route.title)}</h1>
       <p class="mt-2 text-base-content/60">${esc(route.description)}</p>
       <div class="divider"></div>
       <h2 class="mb-4 text-lg font-bold">交互演示</h2>
       <div class="rounded-2xl bg-base-200/70 p-4 sm:p-6">${demoFor(route)}</div>
-      <div class="mt-6 rounded-xl border border-base-300 p-4 text-sm text-base-content/60">
-        <b class="text-base-content">页面导航</b>
-        <p class="mt-1">使用左侧组件菜单切换页面，当前页面会保持高亮；移动端可展开顶部菜单。</p>
-      </div>
     </div>
   </section>`;
 }
