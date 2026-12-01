@@ -24,35 +24,68 @@
     <div class="drawer min-h-screen bg-base-200 lg:drawer-open">
       <input id="demo-sidebar-toggle" type="checkbox" class="drawer-toggle" />
       <div class="drawer-content flex min-h-screen min-w-0 flex-col">
-        <header class="navbar sticky top-0 z-40 h-16 min-h-16 border-b border-base-300 bg-base-100/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
-          <div class="flex flex-1 items-center gap-3">
+        <header class="navbar sticky top-0 z-40 h-16 min-h-16 border-b border-base-300 bg-base-100/95 px-3 backdrop-blur sm:px-5 lg:px-8">
+          <div class="navbar-start min-w-0 flex-1 gap-2">
             <label for="demo-sidebar-toggle" class="btn btn-square btn-ghost btn-sm lg:hidden" aria-label="打开导航">
-              <span class="text-lg" aria-hidden="true">☰</span>
+              <span class="text-xl" aria-hidden="true">☰</span>
             </label>
-            <div class="hidden min-w-0 md:block">
-              <div class="breadcrumbs p-0 text-sm">
-                <ul>
-                  <li><a href="#" class="text-base-content/55">Layui Lab</a></li>
-                  <li id="page-context-title" class="font-semibold text-base-content">组件概览</li>
-                </ul>
-              </div>
+            <div class="breadcrumbs hidden min-w-0 p-0 text-sm sm:block">
+              <ul>
+                <li><a href="#" class="text-base-content/50">Layui Lab</a></li>
+                <li id="page-context-title" class="max-w-48 truncate font-semibold text-base-content">组件概览</li>
+              </ul>
             </div>
-            <div class="min-w-0 md:hidden">
-              <a href="#" class="flex items-center gap-2 font-bold tracking-tight">
-                <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">L</span>
-                Layui <span class="text-primary">×</span> daisyUI
-              </a>
-            </div>
-          </div>
-          <div class="flex flex-none items-center gap-2 sm:gap-3">
-            <span class="badge badge-success badge-outline hidden sm:inline-flex">Native ESM</span>
-            <a class="btn btn-ghost btn-sm" href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" target="_blank" rel="noreferrer">
-              <span class="hidden sm:inline">GitHub</span><span aria-hidden="true">↗</span>
+            <a href="#" class="flex min-w-0 items-center gap-2 font-bold tracking-tight sm:hidden">
+              <span class="grid size-8 flex-none place-items-center rounded-lg bg-primary text-primary-content">L</span>
+              <span class="truncate">Layui <span class="text-primary">×</span> daisyUI</span>
             </a>
+          </div>
+
+          <div class="navbar-center hidden flex-1 px-6 md:flex">
+            <label class="input input-bordered input-sm flex w-full max-w-md items-center gap-2 bg-base-200/60">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4 opacity-50" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path>
+              </svg>
+              <input id="top-nav-search" type="search" class="grow" placeholder="搜索组件…" autocomplete="off" />
+              <kbd class="kbd kbd-xs">/</kbd>
+            </label>
+          </div>
+
+          <div class="navbar-end flex-none gap-1 sm:gap-2">
+            <span class="badge badge-success badge-outline hidden lg:inline-flex">Native ESM</span>
+            <div class="dropdown dropdown-end">
+              <button type="button" class="btn btn-ghost btn-circle btn-sm" aria-label="通知">
+                <span class="indicator">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path>
+                  </svg>
+                  <span class="badge badge-xs badge-primary indicator-item">2</span>
+                </span>
+              </button>
+              <ul class="menu dropdown-content z-[60] mt-3 w-72 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl">
+                <li class="menu-title">通知</li>
+                <li><a><span class="badge badge-success badge-xs">Ready</span><span><b class="block text-sm">模块加载完成</b><small class="text-base-content/50">浏览器原生 ESM 已就绪</small></span></a></li>
+                <li><a><span class="badge badge-info badge-xs">Info</span><span><b class="block text-sm">独立开发分支</b><small class="text-base-content/50">main 分支保持不变</small></span></a></li>
+              </ul>
+            </div>
+            <div class="dropdown dropdown-end">
+              <button type="button" class="btn btn-ghost btn-sm gap-2 px-1 sm:px-2" aria-label="用户菜单">
+                <div class="avatar placeholder">
+                  <div class="w-8 rounded-full bg-neutral text-neutral-content"><span class="text-xs font-bold">L</span></div>
+                </div>
+                <span class="hidden text-sm font-medium sm:inline">Developer</span>
+                <span class="hidden text-xs opacity-50 sm:inline" aria-hidden="true">⌄</span>
+              </button>
+              <ul class="menu dropdown-content z-[60] mt-3 w-48 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl">
+                <li class="menu-title">项目</li>
+                <li><a href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" target="_blank" rel="noreferrer">GitHub 仓库 ↗</a></li>
+                <li><a href="https://github.com/qq1037305420/layui/blob/feat/daisyui-adapter/docs/daisyui-migration.md" target="_blank" rel="noreferrer">迁移说明 ↗</a></li>
+              </ul>
+            </div>
           </div>
         </header>
 
-        <main id="demo-main" class="mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">    <main class="mx-auto w-[min(1180px,calc(100%-2rem))] pb-20 lg:ml-[280px] lg:mr-8 lg:w-auto lg:max-w-none">
+        <main id="demo-main" class="mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
       <section class="mb-8 flex flex-col gap-5 border-b border-base-300 pb-7 md:flex-row md:items-end md:justify-between">
         <div class="min-w-0">
           <div class="mb-3 flex flex-wrap gap-2">
@@ -77,7 +110,7 @@
 
       <section class="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div class="card rounded-box border border-base-300 bg-base-100 p-4">
-          <div class="text-2xl font-black">45</div>
+          <div id="overview-component-count" class="text-2xl font-black">43</div>
           <div class="mt-1 text-xs text-base-content/60">
             UI component modules
           </div>
@@ -447,8 +480,6 @@
           >
         </div>
       </section>
-    </main>
-
         </main>
 
         <footer class="mt-auto border-t border-base-300 bg-base-100">
@@ -461,53 +492,57 @@
 
       <div class="drawer-side z-50">
         <label for="demo-sidebar-toggle" aria-label="关闭导航" class="drawer-overlay"></label>
-        <aside id="demo-sidebar" class="flex h-screen min-h-screen w-72 flex-col overflow-hidden border-r border-base-300 bg-base-100 text-base-content">
+        <aside id="demo-sidebar" class="flex h-full min-h-screen w-72 flex-col border-r border-base-300 bg-base-100 text-base-content">
           <div class="flex h-16 flex-none items-center gap-3 border-b border-base-300 px-5">
             <a href="#" class="flex min-w-0 items-center gap-3">
-              <span class="grid size-10 flex-none place-items-center rounded-xl bg-primary text-lg font-black text-primary-content shadow-sm">L</span>
+              <span class="grid size-10 flex-none place-items-center rounded-xl bg-primary text-lg font-black text-primary-content">L</span>
               <span class="min-w-0">
                 <span class="block truncate text-base font-bold tracking-tight">Layui <span class="text-primary">×</span> daisyUI</span>
-                <span class="block text-[11px] font-medium tracking-wide text-base-content/45">NATIVE COMPONENT LAB</span>
+                <span class="mt-0.5 block text-[10px] font-semibold tracking-[0.16em] text-base-content/40">COMPONENT DASHBOARD</span>
               </span>
             </a>
           </div>
 
-          <div class="flex-none px-4 pb-2 pt-5">
-            <div class="mb-3 flex items-center justify-between px-1">
-              <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-base-content/45">Workspace</span>
-              <span class="badge badge-ghost badge-sm">v3.0</span>
-            </div>
+          <div class="flex-none px-4 pb-3 pt-5">
             <a href="#" data-home-link class="flex items-center gap-3 rounded-xl bg-primary/10 px-3 py-2.5 text-sm font-semibold text-primary">
-              <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-content" aria-hidden="true">⌂</span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5" aria-hidden="true">
+                <path d="m3 10 9-7 9 7"></path><path d="M5 9v11h14V9"></path><path d="M9 20v-6h6v6"></path>
+              </svg>
               <span class="flex-1">组件概览</span>
               <span class="badge badge-primary badge-xs">Home</span>
             </a>
           </div>
 
-          <div class="flex-none px-4 pb-2 pt-4">
+          <div class="flex-none px-4 pb-2 pt-2">
             <div class="mb-2 flex items-center justify-between px-1">
-              <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-base-content/45">Components</span>
-              <span class="badge badge-outline badge-sm">45</span>
+              <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-base-content/40">Library</span>
+              <span id="demo-nav-count" class="badge badge-ghost badge-sm">43</span>
             </div>
             <label class="input input-bordered input-sm flex w-full items-center gap-2 bg-base-200/60">
-              <span class="text-base-content/40" aria-hidden="true">⌕</span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4 opacity-45" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path>
+              </svg>
               <input id="demo-nav-search" type="search" class="grow" placeholder="搜索组件…" autocomplete="off" />
               <kbd class="kbd kbd-xs hidden xl:inline-flex">/</kbd>
             </label>
           </div>
 
-          <ul id="demo-nav" class="menu menu-md min-h-0 w-full flex-1 gap-1 overflow-y-auto px-3 py-3"></ul>
+          <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-2" aria-label="组件导航">
+            <ul id="demo-nav" class="menu menu-md w-full gap-1"></ul>
+          </nav>
 
           <div class="flex-none border-t border-base-300 p-4">
-            <div class="mb-3 flex items-center gap-3 rounded-xl bg-base-200/70 p-3">
-              <span class="grid size-9 flex-none place-items-center rounded-full bg-neutral text-sm font-bold text-neutral-content">ES</span>
-              <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-semibold">Browser-native</span>
-                <span class="block truncate text-xs text-base-content/50">No bundler · Import Maps</span>
-              </span>
+            <div class="flex items-center gap-3 rounded-xl bg-base-200/70 p-3">
+              <div class="avatar placeholder">
+                <div class="w-9 rounded-full bg-neutral text-neutral-content"><span class="text-xs font-bold">ESM</span></div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-semibold">Browser-native</div>
+                <div class="truncate text-xs text-base-content/50">No build · Import Maps</div>
+              </div>
               <span class="size-2 rounded-full bg-success" aria-label="Ready"></span>
             </div>
-            <a class="btn btn-ghost btn-sm w-full justify-start" href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" target="_blank" rel="noreferrer">
+            <a class="btn btn-ghost btn-sm mt-3 w-full justify-start" href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" target="_blank" rel="noreferrer">
               <span aria-hidden="true">↗</span> 查看 GitHub 仓库
             </a>
           </div>
@@ -865,18 +900,55 @@ report('carousel', () =>
         routeComponentInstances.push(instance);
       }
 
-      const navMarkup = demoRoutes.map((item) =>
-        `<li><a class="min-w-0 py-2" href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`
-      ).join('');
+      const navGroups = [
+        { title: 'Getting started', ids: ['base', 'esm', 'loader', 'router', 'i18n', 'utils'] },
+        { title: 'Form & input', ids: ['button', 'form', 'datePicker', 'colorPicker', 'slider', 'rate', 'upload'] },
+        { title: 'Data display', ids: ['table', 'table-static', 'table-test', 'table-test-border', 'tree', 'treeTable', 'treeTable-async', 'treeTable-crud', 'treeTable-test-reloadData', 'transfer', 'laypage', 'progress'] },
+        { title: 'Navigation & layout', ids: ['menu', 'nav', 'dropdown', 'collapse', 'tabs', 'layout-admin', 'layout-grid', 'floatbar'] },
+        { title: 'Feedback & media', ids: ['layer', 'popup', 'carousel', 'flow', 'code'] },
+        { title: 'Content & templates', ids: ['laytpl', 'static', 'text-md', 'template-pr-preview', 'template-release-test'] },
+      ];
+      const usedRoutes = new Set();
+      const navMarkup = navGroups.map((group) => {
+        const links = group.ids
+          .map((id) => demoRoutes.find((item) => item.id === id))
+          .filter(Boolean);
+        if (!links.length) return '';
+        links.forEach((item) => usedRoutes.add(item.id));
+        return `<li class="menu-title nav-group-title pt-4 pb-1"><span>${group.title}</span></li>` +
+          links.map((item) => `<li><a class="min-w-0 py-2" href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`).join('');
+      }).join('') +
+        demoRoutes.filter((item) => !usedRoutes.has(item.id))
+          .map((item) => `<li><a class="min-w-0 py-2" href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`).join('');
       const demoNav = document.getElementById('demo-nav');
       demoNav.innerHTML = navMarkup;
-
+      document.getElementById('demo-nav-count').textContent = demoRoutes.length;
       const navSearch = document.getElementById('demo-nav-search');
-      navSearch?.addEventListener('input', () => {
-        const query = navSearch.value.trim().toLocaleLowerCase();
+      const topSearch = document.getElementById('top-nav-search');
+
+      const filterNavigation = (value) => {
+        const query = value.trim().toLocaleLowerCase();
         demoNav.querySelectorAll('[data-route-id]').forEach((link) => {
           link.closest('li').hidden = !link.textContent.toLocaleLowerCase().includes(query);
         });
+        demoNav.querySelectorAll('.nav-group-title').forEach((heading) => {
+          let sibling = heading.nextElementSibling;
+          let hasVisibleItem = false;
+          while (sibling && !sibling.classList.contains('nav-group-title')) {
+            if (!sibling.hidden) hasVisibleItem = true;
+            sibling = sibling.nextElementSibling;
+          }
+          heading.hidden = !hasVisibleItem;
+        });
+      };
+
+      navSearch?.addEventListener('input', () => {
+        if (topSearch) topSearch.value = navSearch.value;
+        filterNavigation(navSearch.value);
+      });
+      topSearch?.addEventListener('input', () => {
+        if (navSearch) navSearch.value = topSearch.value;
+        filterNavigation(topSearch.value);
       });
 
       demoNav.addEventListener('click', (event) => {
@@ -899,11 +971,14 @@ report('carousel', () =>
           (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
         if (event.key === '/' && !editing) {
           event.preventDefault();
-          navSearch?.focus();
-        } else if (event.key === 'Escape' && document.activeElement === navSearch) {
-          navSearch.value = '';
-          navSearch.dispatchEvent(new Event('input'));
-          navSearch.blur();
+          const search = window.matchMedia('(min-width: 768px)').matches ? topSearch : navSearch;
+          search?.focus();
+        } else if (event.key === 'Escape' &&
+          (document.activeElement === navSearch || document.activeElement === topSearch)) {
+          if (navSearch) navSearch.value = '';
+          if (topSearch) topSearch.value = '';
+          filterNavigation('');
+          document.activeElement.blur();
         }
       });
 
