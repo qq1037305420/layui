@@ -15,7 +15,7 @@ export { Component } from './core/component.js';
 export * as utils from './utils/index.js';
 
 // 导出组件模块
-export { layer } from './components/layer.js';
+export { layer } from './components/layer.js?v=20261201-close-align';
 export { popup } from './components/popup.js';
 export { menu } from './components/menu.js';
 export { laypage } from './components/laypage.js';
