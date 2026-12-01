@@ -19,7 +19,7 @@ export class Floatbar extends Component {
   static get CONST() {
     return {
       ...super.CONST,
-      ELEM: 'lay-floatbar',
+      ELEM: 'fixed right-4 bottom-6 z-[60] flex flex-col gap-2',
     };
   }
 
@@ -36,7 +36,7 @@ export class Floatbar extends Component {
       bars.push({ type: 'top', icon: '↑', label: 'Back to top' });
     }
 
-    const $rail = $('<aside class="lay-floatbar">')
+    const $rail = $('<aside class="fixed right-4 bottom-6 z-[60] flex flex-col gap-2" data-component-floatbar>')
       .attr('aria-label', options.ariaLabel || 'Quick actions')
       .attr(this.constructor.CONST.ATTR_ID, options.id);
 
@@ -80,7 +80,7 @@ export class Floatbar extends Component {
       $rail.append($button);
     });
 
-    $target.find('.lay-floatbar').remove();
+    $target.find('[data-component-floatbar]').remove();
     $target.append($rail);
     this.$rootElem = $rail;
 
