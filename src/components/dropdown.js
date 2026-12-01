@@ -39,7 +39,7 @@ export class Dropdown extends Popup {
     return {
       ...super.CONST,
       DATA_DROPDOWN_ID: 'data-dropdown-id',
-      ELEM: 'lay-dropdown',
+      ELEM: 'dropdown',
     };
   }
 
