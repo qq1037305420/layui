@@ -1,6 +1,6 @@
 /* demo.css */
 
-/* 侧边栏 */
+/* Sidebar layout */
 .demo-sidebar {
   position: fixed;
   top: var(--demo-sidebar-offset, 0px);
@@ -12,7 +12,7 @@
 body:has(
   .demo-sidebar .lay-menu[data-lay-mode='vertical'][data-lay-collapsed]
 ) {
-  --demo-sidebar-width: var(--lay-menu-collapsed-width, 65px);
+  --demo-sidebar-width: 65px;
 }
 body:has(.demo-sidebar) .demo-main {
   padding-block: 16px;
@@ -20,22 +20,23 @@ body:has(.demo-sidebar) .demo-main {
       var(--demo-sidebar-width) + 32px + var(--demo-sidebar-offset, 0px)
     )
     32px;
-  transition: all var(--lay-anim-duration);
+  transition: all 200ms ease;
 }
 
-/* Flexbox 无 class 属性的 div 子元素 */
+/* Flexbox children without their own class */
 .lay-flex-row > div:not([class]) {
   display: flex;
   align-items: center;
-  gap: var(--lay-spacing-sm);
+  gap: 0.5rem;
 }
 
-/* Flexbox 前面的标题 */
+/* Heading before a flex layout */
 h2:has(+ :is(.lay-flex-row, .lay-flex-col)) {
-  padding-bottom: var(--lay-spacing-sm);
-  border-bottom: 1px solid var(--lay-border-color);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-base-300);
 }
-/* Flexbox 后面的标题 */
+
+/* Heading after a flex layout */
 :is(.lay-flex-row, .lay-flex-col) + h2 {
-  padding-top: var(--lay-spacing);
+  padding-top: 1rem;
 }
