@@ -43,7 +43,7 @@ const components = {
     component: progress,
     selector: '[data-lay-component="progress"]',
   },
-  form: { component: form, selector: '.lay-form' },
+  form: { component: form, selector: '[data-component="form"]' },
   tabs: { component: tabs, selector: '[data-lay-component="tabs"]' },
   laypage: { component: laypage, selector: '[data-lay-component="laypage"]' },
   datePicker: {
