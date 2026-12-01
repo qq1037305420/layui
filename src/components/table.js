@@ -705,6 +705,11 @@ export const table = {
     else instances.forEach((instance) => instance.resize());
   },
 
+  destroy(id) {
+    if (id) instances.get(id)?.dispose();
+    else instances.forEach((instance) => instance.dispose());
+  },
+
   reload(id, options = {}, deep = false) {
     return instances.get(id)?.reload(options, deep);
   },
