@@ -191,6 +191,19 @@ export class Popup extends Component {
       this.close(); // 关闭旧层
       options.$target.append($rootElem); // 添加新层
 
+      // Prefer the browser top layer: it is not affected by page z-index values
+      // or ancestor stacking contexts. Keep a dynamic z-index fallback only for
+      // browsers without the Popover API.
+      const rootElem = $rootElem[0];
+      if (typeof rootElem.showPopover === 'function') {
+        rootElem.style.removeProperty('z-index');
+        rootElem.showPopover();
+        this.usesTopLayer = true;
+      } else {
+        this.usesTopLayer = false;
+        this.#applyFallbackZIndex();
+      }
+
       // 如果是鼠标移入事件，则鼠标移出时自动关闭
       if (options.trigger === 'mouseenter') {
         $rootElem
@@ -256,6 +269,14 @@ export class Popup extends Component {
 
     // 若存在已打开的层元素，则移除
     if (this.isRootElemMounted()) {
+      const rootElem = $rootElem[0];
+      if (
+        typeof rootElem.hidePopover === 'function' &&
+        rootElem.matches(':popover-open')
+      ) {
+        rootElem.hidePopover();
+      }
+
       $rootElem.prev(`.${CONST.ELEM_BACKDROP}`).remove(); // 先移除遮罩
       $rootElem.remove(); // 再移除层
 
@@ -341,7 +362,7 @@ export class Popup extends Component {
    */
   #createRootElem() {
     const $rootElem = (this.$rootElem = $(
-      `<div class="${CONST.ROOT_BASE_CLASS}"></div>`,
+      `<div class="${CONST.ROOT_BASE_CLASS}" popover="manual"></div>`,
     ));
     const $contentElem = (this.$contentElem = $(
       `<div class="${CONST.ELEM_CONTENT}"></div>`,
@@ -360,16 +381,20 @@ export class Popup extends Component {
 
     this.#applyRootElemAttrs();
 
-    // Popup is mounted under body rather than inside a daisyUI .dropdown
-    // wrapper, so daisyUI's scoped .dropdown-content positioning rule does
-    // not apply. Apply Floating UI's required absolute positioning ourselves
-    // before the first position calculation to keep the panel out of document
-    // flow (otherwise opening it increases the page height).
+    // The popup is mounted outside its trigger's layout. Use the same fixed
+    // strategy as Floating UI so it never contributes to document height.
+    // Popover API browsers promote it to the browser top layer; no z-index
+    // is needed there.
     $rootElem.css({
-      position: 'absolute',
+      position: 'fixed',
+      inset: 'auto',
       top: 0,
       left: 0,
-      zIndex: 1000,
+      right: 'auto',
+      bottom: 'auto',
+      width: 'max-content',
+      maxWidth: 'calc(100vw - 16px)',
+      margin: 0,
     });
 
     // 移除可能存在的旧的箭头元素
@@ -382,6 +407,26 @@ export class Popup extends Component {
       );
       $rootElem.append($arrowElem);
     }
+  }
+
+  // Fallback for browsers without the Popover API. Use the current document
+  // stack rather than a hard-coded global z-index.
+  #applyFallbackZIndex() {
+    const rootElem = this.$rootElem?.[0];
+    if (!rootElem) return;
+
+    let maxZIndex = 0;
+    document.querySelectorAll('body *').forEach((elem) => {
+      if (elem === rootElem) return;
+
+      const value = window.getComputedStyle(elem).zIndex;
+      const zIndex = Number.parseInt(value, 10);
+      if (Number.isFinite(zIndex)) {
+        maxZIndex = Math.max(maxZIndex, zIndex);
+      }
+    });
+
+    rootElem.style.zIndex = String(maxZIndex + 1);
   }
 
   // 记录已应用的根元素属性
@@ -514,6 +559,7 @@ export class Popup extends Component {
     return floating
       .computePosition(referenceEl, floatingEl, {
         placement: options.placement,
+        strategy: 'fixed',
         middleware: this.middleware,
       })
       .then(({ x, y, placement, middlewareData }) => {
