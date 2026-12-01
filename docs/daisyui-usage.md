@@ -1,26 +1,29 @@
-# Native browser usage
+# 原生浏览器使用
 
-Layui is loaded as source ES modules. There is no bundler or local compilation
-step. Serve the repository root over HTTP (browser modules and import maps are
-not loaded reliably from `file://` URLs):
+Layui 以浏览器原生 ES Modules 运行，不需要 Node.js、npm、node_modules 或构建步骤。
+
+## 本地预览
+
+在仓库根目录启动任意静态 HTTP 服务，例如：
 
 ```sh
-npm run dev
+python -m http.server 8000
 ```
 
-Open [examples/native/](../examples/native/) for the minimal form example or
-[the component showcase](../index.html) for the full interactive gallery.
+打开 `http://localhost:8000/` 查看完整组件展台，或访问
+`http://localhost:8000/examples/native/` 查看最小表单示例。
 
-## CDN and import map
+请通过 HTTP 服务访问，不要使用 `file://`。
 
-Load the daisyUI component stylesheet once, then the Tailwind browser utility
-runtime and Layui's small stylesheet. The two bare module dependencies are
-resolved with an import map:
+## CDN 与 importmap
+
+页面引入 daisyUI 5、Tailwind 浏览器运行时及 Layui 样式，再通过 importmap
+解析两个外部模块依赖：
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<link rel="stylesheet" href="../../src/css/index.css" />
+<link rel="stylesheet" href="./src/css/index.css" />
 
 <script type="importmap">
 {
@@ -32,24 +35,18 @@ resolved with an import map:
 </script>
 
 <script type="module">
-  import { form } from "../../src/index.js";
+  import { form } from "./src/index.js";
   form.render();
 </script>
 ```
 
-The daisyUI 5 component stylesheet is precompiled and served from jsDelivr.
-Tailwind's browser runtime discovers utility classes in the page, so this setup
-has no local CLI, Rollup, PostCSS or output bundle. The browser runtime is a
-demo/development convenience, not a production build pipeline; for production,
-replace its utility layer with a precompiled stylesheet while keeping these ESM
-modules unchanged. Pin or self-host CDN assets and dependencies according to
-your CSP policy.
+daisyUI 提供组件样式，Tailwind 浏览器运行时为示例页提供 utility classes。
+生产环境可自行固定或托管 CDN 资源，并替换为预编译的 utility stylesheet；
+Layui 的 ES Modules 源码无需改变。
 
-## Native form controls
+## 原生表单
 
-Use standard HTML controls inside `.lay-form`. The public form API handles
-validation, values and events; the renderer adds daisyUI component classes to
-the native elements without generating replacement widgets.
+在 `.lay-form` 中使用标准 HTML 控件，表单 API 负责校验、取值与事件：
 
 ```html
 <form class="lay-form" lay-filter="profile">

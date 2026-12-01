@@ -24,8 +24,8 @@ refinements that daisyUI does not provide.
   theme and design-token system.
 - Tailwind utility classes are supplied by the browser runtime for the no-build
   demo; consumers can substitute a precompiled utility stylesheet in production.
-- Package exports point at source modules and CSS; no Rollup, PostCSS,
-  Tailwind CLI or `dist/` bundle is generated.
+- Source modules are imported directly by browser URLs; no package manager,
+  bundler, PostCSS, Tailwind CLI or `dist/` bundle is required.
 - `src/css/index.css` imports only component-specific layout refinements; the
   daisyUI CDN stylesheet is not fetched twice.
 - Native form controls remain the source of truth; no proxy selects, checkboxes
@@ -52,14 +52,11 @@ is behavior, not a legacy widget rendering dependency.
 ## Verification status
 
 - [x] Work isolated on `feat/daisyui-adapter`; `main` is not the target branch.
-- [x] ESM package entry and source exports.
+- [x] Browser ESM entry and direct source imports.
 - [x] No build/bundle script or Rollup/PostCSS/Tailwind CLI dependency.
 - [x] Browser import map for `jquery` and `@floating-ui/dom` documented.
 - [x] Component renderers converted to native HTML and daisyUI structures.
 - [x] No-build example and GitHub Pages showcase source added.
-- [ ] Automated CI run on this branch.
 - [ ] Browser-level interaction coverage and cross-browser visual review.
 
-A green lint/unit workflow is necessary but not sufficient to prove full
-behavioral compatibility. The existing Jest suite is small, so API parity must
-continue to be validated against the original Layui examples and downstream use.
+API parity should continue to be validated against real browser usage and downstream applications.
