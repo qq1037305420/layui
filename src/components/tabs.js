@@ -103,7 +103,6 @@ export class Tabs extends Component {
   }
 
   add(opts = {}) {
-    const options = this.options;
     const { header, body } = this.getContainer();
     const mode = opts.mode || 'append';
     const data = this.data();
