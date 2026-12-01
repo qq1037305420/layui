@@ -184,10 +184,6 @@ class TreeTableInstance {
       } else if (existingTemplet) {
         column.templet = (row, context) =>
           existingTemplet.call(column, row, context);
-      } else if (column.field) {
-        // The table renderer outputs templet values as HTML; escape plain cell
-        // values here so tree-table can safely render its own toggle markup.
-        column.templet = (row) => escapeHtml(row[column.field] ?? '');
       }
     });
 
