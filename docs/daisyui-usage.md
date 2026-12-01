@@ -17,13 +17,12 @@ python -m http.server 8000
 
 ## CDN 与 importmap
 
-页面引入 daisyUI 5、Tailwind 浏览器运行时及 Layui 样式，再通过 importmap
+页面只需引入 daisyUI 5 与 Tailwind 浏览器运行时，再通过 importmap
 解析两个外部模块依赖：
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<link rel="stylesheet" href="./src/css/index.css" />
 
 <script type="importmap">
 {
@@ -40,7 +39,7 @@ python -m http.server 8000
 </script>
 ```
 
-daisyUI 提供组件样式，Tailwind 浏览器运行时为示例页提供 utility classes。
+daisyUI 提供组件样式，Tailwind 浏览器运行时为示例页提供 utility classes。Layui 不附带或覆盖任何组件 CSS。
 生产环境可自行固定或托管 CDN 资源，并替换为预编译的 utility stylesheet；
 Layui 的 ES Modules 源码无需改变。
 
