@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <title>Layui native ESM + daisyUI</title>
+    <link rel="stylesheet" href="../../src/css/index.css" />
+    <style>
+      body { max-width: 52rem; margin: 3rem auto; padding: 0 1rem; }
+      .demo-field { display: grid; gap: .5rem; margin: 1rem 0; }
+      .demo-actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
+      .demo-note { margin-top: 2rem; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
+          "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1 class="text-3xl font-bold">Layui + daisyUI</h1>
+      <p class="demo-note">原生 ES modules · importmap · 无本地编译</p>
+
+      <form class="lay-form" lay-filter="profile">
+        <label class="demo-field">
+          <span>Name</span>
+          <input name="name" type="text" placeholder="Your name" lay-verify="required" />
+        </label>
+        <label class="demo-field">
+          <span>Email</span>
+          <input name="email" type="email" placeholder="name@example.com" lay-verify="required|email" />
+        </label>
+        <label class="demo-field">
+          <span>Role</span>
+          <select name="role">
+            <option value="designer">Designer</option>
+            <option value="developer">Developer</option>
+          </select>
+        </label>
+        <label class="demo-field">
+          <span>Notifications</span>
+          <span><input name="notifications" type="checkbox" value="enabled" checked /> Enable notifications</span>
+        </label>
+        <div class="demo-actions">
+          <button class="btn btn-primary" type="submit">Save</button>
+          <button class="btn btn-outline" type="button" id="read-values">Read values</button>
+        </div>
+      </form>
+      <pre class="demo-note" id="output" aria-live="polite"></pre>
+    </main>
+
+    <script type="module">
+      import { form } from '../../src/index.js';
+
+      form.render();
+      document.querySelector('#read-values').addEventListener('click', () => {
+        document.querySelector('#output').textContent = JSON.stringify(
+          form.getValue('profile'),
+          null,
+          2,
+        );
+      });
+      form.on('submit(profile)', ({ field }) => {
+        document.querySelector('#output').textContent = JSON.stringify(field, null, 2);
+        return false;
+      });
+    </script>
+  </body>
+</html>
