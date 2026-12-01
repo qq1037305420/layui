@@ -90,7 +90,7 @@ export class ColorPicker extends Component {
     this.color = options.color || '#000000';
     this.alphaValue = 1;
 
-    const $root = $('<div class="lay-color-picker-native grid gap-2">').attr(
+    const $root = $('<div class="grid gap-2 grid gap-2">').attr(
       'data-lay-component',
       'colorPicker',
     );
