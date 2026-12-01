@@ -21,131 +21,57 @@
     </script>
   </head>
   <body class="min-w-80 bg-base-200">
-    <header class="sticky top-0 z-50 bg-base-100/85 backdrop-blur-lg border-b border-base-300">
-      <div class="mx-auto w-[min(1180px,calc(100%-2rem))] navbar min-h-16 px-0">
-        <div class="flex-1 gap-3">
-          <a
-            href="#"
-            class="flex items-center gap-2 text-lg font-black tracking-tight"
-          >
-            <span
-              class="grid size-9 place-items-center rounded-xl bg-primary text-primary-content"
-              >L</span
-            >
-            Layui <span class="text-primary">×</span> daisyUI
-          </a>
-          <span class="badge badge-outline badge-sm hidden sm:inline-flex"
-            >3.0 · ESM preview</span
-          >
-        </div>
-        <div class="flex-none">
-          <a
-            class="btn btn-primary btn-sm"
-            href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter"
-            target="_blank"
-            rel="noreferrer"
-            >GitHub ↗</a
-          >
-        </div>
-      </div>
-    </header>
-    <aside id="demo-sidebar" class="fixed bottom-0 left-0 top-16 z-40 hidden w-64 overflow-y-auto border-r border-base-300 bg-base-100 p-3 lg:block">
-      <div class="mb-3 flex items-center justify-between px-3"><span class="text-xs font-bold uppercase tracking-wider text-base-content/50">组件导航</span><span class="badge badge-primary badge-sm">45</span></div>
-      <ul id="demo-nav" class="menu menu-sm w-full gap-1 py-2"></ul>
-      <div class="mt-4 border-t border-base-300 pt-3"><a class="btn btn-ghost btn-sm w-full justify-start" href="#">⌂ 返回首页</a></div>
-    </aside>
-    <details id="mobile-demo-nav" class="mx-4 mt-3 rounded-box border border-base-300 bg-base-100 p-2 lg:hidden">
-      <summary class="btn btn-ghost btn-sm w-full justify-between">浏览 45 个演示页面</summary>
-      <ul id="mobile-demo-nav-list" class="menu menu-sm mt-2 max-h-80 w-full overflow-y-auto"></ul>
-    </details>
-
-
-    <main class="mx-auto w-[min(1180px,calc(100%-2rem))] pb-20 lg:ml-[280px] lg:mr-8 lg:w-auto lg:max-w-none">
-      <section
-        class="bg-gradient-to-br from-primary/10 via-base-100 to-secondary/10 my-7 overflow-hidden rounded-[2rem] border border-base-300 bg-base-100"
-      >
-        <div
-          class="hero-content w-full flex-col items-start gap-8 px-6 py-12 sm:px-10 lg:flex-row lg:justify-between lg:py-16"
-        >
-          <div class="max-w-2xl">
-            <div class="mb-4 flex flex-wrap gap-2">
-              <span class="badge badge-primary badge-outline"
-                >Native browser modules</span
-              >
-              <span class="badge badge-secondary badge-outline"
-                >No build step</span
-              >
-              <span class="badge badge-accent badge-outline">daisyUI 5</span>
+    <div class="drawer min-h-screen bg-base-200 lg:drawer-open">
+      <input id="demo-sidebar-toggle" type="checkbox" class="drawer-toggle" />
+      <div class="drawer-content flex min-h-screen min-w-0 flex-col">
+        <header class="navbar sticky top-0 z-40 h-16 min-h-16 border-b border-base-300 bg-base-100/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+          <div class="flex flex-1 items-center gap-3">
+            <label for="demo-sidebar-toggle" class="btn btn-square btn-ghost btn-sm lg:hidden" aria-label="打开导航">
+              <span class="text-lg" aria-hidden="true">☰</span>
+            </label>
+            <div class="hidden min-w-0 md:block">
+              <div class="breadcrumbs p-0 text-sm">
+                <ul>
+                  <li><a href="#" class="text-base-content/55">Layui Lab</a></li>
+                  <li id="page-context-title" class="font-semibold text-base-content">组件概览</li>
+                </ul>
+              </div>
             </div>
-            <h1
-              class="text-4xl font-black leading-tight tracking-tight sm:text-6xl"
-            >
-              Layui, <span class="text-primary">rebuilt</span><br />for the
-              native web.
-            </h1>
-            <p
-              class="mt-5 max-w-xl text-base leading-8 text-base-content/70 sm:text-lg"
-            >
-              保留熟悉的 Layui JavaScript API，把组件渲染层整体替换为原生
-              HTML、浏览器能力与 daisyUI。 不生成
-              bundle，不需要本地编译，浏览器通过 importmap 直接加载 ES Modules。
-            </p>
-            <div class="mt-7 flex flex-wrap gap-3">
-              <a href="#components" class="btn btn-primary"
-                >探索组件 <span aria-hidden="true">↓</span></a
-              >
-              <a href="#quickstart" class="btn btn-outline">开始使用</a>
-            </div>
-            <div
-              id="boot-status"
-              class="mt-5 flex items-center gap-2 text-sm text-base-content/60"
-              aria-live="polite"
-            >
-              <span class="loading loading-spinner loading-xs"></span>
-              正在加载原生模块…
+            <div class="min-w-0 md:hidden">
+              <a href="#" class="flex items-center gap-2 font-bold tracking-tight">
+                <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">L</span>
+                Layui <span class="text-primary">×</span> daisyUI
+              </a>
             </div>
           </div>
-          <div
-            class="w-full max-w-sm rounded-2xl border border-base-300 bg-base-100/85 p-4 shadow-xl backdrop-blur"
-          >
-            <div class="mb-3 flex items-center justify-between">
-              <span
-                class="text-xs font-bold uppercase tracking-widest text-base-content/50"
-                >Runtime stack</span
-              >
-              <span class="badge badge-success badge-sm">Browser-native</span>
-            </div>
-            <div class="space-y-2 font-mono text-sm">
-              <div
-                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
-              >
-                <span>HTML + CSS</span><span class="text-success">✓</span>
-              </div>
-              <div
-                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
-              >
-                <span>ES Modules</span><span class="text-success">✓</span>
-              </div>
-              <div
-                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
-              >
-                <span>Import Maps</span><span class="text-success">✓</span>
-              </div>
-              <div
-                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
-              >
-                <span>daisyUI 5</span><span class="text-success">✓</span>
-              </div>
-              <div
-                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
-              >
-                <span>Build pipeline</span><span class="text-error">none</span>
-              </div>
-            </div>
-            <p class="mt-4 text-xs leading-5 text-base-content/50">
-              CDN 资源仅用于展示页。生产环境可固定版本、自托管静态资源和样式表。
-            </p>
+          <div class="flex flex-none items-center gap-2 sm:gap-3">
+            <span class="badge badge-success badge-outline hidden sm:inline-flex">Native ESM</span>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" target="_blank" rel="noreferrer">
+              <span class="hidden sm:inline">GitHub</span><span aria-hidden="true">↗</span>
+            </a>
           </div>
+        </header>
+
+        <main id="demo-main" class="mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">    <main class="mx-auto w-[min(1180px,calc(100%-2rem))] pb-20 lg:ml-[280px] lg:mr-8 lg:w-auto lg:max-w-none">
+      <section class="mb-8 flex flex-col gap-5 border-b border-base-300 pb-7 md:flex-row md:items-end md:justify-between">
+        <div class="min-w-0">
+          <div class="mb-3 flex flex-wrap gap-2">
+            <span class="badge badge-primary badge-outline">Component playground</span>
+            <span class="badge badge-secondary badge-outline">No build step</span>
+            <span class="badge badge-accent badge-outline">daisyUI 5</span>
+          </div>
+          <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Layui <span class="text-primary">×</span> daisyUI</h1>
+          <p class="mt-2 max-w-3xl text-sm leading-7 text-base-content/65 sm:text-base">
+            保留 Layui JavaScript API，使用原生 HTML、浏览器 ES Modules 与 daisyUI 构建轻量组件体验。无需 bundle，无需本地编译。
+          </p>
+          <div id="boot-status" class="mt-4 flex items-center gap-2 text-sm text-base-content/60" aria-live="polite">
+            <span class="loading loading-spinner loading-xs"></span>正在加载原生模块…
+          </div>
+        </div>
+        <div class="flex flex-none flex-wrap gap-2">
+          <a href="#components" class="btn btn-primary btn-sm">探索组件 <span aria-hidden="true">↓</span></a>
+          <a href="#quickstart" class="btn btn-outline btn-sm">开始使用</a>
+          <a href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" class="btn btn-ghost btn-sm" target="_blank" rel="noreferrer">查看源码 ↗</a>
         </div>
       </section>
 
@@ -174,7 +100,7 @@
         </div>
       </section>
 
-      <section id="components" class="scroll-mt-24 mt-14">
+      <section id="components" class="scroll-mt-24 mt-10">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Live component playground</div>
@@ -523,18 +449,75 @@
       </section>
     </main>
 
-    <footer class="border-t border-base-300 bg-base-100">
-      <div
-        class="mx-auto w-[min(1180px,calc(100%-2rem))] flex flex-col justify-between gap-3 py-8 text-sm text-base-content/60 sm:flex-row"
-      >
-        <span>Layui × daisyUI · Native ESM experiment</span>
-        <span>Independent branch preview · main remains untouched</span>
+        </main>
+
+        <footer class="mt-auto border-t border-base-300 bg-base-100">
+          <div class="mx-auto flex w-full max-w-[1600px] flex-col justify-between gap-2 px-4 py-5 text-xs text-base-content/50 sm:flex-row sm:px-6 lg:px-8">
+            <span>Layui × daisyUI · Native ESM component lab</span>
+            <span>Independent development branch · main remains untouched</span>
+          </div>
+        </footer>
       </div>
-    </footer>
+
+      <div class="drawer-side z-50">
+        <label for="demo-sidebar-toggle" aria-label="关闭导航" class="drawer-overlay"></label>
+        <aside id="demo-sidebar" class="flex h-screen min-h-screen w-72 flex-col overflow-hidden border-r border-base-300 bg-base-100 text-base-content">
+          <div class="flex h-16 flex-none items-center gap-3 border-b border-base-300 px-5">
+            <a href="#" class="flex min-w-0 items-center gap-3">
+              <span class="grid size-10 flex-none place-items-center rounded-xl bg-primary text-lg font-black text-primary-content shadow-sm">L</span>
+              <span class="min-w-0">
+                <span class="block truncate text-base font-bold tracking-tight">Layui <span class="text-primary">×</span> daisyUI</span>
+                <span class="block text-[11px] font-medium tracking-wide text-base-content/45">NATIVE COMPONENT LAB</span>
+              </span>
+            </a>
+          </div>
+
+          <div class="flex-none px-4 pb-2 pt-5">
+            <div class="mb-3 flex items-center justify-between px-1">
+              <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-base-content/45">Workspace</span>
+              <span class="badge badge-ghost badge-sm">v3.0</span>
+            </div>
+            <a href="#" class="flex items-center gap-3 rounded-xl bg-primary/10 px-3 py-2.5 text-sm font-semibold text-primary">
+              <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-content" aria-hidden="true">⌂</span>
+              <span class="flex-1">组件概览</span>
+              <span class="badge badge-primary badge-xs">Home</span>
+            </a>
+          </div>
+
+          <div class="flex-none px-4 pb-2 pt-4">
+            <div class="mb-2 flex items-center justify-between px-1">
+              <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-base-content/45">Components</span>
+              <span class="badge badge-outline badge-sm">45</span>
+            </div>
+            <label class="input input-bordered input-sm flex w-full items-center gap-2 bg-base-200/60">
+              <span class="text-base-content/40" aria-hidden="true">⌕</span>
+              <input id="demo-nav-search" type="search" class="grow" placeholder="搜索组件…" autocomplete="off" />
+              <kbd class="kbd kbd-xs hidden xl:inline-flex">/</kbd>
+            </label>
+          </div>
+
+          <ul id="demo-nav" class="menu menu-md min-h-0 w-full flex-1 gap-1 overflow-y-auto px-3 py-3"></ul>
+
+          <div class="flex-none border-t border-base-300 p-4">
+            <div class="mb-3 flex items-center gap-3 rounded-xl bg-base-200/70 p-3">
+              <span class="grid size-9 flex-none place-items-center rounded-full bg-neutral text-sm font-bold text-neutral-content">ES</span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-semibold">Browser-native</span>
+                <span class="block truncate text-xs text-base-content/50">No bundler · Import Maps</span>
+              </span>
+              <span class="size-2 rounded-full bg-success" aria-label="Ready"></span>
+            </div>
+            <a class="btn btn-ghost btn-sm w-full justify-start" href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" target="_blank" rel="noreferrer">
+              <span aria-hidden="true">↗</span> 查看 GitHub 仓库
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
 
     <script type="module">
       import { router } from './src/core/router.js';
-      import { demoRoutes, renderDemoRoute } from './src/demo-routes.js?v=20261201-carousel-center';
+      import { demoRoutes, renderDemoRoute } from './src/demo-routes.js?v=20261201-dashboard-layout';
 
       import {
         form,
@@ -885,8 +868,23 @@ report('carousel', () =>
       const navMarkup = demoRoutes.map((item) =>
         `<li><a class="min-w-0 py-2" href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`
       ).join('');
-      document.getElementById('demo-nav').innerHTML = navMarkup;
-      document.getElementById('mobile-demo-nav-list').innerHTML = navMarkup;
+      const demoNav = document.getElementById('demo-nav');
+      demoNav.innerHTML = navMarkup;
+
+      const navSearch = document.getElementById('demo-nav-search');
+      navSearch?.addEventListener('input', () => {
+        const query = navSearch.value.trim().toLocaleLowerCase();
+        demoNav.querySelectorAll('[data-route-id]').forEach((link) => {
+          link.closest('li').hidden = !link.textContent.toLocaleLowerCase().includes(query);
+        });
+      });
+
+      demoNav.addEventListener('click', (event) => {
+        if (!event.target.closest('a[data-route-id]')) return;
+        if (window.matchMedia('(max-width: 1023px)').matches) {
+          document.getElementById('demo-sidebar-toggle').checked = false;
+        }
+      });
 
       function syncActiveMenu(path) {
         document.querySelectorAll('[data-route-id]').forEach((link) => {
@@ -895,8 +893,11 @@ report('carousel', () =>
           if (active) link.setAttribute('aria-current', 'page');
           else link.removeAttribute('aria-current');
         });
-        const mobileMenu = document.getElementById('mobile-demo-nav');
-        if (path) mobileMenu?.removeAttribute('open');
+        const sidebarToggle = document.getElementById('demo-sidebar-toggle');
+        if (path && window.matchMedia('(max-width: 1023px)').matches) sidebarToggle.checked = false;
+        const pageTitle = document.getElementById('page-context-title');
+        const activeRoute = demoRoutes.find((item) => item.id === path);
+        if (pageTitle) pageTitle.textContent = activeRoute?.title || '组件概览';
       }
 
       function renderCurrentRoute() {
