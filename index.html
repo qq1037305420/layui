@@ -364,20 +364,7 @@
               </div>
             </div>
           </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
-            <div class="card-body p-4 sm:p-6">
-              <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Breadcrumb · Semantic nav</span>
-              <h3 class="mb-4 text-lg font-bold">面包屑</h3>
-              <div id="breadcrumb-demo" class="min-w-0 [&>*]:max-w-full">
-                <a href="#components">Home</a
-                ><a href="#components">Components</a
-                ><a href="#components">Breadcrumb</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
+<article class="card min-w-0 rounded-box border border-base-300 bg-base-100">
             <div class="card-body p-4 sm:p-6">
               <span class="mb-3 block text-xs font-bold uppercase tracking-widest text-primary">Carousel · Scroll snap</span>
               <h3 class="mb-4 text-lg font-bold">轮播</h3>
@@ -562,7 +549,6 @@
         transfer,
         tabs,
         collapse,
-        breadcrumb,
         carousel,
         menu,
         layer,
@@ -740,10 +726,7 @@
       report('collapse', () =>
         collapse.render({ elem: '#collapse-demo', accordion: true }),
       );
-      report('breadcrumb', () =>
-        breadcrumb.render({ elem: '#breadcrumb-demo' }),
-      );
-      report('carousel', () =>
+report('carousel', () =>
         carousel.render({
           elem: '#carousel-demo',
           width: '100%',
