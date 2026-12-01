@@ -68,7 +68,9 @@ const renderLine = (line, lineNumber, options) => {
   const $pre = $('<pre>');
   if (options.ln) $pre.attr('data-prefix', String(lineNumber));
   if (highlighted) $pre.addClass('code-line-highlighted');
-  const $code = $('<code>').text(rendered == null ? '' : String(rendered));
+  const $code = $('<code>');
+  if (typeof options.codeRender === 'function') $code.html(rendered == null ? '' : String(rendered));
+  else $code.text(rendered == null ? '' : String(rendered));
   $pre.append($code);
   return $pre;
 };
