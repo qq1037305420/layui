@@ -5,5 +5,5 @@
  * CLI, Rollup, or browser-side Tailwind Play CDN is required for component
  * styles. Keep this import first so the browser processes the remote sheet.
  */
-@import url('https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css');
+@import url('https://cdn.jsdelivr.net/npm/daisyui@5');
 @import url('./daisyui.css');
