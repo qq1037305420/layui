@@ -62,7 +62,7 @@ export class Tabs extends Component {
       typeof options.header[0] !== 'string'
     ) {
       const $tabs = $('<div class="tabs tabs-border" role="tablist">');
-      const $panels = $('<div class="tabs-panels">');
+      const $panels = $('<div data-tabs-panels>');
 
       options.header.forEach((item, index) => {
         const $header = this.#renderHeaderItem(item, index);
@@ -327,11 +327,11 @@ export class Tabs extends Component {
   #normalizeExistingMarkup() {
     const $root = this.options.$elem;
     let $header = $root.children('[role="tablist"]');
-    let $panels = $root.children('.tabs-panels');
+    let $panels = $root.children('[data-tabs-panels]');
 
     if (!$header.length) {
-      const $oldHeader = $root.children('.').first();
-      const $oldPanels = $root.children('.').first();
+      const $oldHeader = $root.children('ul').first();
+      const $oldPanels = $root.children('div').first();
       if ($oldHeader.length) {
         $header = $('<div class="tabs tabs-border" role="tablist">');
         $oldHeader.children().each((index, elem) => {
@@ -340,9 +340,9 @@ export class Tabs extends Component {
           $tab.attr('data-tab-id', $item.attr('lay-id') || index);
           $header.append($tab);
         });
-        $panels = $('<div class="tabs-panels">');
+        $panels = $('<div data-tabs-panels>');
         $oldPanels.children().each((index, elem) => {
-          const $panel = $('<section class="tab-panel" role="tabpanel">')
+          const $panel = $('<section class="tab-content" role="tabpanel">')
             .html($(elem).html())
             .attr('data-tab-id', $(elem).attr('lay-id') || index);
           $panels.append($panel);
@@ -350,13 +350,13 @@ export class Tabs extends Component {
         $root.empty().append($header, $panels);
       } else {
         $header = $('<div class="tabs tabs-border" role="tablist">');
-        $panels = $('<div class="tabs-panels">');
+        $panels = $('<div data-tabs-panels>');
         $root.append($header, $panels);
       }
     }
 
     $header.addClass('tabs tabs-border');
-    $panels.addClass('tabs-panels');
+    $panels.attr('data-tabs-panels', '');
     $root.attr('data-lay-component', 'tabs');
   }
 
@@ -374,7 +374,7 @@ export class Tabs extends Component {
         items: $root.find('[role="tab"]'),
       },
       body: {
-        elem: $root.children('.tabs-panels').first(),
+        elem: $root.children('[data-tabs-panels]').first(),
         items: $root.find('[role="tabpanel"]'),
       },
     };
@@ -395,7 +395,7 @@ export class Tabs extends Component {
 
   #renderBodyItem(opts = {}, index = 0) {
     const id = opts.id ?? opts.layid ?? index;
-    return $('<section class="tab-panel" role="tabpanel">')
+    return $('<section class="tab-content" role="tabpanel">')
       .attr('data-tab-id', id)
       .attr('lay-id', id)
       .prop('hidden', true)
@@ -408,7 +408,7 @@ export class Tabs extends Component {
     headers.each((index, elem) => {
       const $header = $(elem);
       const id = $header.attr('data-tab-id');
-      $header.children('.tabs-close').remove();
+      $header.children('[data-tab-close]').remove();
 
       const config = options.header?.[index];
       const closable =
@@ -416,7 +416,7 @@ export class Tabs extends Component {
       if (!options.closable || !closable) return;
 
       $(
-        '<button type="button" class="btn btn-ghost btn-xs tabs-close" aria-label="Close tab">×</button>',
+        '<button type="button" class="btn btn-ghost btn-xs" data-tab-close aria-label="Close tab">×</button>',
       )
         .on('click', (event) => {
           event.stopPropagation();
