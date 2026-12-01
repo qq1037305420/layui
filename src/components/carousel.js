@@ -31,8 +31,8 @@ export class Carousel extends Component {
     let $items = $container.find('>*[carousel-item]>*');
     if (!$items.length) {
       $items = $container
-        .children('.lay-carousel-frame')
-        .find('>.lay-carousel>.carousel-item')
+        .children('[data-carousel-frame]')
+        .find('>.>.carousel-item')
         .children();
     }
     this.$itemElem = $items;
@@ -43,7 +43,7 @@ export class Carousel extends Component {
     );
     options.interval = Math.max(800, Number(options.interval) || 3000);
 
-    const $root = $('<div class="lay-carousel carousel carousel-center">')
+    const $root = $('<div class="carousel carousel-center">')
       .attr('data-lay-arrow', options.arrow)
       .attr('data-lay-indicator', options.indicator);
 
@@ -69,7 +69,7 @@ export class Carousel extends Component {
     this.$rootElem = $root;
     this.$itemElem = $root.children('.carousel-item');
 
-    const $wrapper = $('<div class="lay-carousel-frame">').css({
+    const $wrapper = $('<div class="relative w-full h-full overflow-hidden rounded-box" data-carousel-frame>').css({
       position: 'relative',
       width: '100%',
       height: '100%',
@@ -77,7 +77,7 @@ export class Carousel extends Component {
     $wrapper.append($root);
 
     if (this.$itemElem.length > 1 && options.arrow !== 'none') {
-      const $arrows = $('<div class="lay-carousel-arrows">').css({
+      const $arrows = $('<div class="absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-between px-3 pointer-events-none">').css({
         position: 'absolute',
         inset: '50% 0 auto',
         display: 'flex',
@@ -102,7 +102,7 @@ export class Carousel extends Component {
     }
 
     if (this.$itemElem.length > 1 && options.indicator !== 'none') {
-      const $indicators = $('<div class="lay-carousel-indicators">').css({
+      const $indicators = $('<div class="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">').css({
         position: 'absolute',
         bottom: '0.75rem',
         left: '50%',
@@ -194,8 +194,8 @@ export class Carousel extends Component {
     );
     if (this.options.autoplay !== 'always') {
       this.$wrapper
-        .on('mouseenter.lay-carousel', () => clearInterval(this.timer))
-        .on('mouseleave.lay-carousel', () => {
+        .on('mouseenter.', () => clearInterval(this.timer))
+        .on('mouseleave.', () => {
           clearInterval(this.timer);
           this.timer = setInterval(
             () => this.#moveTo(this.nextIndex()),
