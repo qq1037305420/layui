@@ -731,7 +731,7 @@ report('carousel', () =>
           elem: '#carousel-demo',
           width: '100%',
           height: '176px',
-          autoplay: false,
+          autoplay: true,
           arrow: 'always',
           indicator: 'inside',
         }),
@@ -806,6 +806,7 @@ report('carousel', () =>
       const routeHost = document.createElement('div');
       routeHost.id = 'route-host';
       main.prepend(routeHost);
+      let routeCarouselTimer = null;
 
       const navMarkup = demoRoutes.map((item) =>
         `<li><a href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`
@@ -825,6 +826,8 @@ report('carousel', () =>
       }
 
       function renderCurrentRoute() {
+        clearInterval(routeCarouselTimer);
+        routeCarouselTimer = null;
         const path = router.hash().pathname.split('/').filter(Boolean).join('/');
         const route = demoRoutes.find((item) => item.id === path);
         const isHome = !path;
@@ -842,6 +845,36 @@ report('carousel', () =>
           return;
         }
         routeHost.innerHTML = renderDemoRoute(route);
+        const routeCarousel = routeHost.querySelector('#route-carousel');
+        if (routeCarousel) {
+          const slides = [...routeCarousel.querySelectorAll('.carousel-item')];
+          const controls = [...routeHost.querySelectorAll('[data-carousel-index]')];
+          let activeSlide = 0;
+          const showSlide = (index) => {
+            activeSlide = (index + slides.length) % slides.length;
+            routeCarousel.scrollTo({
+              left: slides[activeSlide].offsetLeft,
+              behavior: 'smooth',
+            });
+            controls.forEach((control, controlIndex) => {
+              control.classList.toggle('btn-primary', controlIndex === activeSlide);
+            });
+          };
+          controls.forEach((control) => {
+            control.addEventListener('click', () => {
+              showSlide(Number(control.dataset.carouselIndex));
+            });
+          });
+          const startRouteCarousel = () => {
+            clearInterval(routeCarouselTimer);
+            routeCarouselTimer = setInterval(() => showSlide(activeSlide + 1), 3000);
+          };
+          routeCarousel.addEventListener('mouseenter', () => clearInterval(routeCarouselTimer));
+          routeCarousel.addEventListener('mouseleave', startRouteCarousel);
+          routeCarousel.addEventListener('focusin', () => clearInterval(routeCarouselTimer));
+          routeCarousel.addEventListener('focusout', startRouteCarousel);
+          startRouteCarousel();
+        }
         const searchInput = routeHost.querySelector('#table-search');
         const tableBody = routeHost.querySelector('#demo-table-body');
         if (searchInput && tableBody) {
