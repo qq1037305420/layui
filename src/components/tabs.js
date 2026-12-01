@@ -300,7 +300,9 @@ export class Tabs extends Component {
   getBodyItem(index) {
     const items = this.getContainer().body.items;
     if (typeof index === 'string') {
-      const match = items.filter((_, elem) => $(elem).attr('data-tab-id') === index);
+      const match = items.filter(
+        (_, elem) => $(elem).attr('data-tab-id') === index,
+      );
       if (match.length) return match;
       return items.eq(this.getHeaderItem(index).index());
     }
