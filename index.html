@@ -554,6 +554,7 @@
         layer,
         code,
         flow,
+        floatbar,
       } from './src/index.js';
 
       const errors = [];
@@ -807,6 +808,79 @@ report('carousel', () =>
       routeHost.id = 'route-host';
       main.prepend(routeHost);
       let routeCarouselTimer = null;
+      let routeFlowTimer = null;
+      let routeComponentInstances = [];
+      let flowDemoAuto = true;
+
+      function destroyRouteComponents() {
+        clearTimeout(routeFlowTimer);
+        routeFlowTimer = null;
+        routeComponentInstances.forEach((instance) => instance?.destroy?.());
+        routeComponentInstances = [];
+      }
+
+      function mountFlowDemo(isAuto = true) {
+        destroyRouteComponents();
+        flowDemoAuto = isAuto;
+        const list = document.getElementById("flow-demo-list");
+        const scroll = document.getElementById("flow-demo-scroll");
+        if (!list || !scroll) return;
+
+        list.replaceChildren();
+        scroll.scrollTo({ top: 0 });
+        const autoButton = document.getElementById("flow-mode-auto");
+        const manualButton = document.getElementById("flow-mode-manual");
+        autoButton?.classList.toggle("btn-primary", isAuto);
+        autoButton?.classList.toggle("btn-outline", !isAuto);
+        manualButton?.classList.toggle("btn-primary", !isAuto);
+        manualButton?.classList.toggle("btn-outline", isAuto);
+        autoButton?.setAttribute("aria-pressed", String(isAuto));
+        manualButton?.setAttribute("aria-pressed", String(!isAuto));
+        const mode = document.getElementById("flow-demo-mode");
+        if (mode) mode.textContent = isAuto ? "自动模式：滚动到底部加载" : "手动模式：点击列表底部按钮加载";
+        const count = document.getElementById("flow-demo-count");
+        if (count) count.textContent = "尚未加载数据";
+
+        const titles = ["完成组件 API 梳理", "更新数据表格交互", "修复导航键盘操作", "补充移动端布局测试", "整理发布说明", "验证无构建模块加载"];
+        const owners = ["林晓", "Alex Chen", "Morgan Lee", "周宁", "Jamie Park", "陈悦"];
+        const states = ["已完成", "进行中", "待验收", "已完成", "进行中", "待处理"];
+        const instance = flow.render({
+          elem: "#flow-demo-list",
+          isAuto,
+          mb: 40,
+          scrollElem: "#flow-demo-scroll",
+          moreText: "加载下一批记录",
+          end: "已加载全部记录",
+          done: ({ page, next }) => {
+            const html = Array.from({ length: 6 }, (_, index) => {
+              const number = (page - 1) * 6 + index + 1;
+              const title = titles[(number - 1) % titles.length];
+              const owner = owners[(number - 1) % owners.length];
+              const state = states[(number - 1) % states.length];
+              const badge = state === "已完成" ? "badge-success" : state === "进行中" ? "badge-info" : state === "待验收" ? "badge-warning" : "badge-ghost";
+              return `<article class="rounded-xl border border-base-300 bg-base-100 p-4 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-base-content/50">TASK-${String(number).padStart(3, "0")}</span>
+                  <span class="badge ${badge} badge-sm">${state}</span>
+                </div>
+                <h3 class="mt-2 font-semibold">${title}</h3>
+                <div class="mt-3 flex items-center justify-between gap-2 text-xs text-base-content/60">
+                  <span>负责人：${owner}</span><span>第 ${page} 批 · 记录 ${number}</span>
+                </div>
+              </article>`;
+            }).join("");
+            routeFlowTimer = window.setTimeout(() => {
+              routeFlowTimer = null;
+              next(html, page >= 4);
+            }, 350);
+          },
+          onNext: ({ page }) => {
+            const output = document.getElementById("flow-demo-count");
+            if (output) output.textContent = `已加载 ${page * 6} 条 · 第 ${page} 批`;
+          },
+        });
+        routeComponentInstances.push(instance);
+      }
 
       const navMarkup = demoRoutes.map((item) =>
         `<li><a class="min-w-0 px-3 py-2" href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`
@@ -828,6 +902,7 @@ report('carousel', () =>
       function renderCurrentRoute() {
         clearInterval(routeCarouselTimer);
         routeCarouselTimer = null;
+        destroyRouteComponents();
         const path = router.hash().pathname.split('/').filter(Boolean).join('/');
         const route = demoRoutes.find((item) => item.id === path);
         const isHome = !path;
@@ -845,6 +920,35 @@ report('carousel', () =>
           return;
         }
         routeHost.innerHTML = renderDemoRoute(route);
+        if (path === "floatbar") {
+          const instance = floatbar.render({
+            elem: "#floatbar-demo-mount",
+            target: "#floatbar-demo-mount",
+            scroll: "#floatbar-demo-scroll",
+            scrollThreshold: 80,
+            showDefaultBar: true,
+            bars: [
+              { type: "help", icon: "?", label: "帮助" },
+              { type: "share", icon: "↗", label: "分享" },
+              { type: "feedback", icon: "✉", label: "反馈" },
+              { type: "top", icon: "↑", label: "回到顶部" },
+            ],
+            css: "position:absolute;right:1rem;bottom:1rem;",
+            onClick: ({ item }) => {
+              const labels = { help: "帮助", share: "分享", feedback: "反馈", top: "回到顶部" };
+              const output = document.getElementById("floatbar-demo-output");
+              if (output) output.textContent = `已触发「${labels[item.type] || item.type}」操作。`;
+            },
+          });
+          routeComponentInstances.push(instance);
+        }
+
+        if (path === "flow") {
+          mountFlowDemo(true);
+          routeHost.querySelector("#flow-mode-auto")?.addEventListener("click", () => mountFlowDemo(true));
+          routeHost.querySelector("#flow-mode-manual")?.addEventListener("click", () => mountFlowDemo(false));
+          routeHost.querySelector("#flow-reset")?.addEventListener("click", () => mountFlowDemo(flowDemoAuto));
+        }
         const routeCarousel = routeHost.querySelector('#route-carousel');
         if (routeCarousel) {
           const stage = routeHost.querySelector('#route-carousel-stage');
