@@ -1,9 +1,7 @@
 /**
  * Layui native browser stylesheet.
  *
- * daisyUI 5 ships precompiled component CSS. Tailwind's browser runtime
- * provides utility classes without a local build step. Load this stylesheet
- * after the daisyUI CDN stylesheet in the document head.
+ * Load daisyUI 5 and the Tailwind browser runtime separately in the document,
+ * then load this file for Layui-specific design tokens and component details.
  */
-@import url('https://cdn.jsdelivr.net/npm/daisyui@5');
 @import url('./daisyui.css');
