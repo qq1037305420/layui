@@ -1,8 +1,7 @@
 /**
  * floatbar
- * 悬浮条组件
+ * Floating action rail composed from native buttons and daisyUI.
  */
-
 import { lay } from '../core/lay.js';
 import { $ } from 'jquery';
 import { Component } from '../core/component.js';
@@ -10,12 +9,11 @@ import { Component } from '../core/component.js';
 export class Floatbar extends Component {
   static componentName = 'floatbar';
 
-  // 默认配置
   static options = {
-    target: 'body', // floatbar 的插入目标选择器
-    bars: [], // bar 配置项
-    showDefaultBar: true, // 是否显示默认 bar
-    scrollThreshold: 160, // 出现 top bar 的滚动条位置临界值
+    target: 'body',
+    bars: [],
+    showDefaultBar: true,
+    scrollThreshold: 160,
   };
 
   static get CONST() {
@@ -25,130 +23,86 @@ export class Floatbar extends Component {
     };
   }
 
-  // 渲染
   render() {
     const options = this.options;
-    const Constructor = this.constructor;
-
-    // 目标元素对象
     const $target = $(options.target);
-
-    // 滚动条所在元素对象
     const $scroll = options.scroll
       ? $(options.scroll)
       : $(options.target === 'body' ? window : $target);
+    const bars = [...(options.bars || [])];
 
-    // 是否提供默认图标
-    if (options.showDefaultBar) {
-      // 是否已存在 top bar
-      const hasTopBar = options.bars.some((item) => item.type === 'top');
+    if (options.showDefaultBar && !bars.some((item) => item.type === 'top')) {
+      bars.push({ type: 'top', icon: '↑', label: 'Back to top' });
+    }
 
-      // 追加默认 top bar
-      if (!hasTopBar) {
-        options.bars.push({
-          type: 'top',
-          icon: 'lay-icon-top',
-        });
+    const $rail = $('<aside class="lay-floatbar">')
+      .attr('aria-label', options.ariaLabel || 'Quick actions')
+      .attr(this.constructor.CONST.ATTR_ID, options.id);
+
+    if (options.css) $rail.attr('style', options.css);
+
+    let $topButton;
+    bars.forEach((item) => {
+      const $button = $('<button type="button" class="btn btn-circle btn-primary">')
+        .attr('data-type', item.type || 'action')
+        .attr('aria-label', item.label || item.title || item.type || 'Action');
+
+      if (item.content !== undefined) {
+        $button.html(item.content);
+      } else if (item.icon && item.icon !== 'lay-icon-top') {
+        $button.text(item.icon);
+      } else if (item.type === 'top') {
+        $button.text('↑');
+      } else {
+        $button.text(item.label || '•');
       }
-    }
 
-    const elem = $('<div>')
-      .attr(CONST.ATTR_ID, options.id)
-      .addClass(CONST.ELEM);
-    let topBarElem;
-
-    // 自定义样式
-    if (options.css) {
-      lay.style({
-        target: elem[0],
-        id: `DF-${Constructor.componentName}-${this.index}`,
-        text: `.${CONST.ELEM}[${CONST.ATTR_ID}="${options.id}"] { ${options.css} }`,
-      });
-    }
-
-    // 生成 bars 节点
-    options.bars.forEach(function (item) {
-      const barElem = $('<div class="lay-floatbar-item">');
-
-      // 设置 bar 相关属性
-      barElem
-        .attr({
-          'data-type': item.type,
-          style: item.style,
-        })
-        .html(item.content);
-
-      // bar 内置点击事件
-      barElem.on('click', function () {
-        const type = $(this).data('type');
-        // 回到顶部
-        if (type === 'top') {
-          $scroll[0]?.scrollTo({
-            top: 0,
-            behavior: 'smooth',
-          });
+      if (item.style) $button.attr('style', item.style);
+      $button.on('click', (event) => {
+        if (item.type === 'top') {
+          const target = $scroll[0];
+          target?.scrollTo?.({ top: 0, behavior: 'smooth' });
         }
+        options.on?.[item.type]?.call($button[0], item.type, event);
+        options.onClick?.({ instance: this, options, item, event });
+        lay.event.call($button[0], 'floatbar', 'click(' + item.type + ')', {
+          item,
+          options,
+          instance: this,
+          event,
+        });
       });
 
-      // 自定义任意事件
-      if (lay.type(options.on) === 'object') {
-        Object.entries(options.on).forEach(([eventName, callback]) => {
-          barElem.on(eventName, function () {
-            const type = $(this).data('type');
-            typeof callback === 'function' && callback.call(this, type);
-          });
-        });
-      }
-
-      // 获得 top bar 节点
-      if (item.type === 'top') {
-        barElem.addClass('lay-floatbar-top');
-        topBarElem = barElem;
-      }
-
-      // 插入 bar 图标节点
-      if (item.icon) {
-        const iconElem = $('<i class="lay-icon">').addClass(item.icon);
-        barElem.append(iconElem);
-      }
-
-      elem.append(barElem); // 插入 bar 图标节点
+      if (item.type === 'top') $topButton = $button;
+      $rail.append($button);
     });
 
-    // 若目标元素已存在 floatbar, 则移除旧的节点
-    $target.find('.' + CONST.ELEM).remove();
+    $target.find('.lay-floatbar').remove();
+    $target.append($rail);
+    this.$rootElem = $rail;
 
-    // 向目标元素插入 floatbar 节点
-    $target.append(elem);
-
-    // top bar 的显示隐藏
-    let setTopBar;
-    if (topBarElem) {
-      let locked;
-      setTopBar = (function fn() {
-        const top = $scroll.scrollTop();
-        if (top >= options.scrollThreshold) {
-          locked || (topBarElem.show(), (locked = 1));
-        } else {
-          locked && (topBarElem.hide(), (locked = 0));
-        }
-        return fn;
-      })();
+    if (this.scrollHandler) {
+      $scroll.off('scroll' + this.constructor.CONST.EVENT_NAMESPACE, this.scrollHandler);
     }
 
-    // 根据 scrollbar 设置 floatbar 相关状态
-    let timer;
-    const scrollEventName = `scroll${CONST.EVENT_NAMESPACE}`;
-    $scroll.off(scrollEventName).on(scrollEventName, () => {
-      if (!setTopBar) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        setTopBar();
-      }, 100);
-    });
+    this.scrollHandler = () => {
+      const visible = $scroll.scrollTop() >= Number(options.scrollThreshold);
+      $topButton?.prop('hidden', !visible);
+    };
+
+    if ($topButton) {
+      $topButton.prop('hidden', $scroll.scrollTop() < Number(options.scrollThreshold));
+      $scroll.on(
+        'scroll' + this.constructor.CONST.EVENT_NAMESPACE,
+        this.scrollHandler,
+      );
+    }
+  }
+
+  destroy() {
+    this.$rootElem?.remove();
+    super.destroy();
   }
 }
-
-const CONST = Floatbar.CONST;
 
 export { Floatbar as floatbar };
