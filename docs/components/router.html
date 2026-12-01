@@ -38,7 +38,7 @@
             <h2 class="font-bold">交互示例</h2>
             <span class="text-xs text-base-content/45">Live demo</span>
           </div>
-          <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3"><div class="flex flex-wrap gap-2"><a class="btn btn-outline btn-sm" href="#/overview?tab=1">#/overview?tab=1</a><a class="btn btn-outline btn-sm" href="#/api?tab=2">#/api?tab=2</a></div><pre id="router-result" class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content">读取路由中…</pre></div></div>
+          <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3"><div class="flex flex-wrap gap-2"><button type="button" class="btn btn-outline btn-sm" data-route-target="/overview?tab=1">跳转到 /overview?tab=1</button><button type="button" class="btn btn-outline btn-sm" data-route-target="/api?tab=2">跳转到 /api?tab=2</button><button type="button" class="btn btn-ghost btn-sm" data-route-target="/">返回根路由</button></div><pre id="router-result" class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content">读取路由中…</pre></div></div>
         </div>
       </section>
       <details class="collapse collapse-arrow rounded-2xl border border-base-300 bg-base-100">
@@ -55,8 +55,11 @@ const render = () =&gt; {
     query: Object.fromEntries(url.searchParams.entries())
   }, null, 2);
 };
+
 router.onRouteChange(render);
-window.addEventListener(&#39;hashchange&#39;, render);
+document.querySelectorAll(&#39;[data-route-target]&#39;).forEach((button) =&gt; {
+  button.addEventListener(&#39;click&#39;, () =&gt; router.navigate(button.dataset.routeTarget));
+});
 render();</code></pre>
           <div class="mt-3 text-xs text-base-content/50">完整 HTML 文件包含结构、样式引用与上面的模块脚本。</div>
         </div>
@@ -78,8 +81,11 @@ const render = () => {
     query: Object.fromEntries(url.searchParams.entries())
   }, null, 2);
 };
+
 router.onRouteChange(render);
-window.addEventListener('hashchange', render);
+document.querySelectorAll('[data-route-target]').forEach((button) => {
+  button.addEventListener('click', () => router.navigate(button.dataset.routeTarget));
+});
 render();
 </script>
 </body>
