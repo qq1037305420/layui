@@ -106,6 +106,15 @@ export class Slider extends Component {
         .attr({ min, max, step })
         .val(options.value)
         .prop('disabled', Boolean(options.disabled))
+        .on('input', () => {
+          const rawValue = this.$numberInput.val();
+          if (rawValue === '' || !Number.isFinite(Number(rawValue))) return;
+
+          const value = clamp(rawValue, min, max);
+          options.value = value;
+          this.$rangeInputs[0]?.val(value);
+          this.#updateOutput();
+        })
         .on('change', () => {
           this.setValue(this.$numberInput.val());
           options.done?.({
@@ -164,7 +173,7 @@ export class Slider extends Component {
 
   #syncFromControls(done) {
     const options = this.options;
-    let value = this.$rangeInputs.map((_, elem) => Number(elem.value)).get();
+    let value = this.$rangeInputs.map(($range) => Number($range.val()));
 
     if (options.range) {
       value = value.sort((a, b) => a - b);
