@@ -29,9 +29,9 @@ export class Flow extends Component {
     this.locked = false;
     this.finished = false;
     this.$rootElem = $root.attr('data-lay-component', 'flow');
-    this.$sentinel = $('<div class="lay-flow-sentinel" aria-live="polite">');
+    this.$sentinel = $('<div class="flex items-center justify-center gap-3 min-h-12 p-3" aria-live="polite">');
     this.$moreButton = $('<button type="button" class="btn btn-ghost">');
-    this.$status = $('<span class="lay-flow-status">');
+    this.$status = $('<span class="text-sm opacity-70">');
     this.$sentinel.append(this.$status, this.$moreButton);
 
     if (options.direction === 'top') $root.prepend(this.$sentinel);
