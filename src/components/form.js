@@ -266,7 +266,6 @@ class Form {
       elem.classList.remove(errorClass);
       elem.removeAttribute('aria-invalid');
       elem.setCustomValidity?.('');
-      elem.setCustomValidity?.('');
 
       for (const name of rules) {
         const rule = this.config.verify[name];
@@ -297,7 +296,11 @@ class Form {
   }
 
   submit(filter, callback) {
-    return submitForm(this, filter, callback);
+    const target =
+      (typeof document !== 'undefined' && document.activeElement?.closest(ELEM)) ||
+      this.getFormElem(typeof filter === 'string' ? filter : undefined)[0];
+    if (!target) return false;
+    return submitForm(target, typeof filter === 'string' ? filter : undefined, callback);
   }
 }
 
