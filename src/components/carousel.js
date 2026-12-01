@@ -126,10 +126,12 @@ export class Carousel extends Component {
   }
 
   prevIndex() {
+    if (!this.$itemElem?.length) return 0;
     return (this.options.index - 1 + this.$itemElem.length) % this.$itemElem.length;
   }
 
   nextIndex() {
+    if (!this.$itemElem?.length) return 0;
     return (this.options.index + 1) % this.$itemElem.length;
   }
 
@@ -142,11 +144,14 @@ export class Carousel extends Component {
     if (!this.$itemElem?.length) return;
     const options = this.options;
     const previous = options.index;
-    const next = Math.max(0, Math.min(this.$itemElem.length - 1, index));
+    const target = Number(index);
+    const next = Number.isFinite(target)
+      ? Math.max(0, Math.min(this.$itemElem.length - 1, target))
+      : previous;
     if (next === previous) return;
 
     options.index = next;
-    this.$itemElem[next].scrollIntoView({
+    this.$itemElem[next].scrollIntoView?.({
       behavior: 'smooth',
       block: 'nearest',
       inline: 'start',
