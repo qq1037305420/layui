@@ -6,6 +6,8 @@ on:
     branches:
       - main
       - '*.x-stable'
+      - feat/daisyui-adapter
+  workflow_dispatch:
 
 jobs:
   lint:
@@ -33,6 +35,5 @@ jobs:
       - name: Lint code with ESLint
         run: npx eslint .
 
-        # 串行运行测试
       - name: Run tests with Jest
         run: npm test -- --ci --runInBand
