@@ -312,7 +312,8 @@ class TableView {
     }
 
     shown.forEach((row, index) => {
-      const dataIndex = start + (remote ? (this.page - 1) * this.limit : 0) + index;
+      const dataIndex = start + index;
+      const displayIndex = (remote ? (this.page - 1) * this.limit : start) + index;
       row[INDEX_NAME] = dataIndex;
       const $tr = $('<tr>').attr('data-index', dataIndex);
       columnInfo.forEach((column) => {
@@ -332,7 +333,7 @@ class TableView {
             .prop('disabled', Boolean(row[DISABLED_NAME]));
           $td.append($control);
         } else if (column.type === 'numbers') {
-          $td.text(dataIndex + 1);
+          $td.text(displayIndex + 1);
         } else if (column.type === 'space') {
           $td.text('');
         } else {
