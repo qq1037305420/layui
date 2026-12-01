@@ -33,6 +33,8 @@
 直接导入 `src/index.js`。组件视觉层使用 daisyUI 5。
 
 ```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" />
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <link rel="stylesheet" href="./src/css/index.css" />
 
 <script type="importmap">
