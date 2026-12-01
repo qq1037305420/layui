@@ -3,7 +3,7 @@
  */
 
 .test-wrapper {
-  --lay-test-menu-width: 160px;
+  --test-menu-width: 160px;
   --padding: 16px;
   --border-color: #eee;
 }
@@ -13,13 +13,13 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: var(--lay-test-menu-width);
+  width: var(--test-menu-width);
   overflow-x: hidden;
   box-sizing: border-box;
 }
 
 .test-main {
-  margin-left: var(--lay-test-menu-width);
+  margin-left: var(--test-menu-width);
   padding: 32px;
 }
 
