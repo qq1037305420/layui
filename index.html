@@ -847,32 +847,75 @@ report('carousel', () =>
         routeHost.innerHTML = renderDemoRoute(route);
         const routeCarousel = routeHost.querySelector('#route-carousel');
         if (routeCarousel) {
+          const stage = routeHost.querySelector('#route-carousel-stage');
           const slides = [...routeCarousel.querySelectorAll('.carousel-item')];
-          const controls = [...routeHost.querySelectorAll('[data-carousel-index]')];
+          const dots = [...stage.querySelectorAll('[data-carousel-index]')];
           let activeSlide = 0;
-          const showSlide = (index) => {
+          let paused = false;
+
+          const syncDots = () => {
+            dots.forEach((dot, index) => {
+              const active = index === activeSlide;
+              dot.classList.toggle('w-7', active);
+              dot.classList.toggle('w-2.5', !active);
+              dot.classList.toggle('bg-white', active);
+              dot.classList.toggle('bg-white/55', !active);
+              dot.setAttribute('aria-current', active ? 'true' : 'false');
+            });
+          };
+
+          const startRouteCarousel = () => {
+            clearInterval(routeCarouselTimer);
+            if (paused || slides.length < 2) return;
+            routeCarouselTimer = setInterval(() => showSlide(activeSlide + 1, false), 4000);
+          };
+
+          const showSlide = (index, restart = true) => {
             activeSlide = (index + slides.length) % slides.length;
             routeCarousel.scrollTo({
               left: slides[activeSlide].offsetLeft,
               behavior: 'smooth',
             });
-            controls.forEach((control, controlIndex) => {
-              control.classList.toggle('btn-primary', controlIndex === activeSlide);
-            });
+            syncDots();
+            if (restart) startRouteCarousel();
           };
-          controls.forEach((control) => {
-            control.addEventListener('click', () => {
-              showSlide(Number(control.dataset.carouselIndex));
+
+          stage.querySelector('[data-carousel-prev]')?.addEventListener('click', () => {
+            showSlide(activeSlide - 1);
+          });
+          stage.querySelector('[data-carousel-next]')?.addEventListener('click', () => {
+            showSlide(activeSlide + 1);
+          });
+          dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+              showSlide(Number(dot.dataset.carouselIndex));
             });
           });
-          const startRouteCarousel = () => {
+
+          routeCarousel.addEventListener('scrollend', () => {
+            const nearest = Math.round(routeCarousel.scrollLeft / routeCarousel.clientWidth);
+            if (nearest >= 0 && nearest < slides.length && nearest !== activeSlide) {
+              activeSlide = nearest;
+              syncDots();
+            }
+          });
+          stage.addEventListener('mouseenter', () => {
+            paused = true;
             clearInterval(routeCarouselTimer);
-            routeCarouselTimer = setInterval(() => showSlide(activeSlide + 1), 3000);
-          };
-          routeCarousel.addEventListener('mouseenter', () => clearInterval(routeCarouselTimer));
-          routeCarousel.addEventListener('mouseleave', startRouteCarousel);
-          routeCarousel.addEventListener('focusin', () => clearInterval(routeCarouselTimer));
-          routeCarousel.addEventListener('focusout', startRouteCarousel);
+          });
+          stage.addEventListener('mouseleave', () => {
+            paused = false;
+            startRouteCarousel();
+          });
+          stage.addEventListener('focusin', () => {
+            paused = true;
+            clearInterval(routeCarouselTimer);
+          });
+          stage.addEventListener('focusout', (event) => {
+            if (stage.contains(event.relatedTarget)) return;
+            paused = false;
+            startRouteCarousel();
+          });
           startRouteCarousel();
         }
         const searchInput = routeHost.querySelector('#table-search');
