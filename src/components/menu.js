@@ -1,16 +1,15 @@
 /**
  * menu
  * Native nested HTML menus rendered with daisyUI.
- *
- * No Layui icon-font or legacy menu template is used. Disclosure state is
- * owned by native details/summary elements.
  */
 import { lay } from '../core/lay.js';
 import { $ } from 'jquery';
 import { Component } from '../core/component.js';
 
 const getItemName = (item, fieldNames) => item?.[fieldNames.title] ?? '';
-const getChildren = (item, fieldNames) => item?.[fieldNames.children] ?? [];
+// Keep compatibility with both the native children field and Layui's legacy child field.
+const getChildren = (item, fieldNames) =>
+  item?.[fieldNames.children] ?? item?.children ?? item?.child ?? [];
 
 const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
   const $li = $('<li>');
@@ -24,8 +23,7 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
 
   if (item.type === 'group' || item.type === 'title') {
     const $title = $('<h2 class="menu-title">');
-    const groupTitle = item.title ?? item.label ?? '';
-    $title.text(groupTitle);
+    $title.text(item.title ?? item.label ?? '');
     $li.append($title);
     return $li;
   }
@@ -40,26 +38,17 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
 
   const $label =
     item.href && !item.disabled
-      ? $('<a>')
-          .attr('href', item.href)
-          .attr('target', item.target || '_self')
+      ? $('<a>').attr('href', item.href).attr('target', item.target || '_self')
       : $('<button type="button">');
 
   if (item.disabled) {
-    $label
-      .addClass('menu-disabled')
-      .attr('aria-disabled', 'true')
-      .prop('disabled', true);
+    $label.addClass('menu-disabled').attr('aria-disabled', 'true').prop('disabled', true);
   }
   if (item.icon) {
-    const $icon = $('<span class="menu-icon" aria-hidden="true">').html(
-      String(item.icon),
-    );
-    $label.append($icon);
+    $label.append($('<span class="menu-icon" aria-hidden="true">').html(String(item.icon)));
   }
 
-  const $text = $('<span class="menu-label">').html(title);
-  $label.append($text);
+  $label.append($('<span class="menu-label">').html(title));
   if (item.badge !== undefined) {
     $label.append($('<span class="badge badge-sm">').text(String(item.badge)));
   }
@@ -68,16 +57,11 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
   if (hasChildren) {
     const $details = $('<details>').prop(
       'open',
-      lay.hasOwn(item, 'expanded')
-        ? Boolean(item.expanded)
-        : Boolean(options.submenuExpanded),
+      lay.hasOwn(item, 'expanded') ? Boolean(item.expanded) : Boolean(options.submenuExpanded),
     );
-    const $summary = $('<summary>').append($label.contents());
-    $details.append($summary);
+    $details.append($('<summary>').append($label.contents()));
     children.forEach((child, childIndex) => {
-      $group.append(
-        makeMenuItem(child, options, fieldNames, [...indexPath, childIndex]),
-      );
+      $group.append(makeMenuItem(child, options, fieldNames, [...indexPath, childIndex]));
     });
     $details.append($group);
     $li.append($details);
@@ -124,14 +108,7 @@ export class Menu extends Component {
   }
 
   static {
-    this.delegateInstanceMethods([
-      'refresh',
-      'expand',
-      'collapse',
-      'expandSubmenus',
-      'collapseSubmenus',
-      'select',
-    ]);
+    this.delegateInstanceMethods(['refresh', 'expand', 'collapse', 'expandSubmenus', 'collapseSubmenus', 'select']);
   }
 
   static generate(options = {}) {
@@ -158,7 +135,6 @@ export class Menu extends Component {
 
   constructor(options) {
     super(options);
-
     if (this.options.target) {
       this.options.$target = $(this.options.target);
       this.options.elem = null;
@@ -173,7 +149,6 @@ export class Menu extends Component {
       options.elem = $menu;
       options.$target?.empty().append($menu);
     }
-
     if (!options.$elem?.length) return;
     this.$menu = options.$elem.first();
     this.#applyMenuState();
@@ -223,21 +198,14 @@ export class Menu extends Component {
 
   select(filter) {
     if (typeof filter !== 'function') return false;
-
     let selected = false;
     this.$menu?.find('li').each((index, elem) => {
       const $item = $(elem);
       const data = $item.data('item');
-      if (!data || !filter($item, index)) return;
-      if (data.disabled) return;
-
+      if (!data || !filter($item, index) || data.disabled) return;
       this.$menu.find('.menu-active').removeClass('menu-active');
       $item.children('a,button').first().addClass('menu-active');
-      $item
-        .children('details')
-        .children('summary')
-        .first()
-        .addClass('menu-active');
+      $item.children('details').children('summary').first().addClass('menu-active');
       selected = true;
       return false;
     });
@@ -253,22 +221,15 @@ export class Menu extends Component {
     const options = this.options;
     const $menu = this.$menu;
     if (!$menu?.length) return;
-
     $menu.addClass('menu').attr('data-lay-component', 'menu');
     $menu.toggleClass('menu-horizontal', options.mode === 'horizontal');
     $menu.toggleClass('menu-compact', Boolean(options.collapsed));
     $menu.toggleClass('menu-sm', options.size === 'sm');
     $menu.toggleClass('menu-lg', options.size === 'lg');
-
     if (options.theme) $menu.attr('data-theme', options.theme);
     else $menu.removeAttr('data-theme');
-
-    if (options.accordion) {
-      const groupName = 'layui-menu-' + options.id;
-      $menu.find('details').attr('name', groupName);
-    } else {
-      $menu.find('details').removeAttr('name');
-    }
+    if (options.accordion) $menu.find('details').attr('name', 'layui-menu-' + options.id);
+    else $menu.find('details').removeAttr('name');
   }
 
   #events() {
@@ -276,7 +237,6 @@ export class Menu extends Component {
     const $menu = this.$menu;
     const namespace = Menu.CONST.EVENT_NAMESPACE;
     if (!$menu?.length) return;
-
     $menu.off(namespace);
     $menu.on('click' + namespace, 'li > a, li > button', (event) => {
       const $control = $(event.currentTarget);
@@ -286,30 +246,12 @@ export class Menu extends Component {
         event.preventDefault();
         return;
       }
-
-      if (
-        getChildren(item, options.fieldNames || { children: 'children' }).length
-      ) {
-        return;
-      }
-
+      if (getChildren(item, options.fieldNames || { children: 'children' }).length) return;
       $menu.find('.menu-active').removeClass('menu-active');
       $control.addClass('menu-active');
-
-      const params = {
-        instance: this,
-        options,
-        item,
-        $item,
-        e: event,
-      };
+      const params = { instance: this, options, item, $item, e: event };
       const result = options.onClick?.(params);
-      lay.event.call(
-        $item[0],
-        'menu',
-        'click(' + $menu.attr('lay-filter') + ')',
-        params,
-      );
+      lay.event.call($item[0], 'menu', 'click(' + $menu.attr('lay-filter') + ')', params);
       if (result === false) event.preventDefault();
     });
   }
