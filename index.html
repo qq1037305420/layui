@@ -859,6 +859,49 @@
           return;
         }
         routeHost.innerHTML = renderDemoRoute(route);
+        const searchInput = routeHost.querySelector('#table-search');
+        const tableBody = routeHost.querySelector('#demo-table-body');
+        if (searchInput && tableBody) {
+          const rows = [...tableBody.rows];
+          searchInput.addEventListener('input', () => {
+            const query = searchInput.value.trim().toLocaleLowerCase();
+            let shown = 0;
+            rows.forEach((row) => {
+              const matches = row.textContent.toLocaleLowerCase().includes(query);
+              row.hidden = !matches;
+              if (matches) shown++;
+            });
+            routeHost.querySelector('#table-empty').classList.toggle('hidden', shown > 0);
+          });
+          let ascending = true;
+          routeHost.querySelector('#table-sort')?.addEventListener('click', () => {
+            rows.sort((a, b) => ascending
+              ? a.cells[0].textContent.localeCompare(b.cells[0].textContent)
+              : b.cells[0].textContent.localeCompare(a.cells[0].textContent));
+            rows.forEach((row) => tableBody.append(row));
+            ascending = !ascending;
+          });
+        }
+        const treeRoot = routeHost.querySelector('#demo-tree');
+        if (treeRoot) {
+          const updateSelection = () => {
+            const count = treeRoot.querySelectorAll('input[type="checkbox"]:checked').length;
+            routeHost.querySelector('#tree-selection').textContent = '已选择 ' + count + ' 个节点';
+          };
+          treeRoot.addEventListener('change', (event) => {
+            if (!event.target.matches('input[type="checkbox"]')) return;
+            event.target.closest('li')?.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+              checkbox.checked = event.target.checked;
+            });
+            updateSelection();
+          });
+          routeHost.querySelector('#tree-expand-all')?.addEventListener('click', () => {
+            treeRoot.querySelectorAll('details').forEach((item) => item.open = true);
+          });
+          routeHost.querySelector('#tree-collapse-all')?.addEventListener('click', () => {
+            treeRoot.querySelectorAll('details').forEach((item) => item.open = false);
+          });
+        }
         routeHost.querySelector('#route-form')?.addEventListener('submit', (event) => {
           event.preventDefault();
           const values = Object.fromEntries(new FormData(event.currentTarget));
