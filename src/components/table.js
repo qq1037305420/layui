@@ -296,8 +296,9 @@ class TableView {
     const $body = this.$tbody.empty();
     const allData = this.data || [];
     const pageEnabled = options.page === true || (options.page && typeof options.page === 'object');
-    const start = pageEnabled ? (this.page - 1) * this.limit : 0;
-    const shown = pageEnabled ? allData.slice(start, start + this.limit) : allData;
+    const remote = Boolean(options.url);
+    const start = pageEnabled && !remote ? (this.page - 1) * this.limit : 0;
+    const shown = pageEnabled && !remote ? allData.slice(start, start + this.limit) : allData;
     const columnInfo = this.columns || flattenColumns(options.cols || []).leaves;
 
     if (!shown.length) {
@@ -311,7 +312,7 @@ class TableView {
     }
 
     shown.forEach((row, index) => {
-      const dataIndex = start + index;
+      const dataIndex = start + (remote ? (this.page - 1) * this.limit : 0) + index;
       row[INDEX_NAME] = dataIndex;
       const $tr = $('<tr>').attr('data-index', dataIndex);
       columnInfo.forEach((column) => {
