@@ -9,7 +9,7 @@ export class Breadcrumb extends Component {
   static componentName = 'breadcrumb';
 
   static options = {
-    elem: '.lay-breadcrumb',
+    elem: '[data-lay-component="breadcrumb"]',
     separator: '/',
   };
 
@@ -34,6 +34,7 @@ export class Breadcrumb extends Component {
     });
 
     $elem
+      .attr('data-lay-component', 'breadcrumb')
       .empty()
       .addClass('breadcrumbs')
       .attr('aria-label', 'Breadcrumb')
