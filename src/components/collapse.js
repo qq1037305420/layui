@@ -16,6 +16,7 @@ export class Collapse extends Component {
   };
 
   render() {
+    this.#unbindToggleListeners();
     const options = this.options;
     const $root = options.$elem;
     $root.attr('data-lay-component', 'collapse');
@@ -45,20 +46,37 @@ export class Collapse extends Component {
       $root.children('details').removeAttr('name');
     }
 
-    const namespace = Collapse.CONST.EVENT_NAMESPACE;
-    $root.off(namespace).on('toggle' + namespace, 'details', (event) => {
-      const $details = $(event.currentTarget);
-      lay.event.call(
-        $details[0],
-        Collapse.componentName,
-        'click(' + $root.attr('lay-filter') + ')',
-        {
-          title: $details.children('summary'),
-          content: $details.children('.collapse-content'),
-          show: $details.prop('open'),
-        },
-      );
+    this.$root = $root;
+    this.toggleListeners = [];
+    $root.find('details').each((_, elem) => {
+      const listener = () => {
+        const $details = $(elem);
+        lay.event.call(
+          elem,
+          Collapse.componentName,
+          'click(' + $root.attr('lay-filter') + ')',
+          {
+            title: $details.children('summary'),
+            content: $details.children('.collapse-content'),
+            show: $details.prop('open'),
+          },
+        );
+      };
+      elem.addEventListener('toggle', listener);
+      this.toggleListeners.push({ elem, listener });
     });
+  }
+
+  destroy() {
+    this.#unbindToggleListeners();
+    super.destroy();
+  }
+
+  #unbindToggleListeners() {
+    (this.toggleListeners || []).forEach(({ elem, listener }) => {
+      elem.removeEventListener('toggle', listener);
+    });
+    this.toggleListeners = [];
   }
 }
 
