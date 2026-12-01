@@ -39,7 +39,9 @@ export class Rate extends Component {
     for (let index = 1; index <= maxSteps; index++) {
       const score = Number((index * step).toFixed(1));
       const halfClass = options.half
-        ? (index % 2 ? ' mask-half-1' : ' mask-half-2')
+        ? index % 2
+          ? ' mask-half-1'
+          : ' mask-half-2'
         : '';
       const input = $('<input type="radio" class="mask mask-star-2">')
         .addClass(halfClass.trim())

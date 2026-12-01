@@ -37,7 +37,10 @@ export class Carousel extends Component {
     }
     this.$itemElem = $items;
 
-    options.index = Math.max(0, Math.min($items.length - 1, Number(options.index) || 0));
+    options.index = Math.max(
+      0,
+      Math.min($items.length - 1, Number(options.index) || 0),
+    );
     options.interval = Math.max(800, Number(options.interval) || 3000);
 
     const $root = $('<div class="lay-carousel carousel carousel-center">')
@@ -133,7 +136,9 @@ export class Carousel extends Component {
 
   prevIndex() {
     if (!this.$itemElem?.length) return 0;
-    return (this.options.index - 1 + this.$itemElem.length) % this.$itemElem.length;
+    return (
+      (this.options.index - 1 + this.$itemElem.length) % this.$itemElem.length
+    );
   }
 
   nextIndex() {
@@ -183,7 +188,10 @@ export class Carousel extends Component {
     clearInterval(this.timer);
     if (!this.options.autoplay || this.$itemElem.length <= 1) return;
 
-    this.timer = setInterval(() => this.#moveTo(this.nextIndex()), this.options.interval);
+    this.timer = setInterval(
+      () => this.#moveTo(this.nextIndex()),
+      this.options.interval,
+    );
     if (this.options.autoplay !== 'always') {
       this.$wrapper
         .on('mouseenter.lay-carousel', () => clearInterval(this.timer))

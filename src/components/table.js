@@ -67,7 +67,7 @@ class TableView {
     this.id =
       this.options.id ||
       $(this.options.elem).attr('id') ||
-      'table-' + (++table.index);
+      'table-' + ++table.index;
     this.options.id = this.id;
     this.page = Number(this.options.page?.current || 1);
     this.limit = Number(this.options.page?.limit || this.options.limit || 10);
@@ -85,15 +85,21 @@ class TableView {
     this.$host = $host;
     this.options.$elem = $host;
 
-    this.$root = $('<section class="lay-table-root" data-lay-component="table">')
+    this.$root = $(
+      '<section class="lay-table-root" data-lay-component="table">',
+    )
       .attr('data-table-id', this.id)
       .attr('lay-filter', this.options.filter || this.id);
 
     if (this.options.className) this.$root.addClass(this.options.className);
-    if (this.options.width) this.$root.css('width', this.#cssSize(this.options.width));
-    if (this.options.height) this.$root.css('max-height', this.#cssSize(this.options.height));
+    if (this.options.width)
+      this.$root.css('width', this.#cssSize(this.options.width));
+    if (this.options.height)
+      this.$root.css('max-height', this.#cssSize(this.options.height));
 
-    this.$toolbar = $('<div class="lay-table-toolbar flex flex-wrap items-center gap-2">');
+    this.$toolbar = $(
+      '<div class="lay-table-toolbar flex flex-wrap items-center gap-2">',
+    );
     this.$scroll = $('<div class="lay-table-scroll">');
     this.$table = $('<table class="table">');
     this.$thead = $('<thead>');
@@ -101,7 +107,9 @@ class TableView {
     this.$tfoot = $('<tfoot>');
     this.$table.append(this.$thead, this.$tbody, this.$tfoot);
     this.$scroll.append(this.$table);
-    this.$pagination = $('<div class="lay-table-pagination flex flex-wrap items-center justify-between gap-3">');
+    this.$pagination = $(
+      '<div class="lay-table-pagination flex flex-wrap items-center justify-between gap-3">',
+    );
 
     this.$root.empty().append(this.$toolbar, this.$scroll, this.$pagination);
     if ($host.is('table')) {
@@ -159,7 +167,9 @@ class TableView {
     delete allowed.className;
     delete allowed.css;
     this.options = $.extend(deep, {}, this.options, allowed);
-    this.page = Number(allowed.page?.current || allowed.page?.curr || this.page);
+    this.page = Number(
+      allowed.page?.current || allowed.page?.curr || this.page,
+    );
     this.limit = Number(allowed.limit || allowed.page?.limit || this.limit);
     if (allowed.data) this.data = [...allowed.data];
     if (this.options.url) this.#loadRemote();
@@ -231,13 +241,13 @@ class TableView {
       );
     }
 
-    const toolbarItems = Array.isArray(options.toolbar)
-      ? options.toolbar
-      : [];
+    const toolbarItems = Array.isArray(options.toolbar) ? options.toolbar : [];
     toolbarItems.forEach((item) => {
       const $button = $('<button type="button" class="btn btn-sm btn-outline">')
         .text(item.text || item.title || item.name || 'Action')
-        .on('click', () => item.onClick?.({ instance: this.publicApi(), options }));
+        .on('click', () =>
+          item.onClick?.({ instance: this.publicApi(), options }),
+        );
       this.$toolbar.append($button);
     });
 
@@ -257,10 +267,13 @@ class TableView {
     const $row = $('<tr>');
     this.columns.forEach((column) => {
       const $th = $('<th>').attr('data-field', column.field || '');
-      if (column.hide || this.hiddenFields.has(column.field)) $th.prop('hidden', true);
+      if (column.hide || this.hiddenFields.has(column.field))
+        $th.prop('hidden', true);
 
       if (column.type === 'checkbox') {
-        const $all = $('<input type="checkbox" class="checkbox checkbox-sm checkbox-primary" aria-label="Select all rows">');
+        const $all = $(
+          '<input type="checkbox" class="checkbox checkbox-sm checkbox-primary" aria-label="Select all rows">',
+        );
         $th.append($all);
       } else if (column.type === 'radio' || column.type === 'space') {
         $th.text(column.title || '');
@@ -281,7 +294,10 @@ class TableView {
 
       if (column.width) $th.css('width', this.#cssSize(column.width));
       if (column.minWidth || this.options.cellMinWidth) {
-        $th.css('min-width', this.#cssSize(column.minWidth || this.options.cellMinWidth));
+        $th.css(
+          'min-width',
+          this.#cssSize(column.minWidth || this.options.cellMinWidth),
+        );
       }
       if (column.align) $th.css('text-align', column.align);
       $row.append($th);
@@ -294,11 +310,17 @@ class TableView {
     const options = this.options;
     const $body = this.$tbody.empty();
     const allData = this.data || [];
-    const pageEnabled = options.page === true || (options.page && typeof options.page === 'object');
+    const pageEnabled =
+      options.page === true ||
+      (options.page && typeof options.page === 'object');
     const remote = Boolean(options.url);
     const start = pageEnabled && !remote ? (this.page - 1) * this.limit : 0;
-    const shown = pageEnabled && !remote ? allData.slice(start, start + this.limit) : allData;
-    const columnInfo = this.columns || flattenColumns(options.cols || []).leaves;
+    const shown =
+      pageEnabled && !remote
+        ? allData.slice(start, start + this.limit)
+        : allData;
+    const columnInfo =
+      this.columns || flattenColumns(options.cols || []).leaves;
 
     if (!shown.length) {
       const $empty = $('<tr><td class="text-center opacity-60 py-8">').text(
@@ -312,23 +334,35 @@ class TableView {
 
     shown.forEach((row, index) => {
       const dataIndex = start + index;
-      const displayIndex = (remote ? (this.page - 1) * this.limit : start) + index;
+      const displayIndex =
+        (remote ? (this.page - 1) * this.limit : start) + index;
       row[INDEX_NAME] = dataIndex;
       const $tr = $('<tr>').attr('data-index', dataIndex);
       columnInfo.forEach((column) => {
         const $td = $('<td>').attr('data-field', column.field || '');
-        if (column.hide || this.hiddenFields.has(column.field)) $td.prop('hidden', true);
+        if (column.hide || this.hiddenFields.has(column.field))
+          $td.prop('hidden', true);
 
         if (column.type === 'checkbox' || column.type === 'radio') {
           const type = column.type;
           const $control = $('<input>')
             .attr('type', type)
-            .addClass(type === 'checkbox' ? 'checkbox checkbox-primary checkbox-sm' : 'radio radio-primary radio-sm')
-            .attr('name', type === 'radio' ? 'layui-table-radio-' + this.id : undefined)
+            .addClass(
+              type === 'checkbox'
+                ? 'checkbox checkbox-primary checkbox-sm'
+                : 'radio radio-primary radio-sm',
+            )
+            .attr(
+              'name',
+              type === 'radio' ? 'layui-table-radio-' + this.id : undefined,
+            )
             .val(row[column.field || 'LAY_INDEX'] ?? dataIndex)
-            .prop('checked', type === 'checkbox'
-              ? Boolean(row[CHECK_NAME])
-              : Boolean(row[CHECK_NAME]))
+            .prop(
+              'checked',
+              type === 'checkbox'
+                ? Boolean(row[CHECK_NAME])
+                : Boolean(row[CHECK_NAME]),
+            )
             .prop('disabled', Boolean(row[DISABLED_NAME]));
           $td.append($control);
         } else if (column.type === 'numbers') {
@@ -337,7 +371,8 @@ class TableView {
           $td.text('');
         } else {
           const value = parseCell(column, row, dataIndex);
-          if (options.escape !== false && typeof value === 'string') $td.text(value);
+          if (options.escape !== false && typeof value === 'string')
+            $td.text(value);
           else $td.html(value);
         }
 
@@ -347,16 +382,18 @@ class TableView {
       });
 
       if (options.rowStyle) {
-        const style = typeof options.rowStyle === 'function'
-          ? options.rowStyle(row, dataIndex)
-          : options.rowStyle;
+        const style =
+          typeof options.rowStyle === 'function'
+            ? options.rowStyle(row, dataIndex)
+            : options.rowStyle;
         if (style) $tr.attr('style', style);
       }
 
       if (options.rowClass) {
-        const className = typeof options.rowClass === 'function'
-          ? options.rowClass(row, dataIndex)
-          : options.rowClass;
+        const className =
+          typeof options.rowClass === 'function'
+            ? options.rowClass(row, dataIndex)
+            : options.rowClass;
         if (className) $tr.addClass(className);
       }
 
@@ -377,9 +414,11 @@ class TableView {
       const $cell = $('<td>');
       if (column.totalRow) {
         const values = this.data.map((row) => Number(row[column.field]) || 0);
-        const total = column.totalRow === 'avg'
-          ? (values.reduce((sum, value) => sum + value, 0) / (values.length || 1))
-          : values.reduce((sum, value) => sum + value, 0);
+        const total =
+          column.totalRow === 'avg'
+            ? values.reduce((sum, value) => sum + value, 0) /
+              (values.length || 1)
+            : values.reduce((sum, value) => sum + value, 0);
         $cell.text(total);
       }
       $row.append($cell);
@@ -390,9 +429,16 @@ class TableView {
   #renderPagination() {
     const options = this.options;
     this.$pagination.empty();
-    if (!(options.page === true || (options.page && typeof options.page === 'object'))) return;
+    if (!(
+      options.page === true ||
+      (options.page && typeof options.page === 'object')
+    ))
+      return;
 
-    const totalPages = Math.max(1, Math.ceil((this.count || this.data.length) / this.limit));
+    const totalPages = Math.max(
+      1,
+      Math.ceil((this.count || this.data.length) / this.limit),
+    );
     const current = Math.min(totalPages, Math.max(1, this.page));
     this.page = current;
 
@@ -401,14 +447,18 @@ class TableView {
     );
     const $controls = $('<div class="flex items-center gap-2">');
     const $prev = $('<button type="button" class="btn btn-sm">').text('‹');
-    const $label = $('<span class="text-sm tabular-nums">').text(current + ' / ' + totalPages);
+    const $label = $('<span class="text-sm tabular-nums">').text(
+      current + ' / ' + totalPages,
+    );
     const $next = $('<button type="button" class="btn btn-sm">').text('›');
     const $limit = $('<select class="select select-bordered select-sm">');
 
     $prev.prop('disabled', current <= 1);
     $next.prop('disabled', current >= totalPages);
     (options.limits || [10, 20, 30, 50]).forEach((limit) => {
-      $('<option>').val(limit).text(limit + ' / page')
+      $('<option>')
+        .val(limit)
+        .text(limit + ' / page')
         .prop('selected', Number(limit) === this.limit)
         .appendTo($limit);
     });
@@ -426,7 +476,10 @@ class TableView {
   }
 
   #changePage(page) {
-    const totalPages = Math.max(1, Math.ceil((this.count || this.data.length) / this.limit));
+    const totalPages = Math.max(
+      1,
+      Math.ceil((this.count || this.data.length) / this.limit),
+    );
     this.page = Math.max(1, Math.min(totalPages, Number(page) || 1));
     if (this.options.url) this.#loadRemote();
     else this.#refresh();
@@ -489,16 +542,19 @@ class TableView {
     }
 
     this.$tbody.html(
-      '<tr><td class="text-center py-8" colspan="' + Math.max(1, this.columns?.length || 1) +
-      '"><span class="loading loading-spinner loading-md" aria-label="Loading"></span></td></tr>',
+      '<tr><td class="text-center py-8" colspan="' +
+        Math.max(1, this.columns?.length || 1) +
+        '"><span class="loading loading-spinner loading-md" aria-label="Loading"></span></td></tr>',
     );
 
     try {
       const response = await fetch(url, init);
-      if (!response.ok) throw new Error(response.statusText || 'Request failed');
-      let result = options.dataType === 'text'
-        ? await response.text()
-        : await response.json();
+      if (!response.ok)
+        throw new Error(response.statusText || 'Request failed');
+      let result =
+        options.dataType === 'text'
+          ? await response.text()
+          : await response.json();
 
       if (typeof options.parseData === 'function') {
         result = options.parseData(result) || result;
@@ -514,7 +570,9 @@ class TableView {
 
       const rows = result?.[responseConfig.dataName] ?? result?.data ?? [];
       this.data = Array.isArray(rows) ? rows : [];
-      this.count = Number(result?.[responseConfig.countName] ?? result?.count ?? this.data.length);
+      this.count = Number(
+        result?.[responseConfig.countName] ?? result?.count ?? this.data.length,
+      );
       table.cache[this.id] = this.data;
       this.#refresh();
     } catch (error) {
@@ -528,45 +586,64 @@ class TableView {
   #syncCheckAll() {
     const all = this.data.filter((row) => !row[DISABLED_NAME]);
     const selected = all.filter((row) => row[CHECK_NAME]);
-    this.$thead.find('input[type="checkbox"]').prop(
-      'checked',
-      all.length > 0 && selected.length === all.length,
-    );
+    this.$thead
+      .find('input[type="checkbox"]')
+      .prop('checked', all.length > 0 && selected.length === all.length);
   }
 
   #bindEvents() {
     const namespace = 'lay-table-' + this.id;
     this.$root.off(namespace);
 
-    this.$root.on('change' + namespace, 'tbody input[type="checkbox"],tbody input[type="radio"]', (event) => {
-      const $tr = $(event.currentTarget).closest('tr');
-      const index = Number($tr.attr('data-index'));
-      const row = this.data[index];
-      if (!row) return;
+    this.$root.on(
+      'change' + namespace,
+      'tbody input[type="checkbox"],tbody input[type="radio"]',
+      (event) => {
+        const $tr = $(event.currentTarget).closest('tr');
+        const index = Number($tr.attr('data-index'));
+        const row = this.data[index];
+        if (!row) return;
 
-      if (event.currentTarget.type === 'radio') {
-        this.data.forEach((item) => (item[CHECK_NAME] = false));
-      }
-      row[CHECK_NAME] = event.currentTarget.checked;
-      this.#syncCheckAll();
+        if (event.currentTarget.type === 'radio') {
+          this.data.forEach((item) => (item[CHECK_NAME] = false));
+        }
+        row[CHECK_NAME] = event.currentTarget.checked;
+        this.#syncCheckAll();
 
-      lay.event.call(event.currentTarget, 'table',
-        event.currentTarget.type + '(' + this.options.filter + ')',
-        { checked: event.currentTarget.checked, data: row, tr: $tr, config: this.options },
-      );
-    });
+        lay.event.call(
+          event.currentTarget,
+          'table',
+          event.currentTarget.type + '(' + this.options.filter + ')',
+          {
+            checked: event.currentTarget.checked,
+            data: row,
+            tr: $tr,
+            config: this.options,
+          },
+        );
+      },
+    );
 
-    this.$root.on('change' + namespace, 'thead input[type="checkbox"]', (event) => {
-      const checked = event.currentTarget.checked;
-      this.data.forEach((row) => {
-        if (!row[DISABLED_NAME]) row[CHECK_NAME] = checked;
-      });
-      this.#renderBody();
-      lay.event.call(event.currentTarget, 'table', 'checkbox(' + this.options.filter + ')', {
-        checked,
-        data: this.data,
-      });
-    });
+    this.$root.on(
+      'change' + namespace,
+      'thead input[type="checkbox"]',
+      (event) => {
+        const checked = event.currentTarget.checked;
+        this.data.forEach((row) => {
+          if (!row[DISABLED_NAME]) row[CHECK_NAME] = checked;
+        });
+        this.#renderBody();
+        lay.event.call(
+          event.currentTarget,
+          'table',
+          'checkbox(' + this.options.filter + ')',
+          {
+            checked,
+            data: this.data,
+          },
+        );
+      },
+    );
 
     this.$root.on('click' + namespace, '[data-sort-field]', (event) => {
       const field = $(event.currentTarget).attr('data-sort-field');
@@ -587,19 +664,31 @@ class TableView {
         };
         this.#loadRemote();
       }
-      lay.event.call(event.currentTarget, 'table', 'sort(' + this.options.filter + ')', {
-        field,
-        type: this.sortType,
-        config: this.options,
-      });
+      lay.event.call(
+        event.currentTarget,
+        'table',
+        'sort(' + this.options.filter + ')',
+        {
+          field,
+          type: this.sortType,
+          config: this.options,
+        },
+      );
     });
 
     this.$root.on('click' + namespace, 'tbody tr', (event) => {
-      if ($(event.target).closest('input,button,a,select,textarea').length) return;
+      if ($(event.target).closest('input,button,a,select,textarea').length)
+        return;
       const $tr = $(event.currentTarget);
       const index = Number($tr.attr('data-index'));
       const row = this.data[index];
-      this.options.rowClick?.({ instance: this.publicApi(), options: this.options, data: row, tr: $tr, event });
+      this.options.rowClick?.({
+        instance: this.publicApi(),
+        options: this.options,
+        data: row,
+        tr: $tr,
+        event,
+      });
       lay.event.call($tr[0], 'table', 'row(' + this.options.filter + ')', {
         data: row,
         tr: $tr,
@@ -607,18 +696,33 @@ class TableView {
       });
     });
 
-    this.$root.on('blur' + namespace, 'tbody td[contenteditable="true"]', (event) => {
-      const $cell = $(event.currentTarget);
-      const $tr = $cell.closest('tr');
-      const index = Number($tr.attr('data-index'));
-      const field = $cell.attr('data-field');
-      const row = this.data[index];
-      if (!row || !field) return;
-      row[field] = $cell.text();
-      const params = { value: row[field], field, data: row, tr: $tr, config: this.options };
-      this.options.edit?.(params);
-      lay.event.call($cell[0], 'table', 'edit(' + this.options.filter + ')', params);
-    });
+    this.$root.on(
+      'blur' + namespace,
+      'tbody td[contenteditable="true"]',
+      (event) => {
+        const $cell = $(event.currentTarget);
+        const $tr = $cell.closest('tr');
+        const index = Number($tr.attr('data-index'));
+        const field = $cell.attr('data-field');
+        const row = this.data[index];
+        if (!row || !field) return;
+        row[field] = $cell.text();
+        const params = {
+          value: row[field],
+          field,
+          data: row,
+          tr: $tr,
+          config: this.options,
+        };
+        this.options.edit?.(params);
+        lay.event.call(
+          $cell[0],
+          'table',
+          'edit(' + this.options.filter + ')',
+          params,
+        );
+      },
+    );
   }
 }
 
@@ -686,7 +790,9 @@ export const table = {
 
   checkStatus(id) {
     const data = this.cache[id] || [];
-    const selected = data.filter((row) => row[CHECK_NAME] && !row[DISABLED_NAME]);
+    const selected = data.filter(
+      (row) => row[CHECK_NAME] && !row[DISABLED_NAME],
+    );
     const valid = data.filter((row) => !row[DISABLED_NAME]);
     return {
       data: selected.map((row) => this.clearCacheKey(row)),
@@ -732,7 +838,8 @@ export const table = {
 
     if (typeof cols === 'boolean') {
       instance.columns.forEach((column) => {
-        if (column.field) instance.hiddenFields[cols ? 'add' : 'delete'](column.field);
+        if (column.field)
+          instance.hiddenFields[cols ? 'add' : 'delete'](column.field);
       });
     } else {
       (Array.isArray(cols) ? cols : [cols]).forEach((item) => {
@@ -747,13 +854,19 @@ export const table = {
   exportFile(id, data, opts) {
     const options = this.getOptions(id) || {};
     const rows = data || this.getData(id);
-    const columns = flattenColumns(options.cols || []).leaves.filter((column) =>
-      column.field && column.type !== 'checkbox' && column.type !== 'radio' && !column.hide,
+    const columns = flattenColumns(options.cols || []).leaves.filter(
+      (column) =>
+        column.field &&
+        column.type !== 'checkbox' &&
+        column.type !== 'radio' &&
+        !column.hide,
     );
     const csv = [
       columns.map((column) => csvCell(column.title || column.field)).join(','),
       ...rows.map((row, index) =>
-        columns.map((column) => csvCell(parseCell(column, row, index))).join(','),
+        columns
+          .map((column) => csvCell(parseCell(column, row, index)))
+          .join(','),
       ),
     ].join('\r\n');
     const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
@@ -779,14 +892,25 @@ export const table = {
   getTrHtml(id, data = [], options = {}) {
     const config = this.getOptions(id) || options;
     const columns = flattenColumns(config.cols || []).leaves;
-    return data.map((row, index) => {
-      const cells = columns.map((column) => {
-        if (column.type === 'numbers') return '<td>' + (index + 1) + '</td>';
-        const value = parseCell(column, row, index);
-        return '<td>' + (config.escape === false ? value : lay.escape(String(value ?? ''))) + '</td>';
-      }).join('');
-      return '<tr data-index="' + index + '">' + cells + '</tr>';
-    }).join('');
+    return data
+      .map((row, index) => {
+        const cells = columns
+          .map((column) => {
+            if (column.type === 'numbers')
+              return '<td>' + (index + 1) + '</td>';
+            const value = parseCell(column, row, index);
+            return (
+              '<td>' +
+              (config.escape === false
+                ? value
+                : lay.escape(String(value ?? ''))) +
+              '</td>'
+            );
+          })
+          .join('');
+        return '<tr data-index="' + index + '">' + cells + '</tr>';
+      })
+      .join('');
   },
 
   renderDataCache: {},

@@ -57,8 +57,10 @@ export class Slider extends Component {
       );
     }
 
-    const $root = $('<div class="lay-slider-native">')
-      .attr('data-orientation', options.type === 'vertical' ? 'vertical' : 'horizontal');
+    const $root = $('<div class="lay-slider-native">').attr(
+      'data-orientation',
+      options.type === 'vertical' ? 'vertical' : 'horizontal',
+    );
     if (options.type === 'vertical') {
       $root.css({ height: Number(options.height) + 'px', width: '2.5rem' });
     }
@@ -72,7 +74,10 @@ export class Slider extends Component {
         .attr({ min, max, step })
         .val(value)
         .prop('disabled', Boolean(options.disabled))
-        .attr('aria-label', options.range ? (index === 0 ? 'Minimum' : 'Maximum') : 'Value');
+        .attr(
+          'aria-label',
+          options.range ? (index === 0 ? 'Minimum' : 'Maximum') : 'Value',
+        );
 
       if (options.type === 'vertical') {
         $range.css({
@@ -95,7 +100,9 @@ export class Slider extends Component {
 
     this.$numberInput = null;
     if (options.input && !options.range) {
-      this.$numberInput = $('<input type="number" class="input input-bordered input-sm">')
+      this.$numberInput = $(
+        '<input type="number" class="input input-bordered input-sm">',
+      )
         .attr({ min, max, step })
         .val(options.value)
         .prop('disabled', Boolean(options.disabled))
@@ -114,7 +121,9 @@ export class Slider extends Component {
       const $ticks = $('<datalist>');
       const count = Math.min(100, Math.floor((max - min) / step));
       for (let index = 0; index <= count; index++) {
-        $('<option>').val(min + index * step).appendTo($ticks);
+        $('<option>')
+          .val(min + index * step)
+          .appendTo($ticks);
       }
       $ticks.attr('id', 'layui-slider-ticks-' + options.id);
       this.$rangeInputs.forEach(($range) =>

@@ -38,16 +38,16 @@
 <link rel="stylesheet" href="./src/css/index.css" />
 
 <script type="importmap">
-{
-  "imports": {
-    "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
-    "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+  {
+    "imports": {
+      "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
+      "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+    }
   }
-}
 </script>
 
 <script type="module">
-  import { form, layer, table } from "./src/index.js";
+  import { form, layer, table } from './src/index.js';
   form.render();
 </script>
 ```
@@ -55,6 +55,7 @@
 请通过 HTTP 服务打开页面，不要使用 `file://`。完整示例见
 [`examples/native/index.html`](./examples/native/index.html)，
 迁移策略见 [daisyUI 重写计划](./docs/daisyui-migration.md)。
+
 ## 使用文档
 
 - [**Layui 3**](https://github.com/layui/layui/issues/2889) （正在开发中）

@@ -23,7 +23,9 @@ const readChildren = ($list) => {
     }
 
     const item = {
-      title: $link.clone().children().remove().end().text().trim() || $link.text().trim(),
+      title:
+        $link.clone().children().remove().end().text().trim() ||
+        $link.text().trim(),
       href: $link.attr('href'),
       target: $link.attr('target'),
       disabled: $item.attr('aria-disabled') === 'true',
@@ -49,15 +51,23 @@ export class Nav extends Component {
     const sourceList = $host.children('ul').first();
     const sourceItems = sourceList.length
       ? readChildren(sourceList)
-      : $host.children('a,li').map((_, elem) => {
-          const $link = $(elem).is('a') ? $(elem) : $(elem).children('a').first();
-          if (!$link.length) return null;
-          return {
-            title: $link.clone().children().remove().end().text().trim() || $link.text().trim(),
-            href: $link.attr('href'),
-            target: $link.attr('target'),
-          };
-        }).get().filter(Boolean);
+      : $host
+          .children('a,li')
+          .map((_, elem) => {
+            const $link = $(elem).is('a')
+              ? $(elem)
+              : $(elem).children('a').first();
+            if (!$link.length) return null;
+            return {
+              title:
+                $link.clone().children().remove().end().text().trim() ||
+                $link.text().trim(),
+              href: $link.attr('href'),
+              target: $link.attr('target'),
+            };
+          })
+          .get()
+          .filter(Boolean);
 
     const data = Array.isArray(options.data) ? options.data : sourceItems;
     const mode = $host.is('[lay-tree],[data-mode="vertical"]')
@@ -71,10 +81,7 @@ export class Nav extends Component {
       ariaLabel: options.ariaLabel || 'Primary navigation',
     });
     $menu.attr('data-lay-component', 'nav');
-    $host
-      .empty()
-      .attr('data-lay-component', 'nav')
-      .append($menu);
+    $host.empty().attr('data-lay-component', 'nav').append($menu);
 
     const namespace = Nav.CONST.EVENT_NAMESPACE;
     $host.off(namespace).on('click' + namespace, '.menu a', (event) => {

@@ -62,17 +62,22 @@ export class Tree extends Component {
     const buildNodes = (nodes, $list, parentIds = []) => {
       (nodes || []).forEach((item, index) => {
         const id = item[names.id] ?? parentIds.concat(index).join('.');
-        const title = item[names.title] || item.label || options.text.defaultNodeName;
+        const title =
+          item[names.title] || item.label || options.text.defaultNodeName;
         const children = item[names.children] || [];
         const hasChildren = Array.isArray(children) && children.length > 0;
         this.flatData.push(item);
 
         const $li = $('<li>').attr('data-tree-node-id', id).data('item', item);
-        const $details = hasChildren ? $('<details>').prop('open', Boolean(item.spread)) : null;
+        const $details = hasChildren
+          ? $('<details>').prop('open', Boolean(item.spread))
+          : null;
         const $summary = hasChildren ? $('<summary>') : null;
         const $row = $('<div class="flex items-center gap-2 w-full min-w-0">');
         const $checkbox = options.showCheckbox
-          ? $('<input type="checkbox" class="checkbox checkbox-sm checkbox-primary shrink-0">')
+          ? $(
+              '<input type="checkbox" class="checkbox checkbox-sm checkbox-primary shrink-0">',
+            )
               .val(id)
               .prop('checked', Boolean(item.checked))
               .prop('disabled', Boolean(item.disabled))
@@ -90,18 +95,21 @@ export class Tree extends Component {
             .attr('target', item.target || '_self')
             .text(title);
         } else {
-          $label = $('<button type="button" class="btn btn-ghost btn-sm grow justify-start min-w-0">')
+          $label = $(
+            '<button type="button" class="btn btn-ghost btn-sm grow justify-start min-w-0">',
+          )
             .text(title)
             .prop('disabled', Boolean(item.disabled));
         }
         $row.append($label);
 
         if (options.edit) {
-          const actions = options.edit === true
-            ? ['add', 'update', 'del']
-            : Array.isArray(options.edit)
-              ? options.edit
-              : [];
+          const actions =
+            options.edit === true
+              ? ['add', 'update', 'del']
+              : Array.isArray(options.edit)
+                ? options.edit
+                : [];
           const $actions = $('<span class="flex gap-1 shrink-0">');
           actions.forEach((action) => {
             const labels = { add: '+', update: 'Edit', del: '×' };
@@ -120,7 +128,10 @@ export class Tree extends Component {
           buildNodes(children, $children, [...parentIds, id]);
           $details.append($summary, $children);
           if (options.accordion) {
-            $details.attr('name', 'layui-tree-' + options.id + '-' + parentIds.join('-'));
+            $details.attr(
+              'name',
+              'layui-tree-' + options.id + '-' + parentIds.join('-'),
+            );
           }
           $li.append($details);
         } else {
@@ -136,7 +147,9 @@ export class Tree extends Component {
 
     if (!this.flatData.length) {
       $root.append(
-        $('<li class="menu-disabled">').text(options.text.none || i18n.$t('tree.noData')),
+        $('<li class="menu-disabled">').text(
+          options.text.none || i18n.$t('tree.noData'),
+        ),
       );
     }
 
@@ -149,12 +162,18 @@ export class Tree extends Component {
       const checked = [];
       (nodes || []).forEach((item) => {
         const id = item[names.id];
-        const $node = this.$rootElem.find('[data-tree-node-id="' + escapeSelector(id) + '"]').first();
-        const isChecked = $node.find('input[type="checkbox"]').first().prop('checked');
+        const $node = this.$rootElem
+          .find('[data-tree-node-id="' + escapeSelector(id) + '"]')
+          .first();
+        const isChecked = $node
+          .find('input[type="checkbox"]')
+          .first()
+          .prop('checked');
         const children = build(item[names.children] || []);
         if (isChecked) {
           const clone = { ...item, checked: true };
-          if (Array.isArray(item[names.children])) clone[names.children] = children;
+          if (Array.isArray(item[names.children]))
+            clone[names.children] = children;
           checked.push(clone);
         } else if (children.length) {
           const clone = { ...item };
@@ -199,46 +218,82 @@ export class Tree extends Component {
         elem: input,
       };
       options.onCheckChange?.(params);
-      lay.event.call(input, 'tree', 'checkbox(' + $root.attr('lay-filter') + ')', params);
+      lay.event.call(
+        input,
+        'tree',
+        'checkbox(' + $root.attr('lay-filter') + ')',
+        params,
+      );
     });
 
-    $root.on('click' + namespace, 'li > div button:not([data-tree-action])', (event) => {
-      const $button = $(event.currentTarget);
-      const $node = $button.closest('li');
-      const item = $node.data('item');
-      if (!item || item.disabled) return;
+    $root.on(
+      'click' + namespace,
+      'li > div button:not([data-tree-action])',
+      (event) => {
+        const $button = $(event.currentTarget);
+        const $node = $button.closest('li');
+        const item = $node.data('item');
+        if (!item || item.disabled) return;
 
-      const params = { instance: this, options, data: item, elem: $button, e: event };
-      const result = options.click?.(params);
-      options.onClick?.(params);
-      lay.event.call($button[0], 'tree', 'click(' + $root.attr('lay-filter') + ')', params);
-      if (result === false) event.preventDefault();
-    });
+        const params = {
+          instance: this,
+          options,
+          data: item,
+          elem: $button,
+          e: event,
+        };
+        const result = options.click?.(params);
+        options.onClick?.(params);
+        lay.event.call(
+          $button[0],
+          'tree',
+          'click(' + $root.attr('lay-filter') + ')',
+          params,
+        );
+        if (result === false) event.preventDefault();
+      },
+    );
 
     $root.on('click' + namespace, '[data-tree-action]', (event) => {
       const action = event.currentTarget.getAttribute('data-tree-action');
       const $node = $(event.currentTarget).closest('li');
       const item = $node.data('item');
-      options.onEdit?.({ instance: this, options, data: item, action, elem: $node });
-      lay.event.call(event.currentTarget, 'tree', action + '(' + $root.attr('lay-filter') + ')', {
+      options.onEdit?.({
         instance: this,
         options,
         data: item,
         action,
         elem: $node,
       });
+      lay.event.call(
+        event.currentTarget,
+        'tree',
+        action + '(' + $root.attr('lay-filter') + ')',
+        {
+          instance: this,
+          options,
+          data: item,
+          action,
+          elem: $node,
+        },
+      );
     });
 
     $root.find('details').each((_, elem) => {
       const listener = () => {
         const item = $(elem).closest('li').data('item');
         if (item) item.spread = elem.open;
-        lay.event.call(elem, 'tree', 'spread(' + $root.attr('lay-filter') + ')', {
-          instance: this,
-          options,
-          data: item,
-          spread: elem.open,
-        });
+        lay.event.call(
+          elem,
+          'tree',
+          'spread(' + $root.attr('lay-filter') + ')',
+          {
+            instance: this,
+            options,
+            data: item,
+            spread: elem.open,
+          },
+        );
       };
       const previous = elem.__layTreeToggleListener;
       if (previous) elem.removeEventListener('toggle', previous);

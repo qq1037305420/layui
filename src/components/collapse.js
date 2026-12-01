@@ -23,10 +23,16 @@ export class Collapse extends Component {
 
     if (Array.isArray(options.data)) {
       const $items = options.data.map((item) => {
-        const $details = $('<details class="collapse collapse-arrow">')
-          .prop('open', Boolean(item.open));
-        const $summary = $('<summary class="collapse-title">').text(item.title || '');
-        const $content = $('<div class="collapse-content">').html(item.content || '');
+        const $details = $('<details class="collapse collapse-arrow">').prop(
+          'open',
+          Boolean(item.open),
+        );
+        const $summary = $('<summary class="collapse-title">').text(
+          item.title || '',
+        );
+        const $content = $('<div class="collapse-content">').html(
+          item.content || '',
+        );
         if (item.disabled) $details.attr('aria-disabled', 'true');
         $details.append($summary, $content);
         return $details;

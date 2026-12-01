@@ -57,7 +57,10 @@ export class Tabs extends Component {
     this.$rootElem = $root;
     $root.attr('data-lay-component', 'tabs');
 
-    if (Array.isArray(options.header) && typeof options.header[0] !== 'string') {
+    if (
+      Array.isArray(options.header) &&
+      typeof options.header[0] !== 'string'
+    ) {
       const $tabs = $('<div class="tabs tabs-border" role="tablist">');
       const $panels = $('<div class="tabs-panels">');
 
@@ -77,9 +80,17 @@ export class Tabs extends Component {
     this.#cacheElements();
     this.#renderClose();
 
-    const current = Number.isInteger(Number(options.index)) ? Number(options.index) : 0;
+    const current = Number.isInteger(Number(options.index))
+      ? Number(options.index)
+      : 0;
     const active = this.data().index;
-    const targetIndex = Math.max(0, Math.min(this.getContainer().header.items.length - 1, active < 0 ? current : active));
+    const targetIndex = Math.max(
+      0,
+      Math.min(
+        this.getContainer().header.items.length - 1,
+        active < 0 ? current : active,
+      ),
+    );
     if (targetIndex >= 0) this.change(targetIndex, true);
     this.#events();
 
@@ -121,7 +132,9 @@ export class Tabs extends Component {
 
     this.#cacheElements();
     this.#renderClose();
-    const newIndex = this.getHeaderItem(opts.id || $header.attr('data-tab-id')).index();
+    const newIndex = this.getHeaderItem(
+      opts.id || $header.attr('data-tab-id'),
+    ).index();
     if (opts.active !== false) this.change(newIndex, true);
     else this.roll('auto');
     opts.done?.({
@@ -167,7 +180,8 @@ export class Tabs extends Component {
 
   closeMult(mode = 'all', index) {
     const headers = this.getContainer().header.items;
-    const currentIndex = index === undefined ? this.data().index : Number(index);
+    const currentIndex =
+      index === undefined ? this.data().index : Number(index);
     const keep = [];
 
     headers.each((i, elem) => {
@@ -191,7 +205,12 @@ export class Tabs extends Component {
     this.#cacheElements();
     if (this.data().index === -1 && keep.length) this.change(0, true);
     this.roll('auto');
-    lay.event.call(this.$rootElem[0], Tabs.componentName, 'afterClose(' + this.options.id + ')', this.data());
+    lay.event.call(
+      this.$rootElem[0],
+      Tabs.componentName,
+      'afterClose(' + this.options.id + ')',
+      this.data(),
+    );
   }
 
   change(index, force = false) {
@@ -219,8 +238,8 @@ export class Tabs extends Component {
     const tabId = header.attr('data-tab-id');
     const panel = this.getBodyItem(tabId || itemIndex);
 
-    this.getContainer().header.items
-      .removeClass('tab-active')
+    this.getContainer()
+      .header.items.removeClass('tab-active')
       .attr('aria-selected', 'false')
       .attr('tabindex', '-1');
     header
@@ -232,7 +251,12 @@ export class Tabs extends Component {
     panel.prop('hidden', false);
 
     this.roll('auto', itemIndex);
-    lay.event.call(header[0], Tabs.componentName, 'afterChange(' + this.options.id + ')', this.data());
+    lay.event.call(
+      header[0],
+      Tabs.componentName,
+      'afterChange(' + this.options.id + ')',
+      this.data(),
+    );
   }
 
   roll(mode = 'auto', index) {
@@ -241,29 +265,44 @@ export class Tabs extends Component {
     if (!headerContainer) return;
 
     if (mode === 'prev') {
-      headerContainer.scrollBy({ left: -headerContainer.clientWidth, behavior: 'smooth' });
+      headerContainer.scrollBy({
+        left: -headerContainer.clientWidth,
+        behavior: 'smooth',
+      });
       return;
     }
     if (mode === 'next') {
-      headerContainer.scrollBy({ left: headerContainer.clientWidth, behavior: 'smooth' });
+      headerContainer.scrollBy({
+        left: headerContainer.clientWidth,
+        behavior: 'smooth',
+      });
       return;
     }
     if (mode === 'init' || this.options.headerMode === 'normal') return;
 
-    const target = headers.eq(index === undefined ? this.data().index : index)[0];
-    target?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    const target = headers.eq(
+      index === undefined ? this.data().index : index,
+    )[0];
+    target?.scrollIntoView?.({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'nearest',
+    });
   }
 
   getHeaderItem(index) {
     const items = this.getContainer().header.items;
-    if (typeof index === 'string') return items.filter('[data-tab-id="' + index.replace(/"/g, '\"') + '"]');
+    if (typeof index === 'string')
+      return items.filter('[data-tab-id="' + index.replace(/"/g, '\"') + '"]');
     return items.eq(Number(index));
   }
 
   getBodyItem(index) {
     const items = this.getContainer().body.items;
     if (typeof index === 'string') {
-      const match = items.filter('[data-tab-id="' + index.replace(/"/g, '\"') + '"]');
+      const match = items.filter(
+        '[data-tab-id="' + index.replace(/"/g, '\"') + '"]',
+      );
       if (match.length) return match;
       return items.eq(this.getHeaderItem(index).index());
     }
@@ -372,10 +411,13 @@ export class Tabs extends Component {
       $header.children('.tabs-close').remove();
 
       const config = options.header?.[index];
-      const closable = config?.closable !== false && $header.attr('data-closable') !== 'false';
+      const closable =
+        config?.closable !== false && $header.attr('data-closable') !== 'false';
       if (!options.closable || !closable) return;
 
-      $('<button type="button" class="btn btn-ghost btn-xs tabs-close" aria-label="Close tab">×</button>')
+      $(
+        '<button type="button" class="btn btn-ghost btn-xs tabs-close" aria-label="Close tab">×</button>',
+      )
         .on('click', (event) => {
           event.stopPropagation();
           this.close(id || index);
@@ -399,7 +441,8 @@ export class Tabs extends Component {
       const tabs = this.getContainer().header.items;
       const current = $(event.currentTarget).index();
       let next = current;
-      if (event.key === 'ArrowRight') next = Math.min(tabs.length - 1, current + 1);
+      if (event.key === 'ArrowRight')
+        next = Math.min(tabs.length - 1, current + 1);
       if (event.key === 'ArrowLeft') next = Math.max(0, current - 1);
       if (event.key === 'Home') next = 0;
       if (event.key === 'End') next = tabs.length - 1;

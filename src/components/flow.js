@@ -40,9 +40,10 @@ export class Flow extends Component {
     this.$moreButton.on('click', () => this.#loadNext());
     this.#setIdle();
 
-    const scrollRoot = options.scrollElem && options.scrollElem !== document
-      ? $(options.scrollElem)[0]
-      : null;
+    const scrollRoot =
+      options.scrollElem && options.scrollElem !== document
+        ? $(options.scrollElem)[0]
+        : null;
 
     this.observer?.disconnect();
     this.observer = null;
@@ -86,9 +87,13 @@ export class Flow extends Component {
 
   #setLoading() {
     this.$moreButton.prop('disabled', true).text(i18n.$t('flow.loading'));
-    this.$status.empty().append(
-      $('<span class="loading loading-spinner loading-sm" aria-label="Loading">'),
-    );
+    this.$status
+      .empty()
+      .append(
+        $(
+          '<span class="loading loading-spinner loading-sm" aria-label="Loading">',
+        ),
+      );
   }
 
   #loadNext() {
@@ -145,9 +150,10 @@ export class Flow extends Component {
       return () => {};
     }
 
-    const root = options.scrollElem && options.scrollElem !== document
-      ? $(options.scrollElem)[0]
-      : null;
+    const root =
+      options.scrollElem && options.scrollElem !== document
+        ? $(options.scrollElem)[0]
+        : null;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {

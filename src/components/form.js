@@ -42,7 +42,12 @@ const defaultVerify = {
     }
   },
   number(value) {
-    if (value !== '' && value !== null && value !== undefined && Number.isNaN(Number(value))) {
+    if (
+      value !== '' &&
+      value !== null &&
+      value !== undefined &&
+      Number.isNaN(Number(value))
+    ) {
       return i18n.$t('form.validateMessages.number');
     }
   },
@@ -68,7 +73,10 @@ const getControlClass = (elem) => {
   if (tagName !== 'input') return '';
 
   const type = (elem.type || 'text').toLowerCase();
-  if (type === 'hidden' || ['button', 'submit', 'reset', 'image'].includes(type)) {
+  if (
+    type === 'hidden' ||
+    ['button', 'submit', 'reset', 'image'].includes(type)
+  ) {
     return '';
   }
   if (type === 'checkbox') {
@@ -90,9 +98,7 @@ const getErrorClass = (elem) => {
 
 const submitForm = (trigger, filter, callback, event) => {
   const $trigger = $(trigger);
-  const $form = $trigger.is(ELEM)
-    ? $trigger
-    : $trigger.closest(ELEM);
+  const $form = $trigger.is(ELEM) ? $trigger : $trigger.closest(ELEM);
   if (!$form.length) return false;
 
   const verifyElem = $form.find('[lay-verify]');
@@ -108,7 +114,12 @@ const submitForm = (trigger, filter, callback, event) => {
   };
 
   if (typeof callback === 'function') callback(params);
-  const result = lay.event.call(trigger, MOD_NAME, 'submit(' + (filter || $form.attr('lay-filter')) + ')', params);
+  const result = lay.event.call(
+    trigger,
+    MOD_NAME,
+    'submit(' + (filter || $form.attr('lay-filter')) + ')',
+    params,
+  );
   if (result === false) event?.preventDefault();
   return result;
 };
@@ -144,7 +155,11 @@ class Form {
 
     $forms.each(function () {
       Object.entries(values).forEach(([name, value]) => {
-        const $fields = $(this).find('input,select,textarea').filter(function () { return this.name === name; });
+        const $fields = $(this)
+          .find('input,select,textarea')
+          .filter(function () {
+            return this.name === name;
+          });
         if (!$fields.length) return;
 
         const first = $fields[0];
@@ -206,7 +221,10 @@ class Form {
     let $scope = this.getFormElem(filter);
     let controls;
 
-    if (isJQuery(type) || (typeof Element !== 'undefined' && type instanceof Element)) {
+    if (
+      isJQuery(type) ||
+      (typeof Element !== 'undefined' && type instanceof Element)
+    ) {
       const $target = $(type);
       if ($target.is(ELEM)) {
         $scope = $target;
@@ -222,9 +240,10 @@ class Form {
         radio: 'input[type="radio"]',
         button: 'button,input[type="submit"],input[type="button"]',
       };
-      controls = type && selector[type]
-        ? $scope.find(selector[type])
-        : $scope.find('input,select,textarea,button');
+      controls =
+        type && selector[type]
+          ? $scope.find(selector[type])
+          : $scope.find('input,select,textarea,button');
     }
 
     controls.each((_, elem) => {
@@ -233,7 +252,10 @@ class Form {
         elem.setAttribute('autocomplete', this.config.autocomplete);
       }
 
-      if (elem.tagName === 'BUTTON' || ['submit', 'button', 'reset'].includes(elem.type)) {
+      if (
+        elem.tagName === 'BUTTON' ||
+        ['submit', 'button', 'reset'].includes(elem.type)
+      ) {
         elem.classList.add('btn');
         return;
       }
@@ -277,7 +299,8 @@ class Form {
         } else if (Array.isArray(rule)) {
           error = !rule[0].test(normalized) ? rule[1] : undefined;
         }
-        if (name === 'required') error = elem.getAttribute('lay-reqtext') || error;
+        if (name === 'required')
+          error = elem.getAttribute('lay-reqtext') || error;
 
         if (error) {
           valid = false;
@@ -297,10 +320,15 @@ class Form {
 
   submit(filter, callback) {
     const target =
-      (typeof document !== 'undefined' && document.activeElement?.closest(ELEM)) ||
+      (typeof document !== 'undefined' &&
+        document.activeElement?.closest(ELEM)) ||
       this.getFormElem(typeof filter === 'string' ? filter : undefined)[0];
     if (!target) return false;
-    return submitForm(target, typeof filter === 'string' ? filter : undefined, callback);
+    return submitForm(
+      target,
+      typeof filter === 'string' ? filter : undefined,
+      callback,
+    );
   }
 }
 

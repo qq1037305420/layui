@@ -32,8 +32,14 @@ export class Laypage extends Component {
 
   render() {
     const options = this.options;
-    const totalPages = Math.max(1, Math.ceil(Number(options.count) / Number(options.limit)) || 1);
-    options.current = Math.min(totalPages, Math.max(1, Number(options.current) || 1));
+    const totalPages = Math.max(
+      1,
+      Math.ceil(Number(options.count) / Number(options.limit)) || 1,
+    );
+    options.current = Math.min(
+      totalPages,
+      Math.max(1, Number(options.current) || 1),
+    );
     options.pageCount = Math.min(
       totalPages,
       Math.max(1, Number(options.pageCount) || 1),
@@ -60,7 +66,12 @@ export class Laypage extends Component {
           i18n.$t('laypage.total', { total: options.count }),
         ),
       prev: () =>
-        this.#button(options.prev, options.current - 1, options.current <= 1, 'Previous'),
+        this.#button(
+          options.prev,
+          options.current - 1,
+          options.current <= 1,
+          'Previous',
+        ),
       page: () => this.#pages(totalPages),
       simplePage: () =>
         $('<span class="lay-pagination-simple">').text(
@@ -75,7 +86,13 @@ export class Laypage extends Component {
         ),
       limits: () => this.#limits(),
       refresh: () =>
-        this.#button('↻', options.current, false, 'Refresh', 'data-refresh="true"'),
+        this.#button(
+          '↻',
+          options.current,
+          false,
+          'Refresh',
+          'data-refresh="true"',
+        ),
       jump: () => this.#jumpControl(totalPages),
     };
 
@@ -142,7 +159,9 @@ export class Laypage extends Component {
     }
     if (options.first !== false && start > 2) {
       result.push(
-        $('<span class="btn join-item btn-disabled" aria-hidden="true">…</span>'),
+        $(
+          '<span class="btn join-item btn-disabled" aria-hidden="true">…</span>',
+        ),
       );
     }
 
@@ -154,12 +173,19 @@ export class Laypage extends Component {
 
     if (options.last !== false && end < totalPages - 1) {
       result.push(
-        $('<span class="btn join-item btn-disabled" aria-hidden="true">…</span>'),
+        $(
+          '<span class="btn join-item btn-disabled" aria-hidden="true">…</span>',
+        ),
       );
     }
     if (options.last !== false && end < totalPages) {
       result.push(
-        this.#button(String(totalPages), totalPages, false, 'Page ' + totalPages),
+        this.#button(
+          String(totalPages),
+          totalPages,
+          false,
+          'Page ' + totalPages,
+        ),
       );
     }
     return result;
@@ -167,8 +193,10 @@ export class Laypage extends Component {
 
   #limits() {
     const options = this.options;
-    const $select = $('<select class="select select-bordered select-sm">')
-      .attr('aria-label', 'Rows per page');
+    const $select = $('<select class="select select-bordered select-sm">').attr(
+      'aria-label',
+      'Rows per page',
+    );
 
     options.limits.forEach((limit) => {
       $('<option>')
@@ -182,12 +210,15 @@ export class Laypage extends Component {
 
   #jumpControl(totalPages) {
     const $wrapper = $('<label class="lay-pagination-jump">');
-    const $input = $('<input class="input input-bordered input-sm" type="number" min="1">')
+    const $input = $(
+      '<input class="input input-bordered input-sm" type="number" min="1">',
+    )
       .attr('max', totalPages)
       .val(this.options.current)
       .attr('aria-label', 'Page number');
-    const $button = $('<button type="button" class="btn btn-sm">')
-      .text(i18n.$t('laypage.confirm'));
+    const $button = $('<button type="button" class="btn btn-sm">').text(
+      i18n.$t('laypage.confirm'),
+    );
     $wrapper.append($input, $button);
     return $wrapper;
   }

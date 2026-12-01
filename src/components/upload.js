@@ -75,10 +75,14 @@ export class Upload extends Component {
     });
 
     if (!isFileInput) {
-      this.$dropzone = $('<div class="lay-upload-dropzone card border border-dashed border-base-300 p-4 gap-3">');
+      this.$dropzone = $(
+        '<div class="lay-upload-dropzone card border border-dashed border-base-300 p-4 gap-3">',
+      );
       const $label = $('<label class="form-control w-full gap-2">');
       $label.append(
-        $('<span class="label-text">').text(options.buttonText || i18n.$t('upload.selectFile')),
+        $('<span class="label-text">').text(
+          options.buttonText || i18n.$t('upload.selectFile'),
+        ),
         this.$fileElem,
       );
       this.$dropzone.append($label);
@@ -106,18 +110,21 @@ export class Upload extends Component {
 
   getSelectedFiles() {
     return this.files.filter((file) =>
-      [uploadStatus.SELECTED, uploadStatus.ERROR, uploadStatus.ABORTED].includes(
-        file.uploadStatus,
-      ),
+      [
+        uploadStatus.SELECTED,
+        uploadStatus.ERROR,
+        uploadStatus.ABORTED,
+      ].includes(file.uploadStatus),
     );
   }
 
   appendUploadItem(files) {
     const incoming = asFiles(files);
     const maxCount = Number(this.options.maxCount) || 0;
-    const available = maxCount > 0
-      ? Math.max(0, maxCount - this.files.length)
-      : incoming.length;
+    const available =
+      maxCount > 0
+        ? Math.max(0, maxCount - this.files.length)
+        : incoming.length;
 
     incoming.slice(0, available).forEach((file) => {
       file.uploadStatus = uploadStatus.SELECTED;
@@ -130,16 +137,19 @@ export class Upload extends Component {
   }
 
   deleteUploadItem(fileOrId) {
-    const index = this.files.findIndex((file) =>
-      file === fileOrId ||
-      file.uploadId === fileOrId ||
-      file.name === fileOrId,
+    const index = this.files.findIndex(
+      (file) =>
+        file === fileOrId ||
+        file.uploadId === fileOrId ||
+        file.name === fileOrId,
     );
     if (index < 0) return this;
 
     const [file] = this.files.splice(index, 1);
     file.jqXHR?.abort?.();
-    this.$uploadListElem?.find('[data-file-id="' + file.uploadId + '"]').remove();
+    this.$uploadListElem
+      ?.find('[data-file-id="' + file.uploadId + '"]')
+      .remove();
     this.options.onDelete?.({ file, instance: this, options: this.options });
     return this;
   }
@@ -152,29 +162,35 @@ export class Upload extends Component {
   }
 
   abort(fileOrId) {
-    const files = fileOrId === undefined
-      ? this.files
-      : this.files.filter((file) =>
-          file === fileOrId ||
-          file.uploadId === fileOrId ||
-          file.name === fileOrId,
-        );
+    const files =
+      fileOrId === undefined
+        ? this.files
+        : this.files.filter(
+            (file) =>
+              file === fileOrId ||
+              file.uploadId === fileOrId ||
+              file.name === fileOrId,
+          );
     files.forEach((file) => file.jqXHR?.abort?.());
     return this;
   }
 
   preview(fileOrId) {
-    const file = this.files.find((item) =>
-      item === fileOrId ||
-      item.uploadId === fileOrId ||
-      item.name === fileOrId,
+    const file = this.files.find(
+      (item) =>
+        item === fileOrId ||
+        item.uploadId === fileOrId ||
+        item.name === fileOrId,
     );
     if (!file) return;
 
     const url = URL.createObjectURL(file);
     const image = file.type.startsWith('image/');
     const content = image
-      ? $('<img class="max-w-full max-h-[70vh] mx-auto" alt="">').attr('src', url)
+      ? $('<img class="max-w-full max-h-[70vh] mx-auto" alt="">').attr(
+          'src',
+          url,
+        )
       : $('<div class="alert">').text(file.name);
     const index = layer.open({
       title: file.name,
@@ -191,10 +207,16 @@ export class Upload extends Component {
     const files = this.getSelectedFiles();
     if (!files.length || !options.url) return;
 
-    const valid = await options.beforeUpload?.({ files, instance: this, options });
+    const valid = await options.beforeUpload?.({
+      files,
+      instance: this,
+      options,
+    });
     if (valid === false) return;
 
-    const selected = files.filter((file) => file.uploadStatus !== uploadStatus.UPLOADING);
+    const selected = files.filter(
+      (file) => file.uploadStatus !== uploadStatus.UPLOADING,
+    );
     if (!selected.length) return;
 
     const results = { successful: [], failed: [], aborted: [] };
@@ -255,7 +277,9 @@ export class Upload extends Component {
     });
 
     const formData = new FormData();
-    files.forEach((file) => formData.append(options.fieldName, file, file.name));
+    files.forEach((file) =>
+      formData.append(options.fieldName, file, file.name),
+    );
     Object.entries(options.data || {}).forEach(([key, value]) => {
       const extra = typeof value === 'function' ? value({ files }) : value;
       if (Array.isArray(extra)) {
@@ -283,7 +307,13 @@ export class Upload extends Component {
           file.uploadProgress = percent;
           this.#updateFileItem(file);
         });
-        options.onProgress?.({ instance: this, options, files, percent, event });
+        options.onProgress?.({
+          instance: this,
+          options,
+          files,
+          percent,
+          event,
+        });
       });
 
       xhr.addEventListener('load', () => {
@@ -343,20 +373,27 @@ export class Upload extends Component {
   #renderFileItem(file) {
     if (!this.$uploadListElem?.length) return;
 
-    const $item = $('<div class="card border border-base-300 p-3 gap-2">')
-      .attr('data-file-id', file.uploadId);
+    const $item = $('<div class="card border border-base-300 p-3 gap-2">').attr(
+      'data-file-id',
+      file.uploadId,
+    );
     const $row = $('<div class="flex items-center justify-between gap-2">');
     const $name = $('<span class="font-medium break-all">').text(file.name);
     const $actions = $('<div class="flex gap-1 shrink-0">');
-    const $preview = $('<button type="button" class="btn btn-ghost btn-xs">').text('Preview');
-    const $remove = $('<button type="button" class="btn btn-ghost btn-xs">').text('Remove');
+    const $preview = $(
+      '<button type="button" class="btn btn-ghost btn-xs">',
+    ).text('Preview');
+    const $remove = $(
+      '<button type="button" class="btn btn-ghost btn-xs">',
+    ).text('Remove');
     $preview.on('click', () => this.preview(file));
     $remove.on('click', () => this.deleteUploadItem(file));
     $actions.append($preview, $remove);
     $row.append($name, $actions);
 
-    const $progress = $('<progress class="progress progress-primary w-full" max="100">')
-      .val(file.uploadProgress || 0);
+    const $progress = $(
+      '<progress class="progress progress-primary w-full" max="100">',
+    ).val(file.uploadProgress || 0);
     const $status = $('<span class="text-sm opacity-70">');
     $item.append($row, $progress, $status);
     this.$uploadListElem.append($item);
@@ -364,16 +401,20 @@ export class Upload extends Component {
   }
 
   #updateFileItem(file) {
-    const $item = this.$uploadListElem?.find('[data-file-id="' + file.uploadId + '"]');
+    const $item = this.$uploadListElem?.find(
+      '[data-file-id="' + file.uploadId + '"]',
+    );
     if (!$item?.length) return;
     $item.find('progress').val(file.uploadProgress || 0);
-    const text = {
-      [uploadStatus.SELECTED]: 'Ready',
-      [uploadStatus.UPLOADING]: 'Uploading ' + (file.uploadProgress || 0) + '%',
-      [uploadStatus.SUCCESS]: 'Uploaded',
-      [uploadStatus.ERROR]: 'Failed',
-      [uploadStatus.ABORTED]: 'Cancelled',
-    }[file.uploadStatus] || 'Ready';
+    const text =
+      {
+        [uploadStatus.SELECTED]: 'Ready',
+        [uploadStatus.UPLOADING]:
+          'Uploading ' + (file.uploadProgress || 0) + '%',
+        [uploadStatus.SUCCESS]: 'Uploaded',
+        [uploadStatus.ERROR]: 'Failed',
+        [uploadStatus.ABORTED]: 'Cancelled',
+      }[file.uploadStatus] || 'Ready';
     $item.find('span.text-sm').text(text);
   }
 

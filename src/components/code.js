@@ -30,7 +30,11 @@ const defaults = {
 };
 
 const readSource = ($elem, options) => {
-  if (options.code !== undefined && options.code !== null && options.code !== '') {
+  if (
+    options.code !== undefined &&
+    options.code !== null &&
+    options.code !== ''
+  ) {
     return String(options.code);
   }
   const $textarea = $elem.children('textarea').first();
@@ -40,13 +44,16 @@ const readSource = ($elem, options) => {
 
 const parseLineRanges = (ranges = '') => {
   const result = new Set();
-  String(ranges).split(',').forEach((part) => {
-    const [startText, endText] = part.split('-');
-    const start = Number(startText);
-    const end = Number(endText || startText);
-    if (!Number.isFinite(start) || start < 1) return;
-    for (let line = start; line <= Math.max(start, end); line++) result.add(line);
-  });
+  String(ranges)
+    .split(',')
+    .forEach((part) => {
+      const [startText, endText] = part.split('-');
+      const start = Number(startText);
+      const end = Number(endText || startText);
+      if (!Number.isFinite(start) || start < 1) return;
+      for (let line = start; line <= Math.max(start, end); line++)
+        result.add(line);
+    });
   return result;
 };
 
@@ -69,7 +76,8 @@ const renderLine = (line, lineNumber, options) => {
   if (options.ln) $pre.attr('data-prefix', String(lineNumber));
   if (highlighted) $pre.addClass('code-line-highlighted');
   const $code = $('<code>');
-  if (typeof options.codeRender === 'function') $code.html(rendered == null ? '' : String(rendered));
+  if (typeof options.codeRender === 'function')
+    $code.html(rendered == null ? '' : String(rendered));
   else $code.text(rendered == null ? '' : String(rendered));
   $pre.append($code);
   return $pre;
@@ -101,14 +109,24 @@ export function code(inputOptions = {}) {
       .replace(/^\n|\n$/, '');
 
     const lines = source.split(/\r?\n/);
-    const $root = $('<section class="card bg-base-100 border border-base-300 lay-code-native">')
-      .attr('data-lay-component', 'code');
+    const $root = $(
+      '<section class="card bg-base-100 border border-base-300 lay-code-native">',
+    ).attr('data-lay-component', 'code');
 
     if (options.header || options.title || options.about) {
-      const $header = $('<header class="card-body flex-row items-center justify-between py-3">');
-      const $heading = $('<div class="font-semibold">').text(options.title || options.text.code);
-      const $meta = $('<div class="flex items-center gap-2 text-sm opacity-70">');
-      if (options.langMarker) $meta.append($('<span class="badge badge-outline">').text(options.lang));
+      const $header = $(
+        '<header class="card-body flex-row items-center justify-between py-3">',
+      );
+      const $heading = $('<div class="font-semibold">').text(
+        options.title || options.text.code,
+      );
+      const $meta = $(
+        '<div class="flex items-center gap-2 text-sm opacity-70">',
+      );
+      if (options.langMarker)
+        $meta.append(
+          $('<span class="badge badge-outline">').text(options.lang),
+        );
       if (options.about) $meta.append($('<span>').text(options.about));
       $header.append($heading, $meta);
       $root.append($header);
@@ -124,13 +142,18 @@ export function code(inputOptions = {}) {
       $codeArea.append(renderLine(line, index + 1, options));
     });
 
-    const $toolbar = $('<div class="flex items-center justify-between gap-2 p-3">');
-    const $language = $('<span class="text-xs uppercase opacity-60">').text(options.lang || 'text');
+    const $toolbar = $(
+      '<div class="flex items-center justify-between gap-2 p-3">',
+    );
+    const $language = $('<span class="text-xs uppercase opacity-60">').text(
+      options.lang || 'text',
+    );
     $toolbar.append($language);
 
     if (options.copy) {
-      const $copy = $('<button type="button" class="btn btn-ghost btn-xs">')
-        .text(options.text.copy);
+      const $copy = $(
+        '<button type="button" class="btn btn-ghost btn-xs">',
+      ).text(options.text.copy);
       $copy.on('click', async () => {
         try {
           await navigator.clipboard.writeText(source);

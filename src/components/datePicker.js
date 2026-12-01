@@ -39,7 +39,8 @@ const parseDate = (value) => {
 
     const parts = value.match(/\d+/g)?.map(Number) || [];
     if (parts.length) {
-      const [year, month = 1, day = 1, hours = 0, minutes = 0, seconds = 0] = parts;
+      const [year, month = 1, day = 1, hours = 0, minutes = 0, seconds = 0] =
+        parts;
       const date = new Date(year, month - 1, day, hours, minutes, seconds);
       return Number.isNaN(date.getTime()) ? null : date;
     }
@@ -61,12 +62,33 @@ const toInputValue = (value, type) => {
     case 'month':
       return date.getFullYear() + '-' + pad(date.getMonth() + 1);
     case 'time':
-      return pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
+      return (
+        pad(date.getHours()) +
+        ':' +
+        pad(date.getMinutes()) +
+        ':' +
+        pad(date.getSeconds())
+      );
     case 'datetime':
-      return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' +
-        pad(date.getDate()) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+      return (
+        date.getFullYear() +
+        '-' +
+        pad(date.getMonth() + 1) +
+        '-' +
+        pad(date.getDate()) +
+        'T' +
+        pad(date.getHours()) +
+        ':' +
+        pad(date.getMinutes())
+      );
     default:
-      return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+      return (
+        date.getFullYear() +
+        '-' +
+        pad(date.getMonth() + 1) +
+        '-' +
+        pad(date.getDate())
+      );
   }
 };
 
@@ -122,16 +144,23 @@ export class DatePicker extends Component {
       ss: dateTime.seconds,
       s: dateTime.seconds,
     };
-    return String(pattern).replace(/yyyy|y|MM|M|dd|d|HH|H|mm|m|ss|s/g, (token) => {
-      const value = date[token];
-      if (value === undefined) return token;
-      return pad(value, token.length > 1 ? token.length : 1);
-    });
+    return String(pattern).replace(
+      /yyyy|y|MM|M|dd|d|HH|H|mm|m|ss|s/g,
+      (token) => {
+        const value = date[token];
+        if (value === undefined) return token;
+        return pad(value, token.length > 1 ? token.length : 1);
+      },
+    );
   }
 
   static getDaysInMonth(month, year) {
     const date = new Date();
-    date.setFullYear(year || date.getFullYear(), (month || date.getMonth() + 1), 0);
+    date.setFullYear(
+      year || date.getFullYear(),
+      month || date.getMonth() + 1,
+      0,
+    );
     return date.getDate();
   }
 
@@ -148,30 +177,38 @@ export class DatePicker extends Component {
     const nativeHost = $host.is('input');
 
     this.$nativeHost = $host.is('input') ? $host : null;
-    this.$root = $('<div class="lay-date-picker-native">')
-      .attr('data-lay-component', 'datePicker');
+    this.$root = $('<div class="lay-date-picker-native">').attr(
+      'data-lay-component',
+      'datePicker',
+    );
 
     this.$inputs = [];
     const values = options.range
-      ? (Array.isArray(options.value)
-          ? options.value
-          : typeof options.value === 'string'
-            ? options.value.split(options.rangeSeparator)
-            : [])
+      ? Array.isArray(options.value)
+        ? options.value
+        : typeof options.value === 'string'
+          ? options.value.split(options.rangeSeparator)
+          : []
       : [options.value];
 
     const count = options.range ? 2 : 1;
     for (let index = 0; index < count; index++) {
-      const $input = nativeHost && index === 0
-        ? $host
-        : $('<input class="input input-bordered w-full">');
+      const $input =
+        nativeHost && index === 0
+          ? $host
+          : $('<input class="input input-bordered w-full">');
 
       $input
         .attr('type', inputType)
         .attr('data-range-index', index)
-        .attr('aria-label', options.range
-          ? (index === 0 ? 'Start date' : 'End date')
-          : (options.ariaLabel || 'Date and time'))
+        .attr(
+          'aria-label',
+          options.range
+            ? index === 0
+              ? 'Start date'
+              : 'End date'
+            : options.ariaLabel || 'Date and time',
+        )
         .attr('min', options.min || null)
         .attr('max', options.max || null);
 
@@ -207,9 +244,8 @@ export class DatePicker extends Component {
     if (options.showBottom) this.$root.append(this.$message);
 
     this.$actions = $('<div class="flex flex-wrap gap-2">');
-    const buttonList = options.showBottom && Array.isArray(options.btns)
-      ? options.btns
-      : [];
+    const buttonList =
+      options.showBottom && Array.isArray(options.btns) ? options.btns : [];
 
     if (buttonList.includes('clear')) {
       $('<button type="button" class="btn btn-ghost btn-sm">')
@@ -237,8 +273,15 @@ export class DatePicker extends Component {
     const namespace = DatePicker.CONST.EVENT_NAMESPACE;
     this.$root.off(namespace).on('change' + namespace, 'input', () => {
       const current = this.$inputs.map(($input) => $input.val());
-      if (options.range && current[0] && current[1] && current[0] > current[1]) {
-        this.showMessage(i18n.$t('datePicker.rangeError') || 'End must be after start');
+      if (
+        options.range &&
+        current[0] &&
+        current[1] &&
+        current[0] > current[1]
+      ) {
+        this.showMessage(
+          i18n.$t('datePicker.rangeError') || 'End must be after start',
+        );
         return;
       }
       this.#emit(options.range ? current : current[0], 'change');

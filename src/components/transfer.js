@@ -43,20 +43,25 @@ export class Transfer extends Component {
     const options = this.options;
     options.data = (options.data || []).map((item) => ({ ...item }));
     options.value = [...(options.value || [])].map(String);
-    this.$rootElem = $('<div class="lay-transfer grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3">')
-      .attr('data-lay-component', 'transfer');
+    this.$rootElem = $(
+      '<div class="lay-transfer grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3">',
+    ).attr('data-lay-component', 'transfer');
 
     this.$panels = [0, 1].map((index) => this.#createPanel(index));
-    this.$actions = $('<div class="lay-transfer-actions flex md:flex-col gap-2 justify-center">');
-    this.$moveRight = $('<button type="button" class="btn btn-primary" aria-label="Move selected right">→</button>');
-    this.$moveLeft = $('<button type="button" class="btn btn-outline" aria-label="Move selected left">←</button>');
+    this.$actions = $(
+      '<div class="lay-transfer-actions flex md:flex-col gap-2 justify-center">',
+    );
+    this.$moveRight = $(
+      '<button type="button" class="btn btn-primary" aria-label="Move selected right">→</button>',
+    );
+    this.$moveLeft = $(
+      '<button type="button" class="btn btn-outline" aria-label="Move selected left">←</button>',
+    );
     this.$actions.append(this.$moveRight, this.$moveLeft);
 
-    options.$elem.empty().append(
-      this.$panels[0].root,
-      this.$actions,
-      this.$panels[1].root,
-    );
+    options.$elem
+      .empty()
+      .append(this.$panels[0].root, this.$actions, this.$panels[1].root);
 
     this.#renderLists();
     this.#bindEvents();
@@ -88,8 +93,9 @@ export class Transfer extends Component {
     $header.append($all, $title, $count);
 
     const $search = this.options.showSearch
-      ? $('<input type="search" class="input input-bordered input-sm w-full">')
-          .attr('placeholder', i18n.$t('transfer.searchPlaceholder'))
+      ? $(
+          '<input type="search" class="input input-bordered input-sm w-full">',
+        ).attr('placeholder', i18n.$t('transfer.searchPlaceholder'))
       : $();
 
     const $list = $('<ul class="menu p-0 lay-transfer-list">')
@@ -101,7 +107,14 @@ export class Transfer extends Component {
     $body.append($list);
     $root.append($body);
 
-    return { root: $root, header: $header, all: $all, count: $count, search: $search, list: $list };
+    return {
+      root: $root,
+      header: $header,
+      all: $all,
+      count: $count,
+      search: $search,
+      list: $list,
+    };
   }
 
   #renderLists() {
@@ -113,11 +126,15 @@ export class Transfer extends Component {
       const panel = this.$panels[side];
       const $item = $('<li>');
       const $label = $('<label class="flex items-center gap-2">');
-      const $checkbox = $('<input type="checkbox" class="checkbox checkbox-sm checkbox-primary">')
+      const $checkbox = $(
+        '<input type="checkbox" class="checkbox checkbox-sm checkbox-primary">',
+      )
         .val(item.value)
         .prop('disabled', Boolean(item.disabled))
         .prop('checked', Boolean(item.checked));
-      const $text = $('<span class="min-w-0 break-words">').text(item.title ?? item.label ?? item.value);
+      const $text = $('<span class="min-w-0 break-words">').text(
+        item.title ?? item.label ?? item.value,
+      );
       $label.append($checkbox, $text);
       $item.data('item', item).append($label);
       panel.list.append($item);
@@ -129,12 +146,20 @@ export class Transfer extends Component {
   #syncPanelState() {
     this.$panels.forEach((panel) => {
       const $visible = panel.list.children('li:visible');
-      const $checkboxes = $visible.find('input[type="checkbox"]:not(:disabled)');
+      const $checkboxes = $visible.find(
+        'input[type="checkbox"]:not(:disabled)',
+      );
       const checkedCount = $checkboxes.filter(':checked').length;
       panel.count.text($visible.length);
       panel.all
-        .prop('checked', $checkboxes.length > 0 && checkedCount === $checkboxes.length)
-        .prop('indeterminate', checkedCount > 0 && checkedCount < $checkboxes.length);
+        .prop(
+          'checked',
+          $checkboxes.length > 0 && checkedCount === $checkboxes.length,
+        )
+        .prop(
+          'indeterminate',
+          checkedCount > 0 && checkedCount < $checkboxes.length,
+        );
       panel.root.toggleClass('opacity-60', $visible.length === 0);
     });
 
@@ -144,13 +169,17 @@ export class Transfer extends Component {
   }
 
   #hasChecked(index) {
-    return this.$panels[index].list.find('input[type="checkbox"]:checked:not(:disabled)').length > 0;
+    return (
+      this.$panels[index].list.find(
+        'input[type="checkbox"]:checked:not(:disabled)',
+      ).length > 0
+    );
   }
 
   #syncValue() {
     // Search only changes visibility; it must never remove selected values.
-    this.options.value = this.$panels[1]
-      .list.children('li')
+    this.options.value = this.$panels[1].list
+      .children('li')
       .map((_, item) => String($(item).find('input').val()))
       .get();
     return this;
@@ -161,10 +190,14 @@ export class Transfer extends Component {
     const source = this.$panels[index].list;
     const moved = [];
 
-    const items = selectedItems || source.children('li').filter(function () {
-      return $(this).find('input[type="checkbox"]').prop('checked') &&
-        !$(this).find('input[type="checkbox"]').prop('disabled');
-    });
+    const items =
+      selectedItems ||
+      source.children('li').filter(function () {
+        return (
+          $(this).find('input[type="checkbox"]').prop('checked') &&
+          !$(this).find('input[type="checkbox"]').prop('disabled')
+        );
+      });
 
     items.each((_, elem) => {
       const $item = $(elem);
@@ -191,7 +224,8 @@ export class Transfer extends Component {
 
     this.$panels.forEach((panel, index) => {
       panel.all.on('change' + namespace, () => {
-        panel.list.find('input[type="checkbox"]:not(:disabled):visible')
+        panel.list
+          .find('input[type="checkbox"]:not(:disabled):visible')
           .prop('checked', panel.all.prop('checked'));
         this.#syncPanelState();
       });
@@ -217,8 +251,10 @@ export class Transfer extends Component {
         const query = panel.search.val().trim();
         panel.list.children('li').each((_, elem) => {
           const title = $(elem).find('span').text();
-          const haystack = this.options.showSearch === 'cs' ? title : title.toLowerCase();
-          const needle = this.options.showSearch === 'cs' ? query : query.toLowerCase();
+          const haystack =
+            this.options.showSearch === 'cs' ? title : title.toLowerCase();
+          const needle =
+            this.options.showSearch === 'cs' ? query : query.toLowerCase();
           $(elem).toggle(!needle || haystack.includes(needle));
         });
         this.#syncPanelState();
@@ -228,7 +264,6 @@ export class Transfer extends Component {
     this.$moveRight.on('click' + namespace, () => this.#move(0));
     this.$moveLeft.on('click' + namespace, () => this.#move(1));
   }
-
 }
 
 export { Transfer as transfer };

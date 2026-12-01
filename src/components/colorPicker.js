@@ -11,14 +11,29 @@ const toHex = (value) => {
   const trimmed = String(value).trim();
   if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed;
   if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
-    return '#' + trimmed.slice(1).split('').map((char) => char + char).join('');
+    return (
+      '#' +
+      trimmed
+        .slice(1)
+        .split('')
+        .map((char) => char + char)
+        .join('')
+    );
   }
 
   const numbers = trimmed.match(/[0-9.]+/g)?.map(Number) || [];
   if (numbers.length >= 3) {
-    return '#' + numbers.slice(0, 3)
-      .map((number) => Math.round(Math.max(0, Math.min(255, number))).toString(16).padStart(2, '0'))
-      .join('');
+    return (
+      '#' +
+      numbers
+        .slice(0, 3)
+        .map((number) =>
+          Math.round(Math.max(0, Math.min(255, number)))
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')
+    );
   }
   return '#000000';
 };
@@ -43,9 +58,21 @@ export class ColorPicker extends Component {
     format: 'hex',
     predefine: false,
     colors: [
-      '#16baaa', '#16b777', '#1E9FFF', '#FF5722', '#FFB800', '#01AAED',
-      '#999999', '#cc0000', '#ff8c00', '#ffd700', '#90ee90', '#00ced1',
-      '#1e90ff', '#c71585', '#393D49',
+      '#16baaa',
+      '#16b777',
+      '#1E9FFF',
+      '#FF5722',
+      '#FFB800',
+      '#01AAED',
+      '#999999',
+      '#cc0000',
+      '#ff8c00',
+      '#ffd700',
+      '#90ee90',
+      '#00ced1',
+      '#1e90ff',
+      '#c71585',
+      '#393D49',
     ],
   };
 
@@ -63,16 +90,24 @@ export class ColorPicker extends Component {
     this.color = options.color || '#000000';
     this.alphaValue = 1;
 
-    const $root = $('<div class="lay-color-picker-native grid gap-2">')
-      .attr('data-lay-component', 'colorPicker');
+    const $root = $('<div class="lay-color-picker-native grid gap-2">').attr(
+      'data-lay-component',
+      'colorPicker',
+    );
     this.$nativeHost = options.$elem.is('input') ? options.$elem : null;
     if (this.$nativeHost?.length) options.$elem.after($root);
     const $controlRow = $('<div class="flex flex-wrap items-center gap-2">');
-    this.$colorInput = this.$nativeHost || $('<input type="color" class="input input-bordered w-16 p-1">');
-    this.$colorInput.attr('type', 'color').addClass('input input-bordered w-16 p-1')
+    this.$colorInput =
+      this.$nativeHost ||
+      $('<input type="color" class="input input-bordered w-16 p-1">');
+    this.$colorInput
+      .attr('type', 'color')
+      .addClass('input input-bordered w-16 p-1')
       .val(toHex(this.color))
       .attr('aria-label', options.ariaLabel || 'Choose color');
-    this.$textInput = $('<input type="text" class="input input-bordered flex-1 min-w-32">')
+    this.$textInput = $(
+      '<input type="text" class="input input-bordered flex-1 min-w-32">',
+    )
       .val(this.color)
       .attr('aria-label', 'Color value');
 
@@ -82,17 +117,24 @@ export class ColorPicker extends Component {
     this.$alphaInput = null;
     if (options.alpha) {
       const $alphaRow = $('<label class="form-control gap-1">');
-      $alphaRow.append($('<span class="label-text">').text(options.alphaLabel || 'Opacity'));
-      this.$alphaInput = $('<input type="range" class="range range-primary" min="0" max="1" step="0.01">')
-        .val(1);
+      $alphaRow.append(
+        $('<span class="label-text">').text(options.alphaLabel || 'Opacity'),
+      );
+      this.$alphaInput = $(
+        '<input type="range" class="range range-primary" min="0" max="1" step="0.01">',
+      ).val(1);
       $alphaRow.append(this.$alphaInput);
       $root.append($alphaRow);
     }
 
     if (options.predefine && Array.isArray(options.colors)) {
-      const $presets = $('<div class="flex flex-wrap gap-2" role="group" aria-label="Preset colors">');
+      const $presets = $(
+        '<div class="flex flex-wrap gap-2" role="group" aria-label="Preset colors">',
+      );
       options.colors.forEach((color) => {
-        $('<button type="button" class="btn btn-square btn-sm border border-base-300">')
+        $(
+          '<button type="button" class="btn btn-square btn-sm border border-base-300">',
+        )
           .css('background-color', color)
           .attr('aria-label', 'Use color ' + color)
           .attr('title', color)
@@ -184,7 +226,15 @@ export class ColorPicker extends Component {
     if (this.options.format === 'rgb' || this.options.alpha) {
       const rgb = rgbFromHex(this.color);
       return this.options.alpha
-        ? 'rgba(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ', ' + this.alphaValue + ')'
+        ? 'rgba(' +
+            rgb.r +
+            ', ' +
+            rgb.g +
+            ', ' +
+            rgb.b +
+            ', ' +
+            this.alphaValue +
+            ')'
         : 'rgb(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')';
     }
     return toHex(this.color).toUpperCase();

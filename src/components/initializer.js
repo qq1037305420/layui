@@ -76,7 +76,10 @@ const components = {
   },
   rate: { component: rate, selector: '[data-lay-component="rate"]' },
   flow: { component: flow, selector: '[data-lay-component="flow"]' },
-  floatbar: { component: floatbar, selector: '[data-lay-component="floatbar"]' },
+  floatbar: {
+    component: floatbar,
+    selector: '[data-lay-component="floatbar"]',
+  },
   popup: { component: popup, selector: '[data-lay-component="popup"]' },
   code: { component: code, selector: '[data-lay-component="code"]' },
 };

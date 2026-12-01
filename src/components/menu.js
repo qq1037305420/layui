@@ -33,15 +33,17 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
   const children = getChildren(item, fieldNames);
   const hasChildren = Array.isArray(children) && children.length > 0;
   const template = item.template || options.template;
-  const title = typeof template === 'function'
-    ? template.call(item, item)
-    : lay.escape(String(getItemName(item, fieldNames)));
+  const title =
+    typeof template === 'function'
+      ? template.call(item, item)
+      : lay.escape(String(getItemName(item, fieldNames)));
 
-  const $label = item.href && !item.disabled
-    ? $('<a>')
-        .attr('href', item.href)
-        .attr('target', item.target || '_self')
-    : $('<button type="button">');
+  const $label =
+    item.href && !item.disabled
+      ? $('<a>')
+          .attr('href', item.href)
+          .attr('target', item.target || '_self')
+      : $('<button type="button">');
 
   if (item.disabled) {
     $label
@@ -50,24 +52,25 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
       .prop('disabled', true);
   }
   if (item.icon) {
-    const $icon = $('<span class="menu-icon" aria-hidden="true">')
-      .html(String(item.icon));
+    const $icon = $('<span class="menu-icon" aria-hidden="true">').html(
+      String(item.icon),
+    );
     $label.append($icon);
   }
 
   const $text = $('<span class="menu-label">').html(title);
   $label.append($text);
   if (item.badge !== undefined) {
-    $label.append(
-      $('<span class="badge badge-sm">').text(String(item.badge)),
-    );
+    $label.append($('<span class="badge badge-sm">').text(String(item.badge)));
   }
 
   const $group = $('<ul>');
   if (hasChildren) {
     const $details = $('<details>').prop(
       'open',
-      lay.hasOwn(item, 'expanded') ? Boolean(item.expanded) : Boolean(options.submenuExpanded),
+      lay.hasOwn(item, 'expanded')
+        ? Boolean(item.expanded)
+        : Boolean(options.submenuExpanded),
     );
     const $summary = $('<summary>').append($label.contents());
     $details.append($summary);
@@ -230,7 +233,11 @@ export class Menu extends Component {
 
       this.$menu.find('.menu-active').removeClass('menu-active');
       $item.children('a,button').first().addClass('menu-active');
-      $item.children('details').children('summary').first().addClass('menu-active');
+      $item
+        .children('details')
+        .children('summary')
+        .first()
+        .addClass('menu-active');
       selected = true;
       return false;
     });
@@ -280,7 +287,9 @@ export class Menu extends Component {
         return;
       }
 
-      if (getChildren(item, options.fieldNames || { children: 'children' }).length) {
+      if (
+        getChildren(item, options.fieldNames || { children: 'children' }).length
+      ) {
         return;
       }
 
@@ -295,7 +304,12 @@ export class Menu extends Component {
         e: event,
       };
       const result = options.onClick?.(params);
-      lay.event.call($item[0], 'menu', 'click(' + $menu.attr('lay-filter') + ')', params);
+      lay.event.call(
+        $item[0],
+        'menu',
+        'click(' + $menu.attr('lay-filter') + ')',
+        params,
+      );
       if (result === false) event.preventDefault();
     });
   }

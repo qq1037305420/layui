@@ -9,10 +9,24 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="../../src/css/index.css" />
     <style>
-      body { max-width: 52rem; margin: 3rem auto; padding: 0 1rem; }
-      .demo-field { display: grid; gap: .5rem; margin: 1rem 0; }
-      .demo-actions { display: flex; gap: .75rem; margin-top: 1.25rem; }
-      .demo-note { margin-top: 2rem; }
+      body {
+        max-width: 52rem;
+        margin: 3rem auto;
+        padding: 0 1rem;
+      }
+      .demo-field {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0;
+      }
+      .demo-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+      }
+      .demo-note {
+        margin-top: 2rem;
+      }
     </style>
     <script type="importmap">
       {
@@ -25,17 +39,27 @@
   </head>
   <body>
     <main>
-      <h1 style="font-size: 2rem; font-weight: 700;">Layui + daisyUI</h1>
+      <h1 style="font-size: 2rem; font-weight: 700">Layui + daisyUI</h1>
       <p class="demo-note">原生 ES modules · importmap · 无本地编译</p>
 
       <form class="lay-form" lay-filter="profile">
         <label class="demo-field">
           <span>Name</span>
-          <input name="name" type="text" placeholder="Your name" lay-verify="required" />
+          <input
+            name="name"
+            type="text"
+            placeholder="Your name"
+            lay-verify="required"
+          />
         </label>
         <label class="demo-field">
           <span>Email</span>
-          <input name="email" type="email" placeholder="name@example.com" lay-verify="required|email" />
+          <input
+            name="email"
+            type="email"
+            placeholder="name@example.com"
+            lay-verify="required|email"
+          />
         </label>
         <label class="demo-field">
           <span>Role</span>
@@ -46,11 +70,21 @@
         </label>
         <label class="demo-field">
           <span>Notifications</span>
-          <span><input name="notifications" type="checkbox" value="enabled" checked /> Enable notifications</span>
+          <span
+            ><input
+              name="notifications"
+              type="checkbox"
+              value="enabled"
+              checked
+            />
+            Enable notifications</span
+          >
         </label>
         <div class="demo-actions">
           <button class="btn btn-primary" type="submit">Save</button>
-          <button class="btn btn-outline" type="button" id="read-values">Read values</button>
+          <button class="btn btn-outline" type="button" id="read-values">
+            Read values
+          </button>
         </div>
       </form>
       <pre class="demo-note" id="output" aria-live="polite"></pre>
@@ -68,7 +102,11 @@
         );
       });
       form.on('submit(profile)', ({ field }) => {
-        document.querySelector('#output').textContent = JSON.stringify(field, null, 2);
+        document.querySelector('#output').textContent = JSON.stringify(
+          field,
+          null,
+          2,
+        );
         return false;
       });
     </script>

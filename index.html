@@ -4,30 +4,100 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="Layui 3 native ES modules and daisyUI 5 component showcase." />
+    <meta
+      name="description"
+      content="Layui 3 native ES modules and daisyUI 5 component showcase."
+    />
     <title>Layui × daisyUI — Native ESM Showcase</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="./src/css/index.css" />
     <style>
-      :root { scroll-behavior: smooth; }
-      body { min-width: 320px; background: var(--color-base-200); }
-      .site-shell { width: min(1180px, calc(100% - 2rem)); margin-inline: auto; }
-      .glass-nav { background: color-mix(in srgb, var(--color-base-100) 86%, transparent); backdrop-filter: blur(18px); }
-      .hero-grid { background-image: radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 34%), radial-gradient(circle at 85% 90%, color-mix(in srgb, var(--color-secondary) 14%, transparent), transparent 32%); }
-      .demo-card { min-width: 0; border: 1px solid var(--color-base-300); background: var(--color-base-100); border-radius: 1.25rem; }
-      .demo-card-body { padding: clamp(1rem, 2.5vw, 1.5rem); }
-      .demo-label { display: block; margin-bottom: .75rem; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--color-primary); }
-      .demo-mount { min-width: 0; }
-      .demo-mount > * { max-width: 100%; }
-      .demo-field { display: grid; gap: .4rem; margin-block: .9rem; }
-      .demo-output { min-height: 2.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-      .showcase-section { scroll-margin-top: 6rem; }
-      .showcase-section + .showcase-section { margin-top: 3rem; }
-      .metric-card { border: 1px solid var(--color-base-300); background: var(--color-base-100); border-radius: 1rem; padding: 1rem 1.25rem; }
-      .demo-menu { max-width: 100%; }
-      .lay-pagination { gap: .6rem; }
-      @media (prefers-reduced-motion: reduce) { :root { scroll-behavior: auto; } }
+      :root {
+        scroll-behavior: smooth;
+      }
+      body {
+        min-width: 320px;
+        background: var(--color-base-200);
+      }
+      .site-shell {
+        width: min(1180px, calc(100% - 2rem));
+        margin-inline: auto;
+      }
+      .glass-nav {
+        background: color-mix(in srgb, var(--color-base-100) 86%, transparent);
+        backdrop-filter: blur(18px);
+      }
+      .hero-grid {
+        background-image:
+          radial-gradient(
+            circle at 15% 10%,
+            color-mix(in srgb, var(--color-primary) 16%, transparent),
+            transparent 34%
+          ),
+          radial-gradient(
+            circle at 85% 90%,
+            color-mix(in srgb, var(--color-secondary) 14%, transparent),
+            transparent 32%
+          );
+      }
+      .demo-card {
+        min-width: 0;
+        border: 1px solid var(--color-base-300);
+        background: var(--color-base-100);
+        border-radius: 1.25rem;
+      }
+      .demo-card-body {
+        padding: clamp(1rem, 2.5vw, 1.5rem);
+      }
+      .demo-label {
+        display: block;
+        margin-bottom: 0.75rem;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-primary);
+      }
+      .demo-mount {
+        min-width: 0;
+      }
+      .demo-mount > * {
+        max-width: 100%;
+      }
+      .demo-field {
+        display: grid;
+        gap: 0.4rem;
+        margin-block: 0.9rem;
+      }
+      .demo-output {
+        min-height: 2.5rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .showcase-section {
+        scroll-margin-top: 6rem;
+      }
+      .showcase-section + .showcase-section {
+        margin-top: 3rem;
+      }
+      .metric-card {
+        border: 1px solid var(--color-base-300);
+        background: var(--color-base-100);
+        border-radius: 1rem;
+        padding: 1rem 1.25rem;
+      }
+      .demo-menu {
+        max-width: 100%;
+      }
+      .lay-pagination {
+        gap: 0.6rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        :root {
+          scroll-behavior: auto;
+        }
+      }
     </style>
     <script type="importmap">
       {
@@ -42,212 +112,486 @@
     <header class="sticky top-0 z-50 glass-nav border-b border-base-300">
       <div class="site-shell navbar min-h-16 px-0">
         <div class="flex-1 gap-3">
-          <a href="#" class="flex items-center gap-2 text-lg font-black tracking-tight">
-            <span class="grid size-9 place-items-center rounded-xl bg-primary text-primary-content">L</span>
+          <a
+            href="#"
+            class="flex items-center gap-2 text-lg font-black tracking-tight"
+          >
+            <span
+              class="grid size-9 place-items-center rounded-xl bg-primary text-primary-content"
+              >L</span
+            >
             Layui <span class="text-primary">×</span> daisyUI
           </a>
-          <span class="badge badge-outline badge-sm hidden sm:inline-flex">3.0 · ESM preview</span>
+          <span class="badge badge-outline badge-sm hidden sm:inline-flex"
+            >3.0 · ESM preview</span
+          >
         </div>
         <div class="flex-none gap-2">
-          <a class="btn btn-ghost btn-sm hidden sm:inline-flex" href="#components">Components</a>
-          <a class="btn btn-ghost btn-sm hidden sm:inline-flex" href="#quickstart">Quick start</a>
-          <a class="btn btn-primary btn-sm" href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a
+            class="btn btn-ghost btn-sm hidden sm:inline-flex"
+            href="#components"
+            >Components</a
+          >
+          <a
+            class="btn btn-ghost btn-sm hidden sm:inline-flex"
+            href="#quickstart"
+            >Quick start</a
+          >
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter"
+            target="_blank"
+            rel="noreferrer"
+            >GitHub ↗</a
+          >
         </div>
       </div>
     </header>
 
     <main class="site-shell pb-20">
-      <section class="hero-grid my-7 overflow-hidden rounded-[2rem] border border-base-300 bg-base-100">
-        <div class="hero-content w-full flex-col items-start gap-8 px-6 py-12 sm:px-10 lg:flex-row lg:justify-between lg:py-16">
+      <section
+        class="hero-grid my-7 overflow-hidden rounded-[2rem] border border-base-300 bg-base-100"
+      >
+        <div
+          class="hero-content w-full flex-col items-start gap-8 px-6 py-12 sm:px-10 lg:flex-row lg:justify-between lg:py-16"
+        >
           <div class="max-w-2xl">
             <div class="mb-4 flex flex-wrap gap-2">
-              <span class="badge badge-primary badge-outline">Native browser modules</span>
-              <span class="badge badge-secondary badge-outline">No build step</span>
+              <span class="badge badge-primary badge-outline"
+                >Native browser modules</span
+              >
+              <span class="badge badge-secondary badge-outline"
+                >No build step</span
+              >
               <span class="badge badge-accent badge-outline">daisyUI 5</span>
             </div>
-            <h1 class="text-4xl font-black leading-tight tracking-tight sm:text-6xl">
-              Layui, <span class="text-primary">rebuilt</span><br />for the native web.
+            <h1
+              class="text-4xl font-black leading-tight tracking-tight sm:text-6xl"
+            >
+              Layui, <span class="text-primary">rebuilt</span><br />for the
+              native web.
             </h1>
-            <p class="mt-5 max-w-xl text-base leading-8 text-base-content/70 sm:text-lg">
-              保留熟悉的 Layui JavaScript API，把组件渲染层整体替换为原生 HTML、浏览器能力与 daisyUI。
-              不生成 bundle，不需要本地编译，浏览器通过 importmap 直接加载 ES Modules。
+            <p
+              class="mt-5 max-w-xl text-base leading-8 text-base-content/70 sm:text-lg"
+            >
+              保留熟悉的 Layui JavaScript API，把组件渲染层整体替换为原生
+              HTML、浏览器能力与 daisyUI。 不生成
+              bundle，不需要本地编译，浏览器通过 importmap 直接加载 ES Modules。
             </p>
             <div class="mt-7 flex flex-wrap gap-3">
-              <a href="#components" class="btn btn-primary">探索组件 <span aria-hidden="true">↓</span></a>
+              <a href="#components" class="btn btn-primary"
+                >探索组件 <span aria-hidden="true">↓</span></a
+              >
               <a href="#quickstart" class="btn btn-outline">开始使用</a>
             </div>
-            <div id="boot-status" class="mt-5 flex items-center gap-2 text-sm text-base-content/60" aria-live="polite">
-              <span class="loading loading-spinner loading-xs"></span> 正在加载原生模块…
+            <div
+              id="boot-status"
+              class="mt-5 flex items-center gap-2 text-sm text-base-content/60"
+              aria-live="polite"
+            >
+              <span class="loading loading-spinner loading-xs"></span>
+              正在加载原生模块…
             </div>
           </div>
-          <div class="w-full max-w-sm rounded-2xl border border-base-300 bg-base-100/85 p-4 shadow-xl backdrop-blur">
+          <div
+            class="w-full max-w-sm rounded-2xl border border-base-300 bg-base-100/85 p-4 shadow-xl backdrop-blur"
+          >
             <div class="mb-3 flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-widest text-base-content/50">Runtime stack</span>
+              <span
+                class="text-xs font-bold uppercase tracking-widest text-base-content/50"
+                >Runtime stack</span
+              >
               <span class="badge badge-success badge-sm">Browser-native</span>
             </div>
             <div class="space-y-2 font-mono text-sm">
-              <div class="flex items-center justify-between rounded-lg bg-base-200 p-3"><span>HTML + CSS</span><span class="text-success">✓</span></div>
-              <div class="flex items-center justify-between rounded-lg bg-base-200 p-3"><span>ES Modules</span><span class="text-success">✓</span></div>
-              <div class="flex items-center justify-between rounded-lg bg-base-200 p-3"><span>Import Maps</span><span class="text-success">✓</span></div>
-              <div class="flex items-center justify-between rounded-lg bg-base-200 p-3"><span>daisyUI 5</span><span class="text-success">✓</span></div>
-              <div class="flex items-center justify-between rounded-lg bg-base-200 p-3"><span>Build pipeline</span><span class="text-error">none</span></div>
+              <div
+                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
+              >
+                <span>HTML + CSS</span><span class="text-success">✓</span>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
+              >
+                <span>ES Modules</span><span class="text-success">✓</span>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
+              >
+                <span>Import Maps</span><span class="text-success">✓</span>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
+              >
+                <span>daisyUI 5</span><span class="text-success">✓</span>
+              </div>
+              <div
+                class="flex items-center justify-between rounded-lg bg-base-200 p-3"
+              >
+                <span>Build pipeline</span><span class="text-error">none</span>
+              </div>
             </div>
-            <p class="mt-4 text-xs leading-5 text-base-content/50">CDN 资源仅用于展示页。生产环境可固定版本、自托管静态资源和样式表。</p>
+            <p class="mt-4 text-xs leading-5 text-base-content/50">
+              CDN 资源仅用于展示页。生产环境可固定版本、自托管静态资源和样式表。
+            </p>
           </div>
         </div>
       </section>
 
       <section class="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div class="metric-card"><div class="text-2xl font-black">25</div><div class="mt-1 text-xs text-base-content/60">UI component modules</div></div>
-        <div class="metric-card"><div class="text-2xl font-black">0</div><div class="mt-1 text-xs text-base-content/60">Local build steps</div></div>
-        <div class="metric-card"><div class="text-2xl font-black">2</div><div class="mt-1 text-xs text-base-content/60">Import map dependencies</div></div>
-        <div class="metric-card"><div class="text-2xl font-black">100%</div><div class="mt-1 text-xs text-base-content/60">Native module loading</div></div>
+        <div class="metric-card">
+          <div class="text-2xl font-black">25</div>
+          <div class="mt-1 text-xs text-base-content/60">
+            UI component modules
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="text-2xl font-black">0</div>
+          <div class="mt-1 text-xs text-base-content/60">Local build steps</div>
+        </div>
+        <div class="metric-card">
+          <div class="text-2xl font-black">2</div>
+          <div class="mt-1 text-xs text-base-content/60">
+            Import map dependencies
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="text-2xl font-black">100%</div>
+          <div class="mt-1 text-xs text-base-content/60">
+            Native module loading
+          </div>
+        </div>
       </section>
 
       <section id="components" class="showcase-section mt-14">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div><div class="demo-label">Live component playground</div><h2 class="text-3xl font-black tracking-tight">组件展台</h2><p class="mt-2 text-sm text-base-content/60">以下示例直接调用当前分支中的 Layui API，而不是静态 UI mockup。</p></div>
+          <div>
+            <div class="demo-label">Live component playground</div>
+            <h2 class="text-3xl font-black tracking-tight">组件展台</h2>
+            <p class="mt-2 text-sm text-base-content/60">
+              以下示例直接调用当前分支中的 Layui API，而不是静态 UI mockup。
+            </p>
+          </div>
           <span class="badge badge-outline">Interactive demos</span>
         </div>
 
         <div class="grid gap-4 lg:grid-cols-2">
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Form · Validation</span>
-            <h3 class="mb-4 text-lg font-bold">原生表单与校验</h3>
-            <form id="profile-form" class="lay-form" lay-filter="profile">
-              <label class="demo-field"><span class="label-text">昵称</span><input class="input input-bordered w-full" name="nickname" placeholder="输入昵称" lay-verify="required" /></label>
-              <label class="demo-field"><span class="label-text">邮箱</span><input class="input input-bordered w-full" name="email" type="email" placeholder="name@example.com" lay-verify="required|email" /></label>
-              <label class="demo-field"><span class="label-text">角色</span><select class="select select-bordered w-full" name="role"><option value="developer">Developer</option><option value="designer">Designer</option><option value="product">Product</option></select></label>
-              <label class="flex items-center gap-2 py-1"><input class="checkbox checkbox-primary" type="checkbox" name="updates" value="yes" checked /><span class="text-sm">接收项目更新</span></label>
-              <div class="mt-4 flex flex-wrap gap-2"><button class="btn btn-primary btn-sm" type="submit">提交校验</button><button class="btn btn-outline btn-sm" type="button" id="read-form">读取 form.val()</button></div>
-            </form>
-            <pre id="form-output" class="demo-output mt-3 rounded-xl bg-base-200 p-3 text-xs" aria-live="polite">提交表单或点击读取按钮…</pre>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Table · Data</span>
-            <h3 class="mb-4 text-lg font-bold">数据表格</h3>
-            <div id="table-demo" class="demo-mount"></div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Date picker · Native input</span>
-            <h3 class="mb-4 text-lg font-bold">日期选择</h3>
-            <div id="date-demo" class="demo-mount"></div>
-            <p class="mt-3 text-xs text-base-content/50">由浏览器原生日期控件负责日历、键盘与本地化输入。</p>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Color picker · Native color input</span>
-            <h3 class="mb-4 text-lg font-bold">颜色选择</h3>
-            <div id="color-demo" class="demo-mount"></div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Slider · Range</span>
-            <h3 class="mb-4 text-lg font-bold">滑块</h3>
-            <div id="slider-demo" class="demo-mount"></div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Rate · Radio group</span>
-            <h3 class="mb-4 text-lg font-bold">评分</h3>
-            <div id="rate-demo" class="demo-mount"></div><p id="rate-output" class="mt-2 text-xs text-base-content/50" aria-live="polite">当前评分：4</p>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Progress · HTML progress</span>
-            <h3 class="mb-4 text-lg font-bold">进度条</h3>
-            <div id="progress-demo" class="demo-mount"></div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Pagination · Join</span>
-            <h3 class="mb-4 text-lg font-bold">分页</h3>
-            <div id="page-demo" class="demo-mount"></div>
-            <p id="page-output" class="mt-3 text-xs text-base-content/50" aria-live="polite">当前第 1 页</p>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Tree · Nested disclosure</span>
-            <h3 class="mb-4 text-lg font-bold">树形菜单</h3>
-            <div id="tree-demo" class="demo-mount"></div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Transfer · Two list selector</span>
-            <h3 class="mb-4 text-lg font-bold">穿梭框</h3>
-            <div id="transfer-demo" class="demo-mount"></div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Tabs · Native panels</span>
-            <h3 class="mb-4 text-lg font-bold">标签页</h3>
-            <div id="tabs-demo" class="demo-mount"></div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Collapse · Details / Summary</span>
-            <h3 class="mb-4 text-lg font-bold">折叠面板</h3>
-            <div id="collapse-demo" class="demo-mount space-y-2">
-              <details><summary>为什么采用原生控件？</summary><p class="px-4 py-3 text-sm text-base-content/70">交互语义交给浏览器，组件只负责 Layui API 与展示层组织。</p></details>
-              <details><summary>项目是否需要构建？</summary><p class="px-4 py-3 text-sm text-base-content/70">示例直接加载 src ESM，通过 importmap 解析外部依赖。</p></details>
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Form · Validation</span>
+              <h3 class="mb-4 text-lg font-bold">原生表单与校验</h3>
+              <form id="profile-form" class="lay-form" lay-filter="profile">
+                <label class="demo-field"
+                  ><span class="label-text">昵称</span
+                  ><input
+                    class="input input-bordered w-full"
+                    name="nickname"
+                    placeholder="输入昵称"
+                    lay-verify="required"
+                /></label>
+                <label class="demo-field"
+                  ><span class="label-text">邮箱</span
+                  ><input
+                    class="input input-bordered w-full"
+                    name="email"
+                    type="email"
+                    placeholder="name@example.com"
+                    lay-verify="required|email"
+                /></label>
+                <label class="demo-field"
+                  ><span class="label-text">角色</span
+                  ><select class="select select-bordered w-full" name="role">
+                    <option value="developer">Developer</option>
+                    <option value="designer">Designer</option>
+                    <option value="product">Product</option>
+                  </select></label
+                >
+                <label class="flex items-center gap-2 py-1"
+                  ><input
+                    class="checkbox checkbox-primary"
+                    type="checkbox"
+                    name="updates"
+                    value="yes"
+                    checked
+                  /><span class="text-sm">接收项目更新</span></label
+                >
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <button class="btn btn-primary btn-sm" type="submit">
+                    提交校验</button
+                  ><button
+                    class="btn btn-outline btn-sm"
+                    type="button"
+                    id="read-form"
+                  >
+                    读取 form.val()
+                  </button>
+                </div>
+              </form>
+              <pre
+                id="form-output"
+                class="demo-output mt-3 rounded-xl bg-base-200 p-3 text-xs"
+                aria-live="polite"
+              >
+提交表单或点击读取按钮…</pre>
             </div>
-          </div></article>
+          </article>
 
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Breadcrumb · Semantic nav</span>
-            <h3 class="mb-4 text-lg font-bold">面包屑</h3>
-            <div id="breadcrumb-demo" class="demo-mount"><a href="#components">Home</a><a href="#components">Components</a><a href="#components">Breadcrumb</a></div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Carousel · Scroll snap</span>
-            <h3 class="mb-4 text-lg font-bold">轮播</h3>
-            <div id="carousel-demo" class="demo-mount overflow-hidden rounded-xl">
-              <div carousel-item><div class="grid h-44 w-full place-items-center rounded-xl bg-primary text-3xl font-black text-primary-content">NATIVE HTML</div></div>
-              <div carousel-item><div class="grid h-44 w-full place-items-center rounded-xl bg-secondary text-3xl font-black text-secondary-content">daisyUI 5</div></div>
-              <div carousel-item><div class="grid h-44 w-full place-items-center rounded-xl bg-accent text-3xl font-black text-accent-content">NO BUILD</div></div>
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Table · Data</span>
+              <h3 class="mb-4 text-lg font-bold">数据表格</h3>
+              <div id="table-demo" class="demo-mount"></div>
             </div>
-          </div></article>
+          </article>
 
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Menu · Disclosure</span>
-            <h3 class="mb-4 text-lg font-bold">菜单</h3>
-            <ul id="menu-demo" class="menu demo-menu w-full rounded-box bg-base-200">
-              <li><a href="#components">Overview</a></li><li><details open><summary>Components</summary><ul><li><a href="#components">Form</a></li><li><a href="#components">Table</a></li></ul></details></li>
-            </ul>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Layer · Dialog / Toast</span>
-            <h3 class="mb-4 text-lg font-bold">消息与弹层</h3>
-            <div class="flex flex-wrap gap-2"><button id="toast-demo" class="btn btn-primary btn-sm">显示 Toast</button><button id="dialog-demo" class="btn btn-outline btn-sm">打开 Dialog</button></div>
-            <p class="mt-3 text-xs text-base-content/50">原生 dialog + daisyUI modal / alert 结构。</p>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Code · Mockup</span>
-            <h3 class="mb-4 text-lg font-bold">代码展示</h3>
-            <div id="code-demo" class="demo-mount">const app = 'native';\nconsole.log(app);</div>
-          </div></article>
-
-          <article class="demo-card"><div class="demo-card-body">
-            <span class="demo-label">Flow · IntersectionObserver</span>
-            <h3 class="mb-4 text-lg font-bold">滚动加载</h3>
-            <div id="flow-demo" class="demo-mount max-h-52 overflow-auto rounded-xl border border-base-300 p-3">
-              <p class="text-sm text-base-content/60">点击按钮追加内容，也支持滚动触发。</p>
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Date picker · Native input</span>
+              <h3 class="mb-4 text-lg font-bold">日期选择</h3>
+              <div id="date-demo" class="demo-mount"></div>
+              <p class="mt-3 text-xs text-base-content/50">
+                由浏览器原生日期控件负责日历、键盘与本地化输入。
+              </p>
             </div>
-          </div></article>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Color picker · Native color input</span>
+              <h3 class="mb-4 text-lg font-bold">颜色选择</h3>
+              <div id="color-demo" class="demo-mount"></div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Slider · Range</span>
+              <h3 class="mb-4 text-lg font-bold">滑块</h3>
+              <div id="slider-demo" class="demo-mount"></div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Rate · Radio group</span>
+              <h3 class="mb-4 text-lg font-bold">评分</h3>
+              <div id="rate-demo" class="demo-mount"></div>
+              <p
+                id="rate-output"
+                class="mt-2 text-xs text-base-content/50"
+                aria-live="polite"
+              >
+                当前评分：4
+              </p>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Progress · HTML progress</span>
+              <h3 class="mb-4 text-lg font-bold">进度条</h3>
+              <div id="progress-demo" class="demo-mount"></div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Pagination · Join</span>
+              <h3 class="mb-4 text-lg font-bold">分页</h3>
+              <div id="page-demo" class="demo-mount"></div>
+              <p
+                id="page-output"
+                class="mt-3 text-xs text-base-content/50"
+                aria-live="polite"
+              >
+                当前第 1 页
+              </p>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Tree · Nested disclosure</span>
+              <h3 class="mb-4 text-lg font-bold">树形菜单</h3>
+              <div id="tree-demo" class="demo-mount"></div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Transfer · Two list selector</span>
+              <h3 class="mb-4 text-lg font-bold">穿梭框</h3>
+              <div id="transfer-demo" class="demo-mount"></div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Tabs · Native panels</span>
+              <h3 class="mb-4 text-lg font-bold">标签页</h3>
+              <div id="tabs-demo" class="demo-mount"></div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Collapse · Details / Summary</span>
+              <h3 class="mb-4 text-lg font-bold">折叠面板</h3>
+              <div id="collapse-demo" class="demo-mount space-y-2">
+                <details>
+                  <summary>为什么采用原生控件？</summary>
+                  <p class="px-4 py-3 text-sm text-base-content/70">
+                    交互语义交给浏览器，组件只负责 Layui API 与展示层组织。
+                  </p>
+                </details>
+                <details>
+                  <summary>项目是否需要构建？</summary>
+                  <p class="px-4 py-3 text-sm text-base-content/70">
+                    示例直接加载 src ESM，通过 importmap 解析外部依赖。
+                  </p>
+                </details>
+              </div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Breadcrumb · Semantic nav</span>
+              <h3 class="mb-4 text-lg font-bold">面包屑</h3>
+              <div id="breadcrumb-demo" class="demo-mount">
+                <a href="#components">Home</a
+                ><a href="#components">Components</a
+                ><a href="#components">Breadcrumb</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Carousel · Scroll snap</span>
+              <h3 class="mb-4 text-lg font-bold">轮播</h3>
+              <div
+                id="carousel-demo"
+                class="demo-mount overflow-hidden rounded-xl"
+              >
+                <div carousel-item>
+                  <div
+                    class="grid h-44 w-full place-items-center rounded-xl bg-primary text-3xl font-black text-primary-content"
+                  >
+                    NATIVE HTML
+                  </div>
+                </div>
+                <div carousel-item>
+                  <div
+                    class="grid h-44 w-full place-items-center rounded-xl bg-secondary text-3xl font-black text-secondary-content"
+                  >
+                    daisyUI 5
+                  </div>
+                </div>
+                <div carousel-item>
+                  <div
+                    class="grid h-44 w-full place-items-center rounded-xl bg-accent text-3xl font-black text-accent-content"
+                  >
+                    NO BUILD
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Menu · Disclosure</span>
+              <h3 class="mb-4 text-lg font-bold">菜单</h3>
+              <ul
+                id="menu-demo"
+                class="menu demo-menu w-full rounded-box bg-base-200"
+              >
+                <li><a href="#components">Overview</a></li>
+                <li>
+                  <details open>
+                    <summary>Components</summary>
+                    <ul>
+                      <li><a href="#components">Form</a></li>
+                      <li><a href="#components">Table</a></li>
+                    </ul>
+                  </details>
+                </li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Layer · Dialog / Toast</span>
+              <h3 class="mb-4 text-lg font-bold">消息与弹层</h3>
+              <div class="flex flex-wrap gap-2">
+                <button id="toast-demo" class="btn btn-primary btn-sm">
+                  显示 Toast</button
+                ><button id="dialog-demo" class="btn btn-outline btn-sm">
+                  打开 Dialog
+                </button>
+              </div>
+              <p class="mt-3 text-xs text-base-content/50">
+                原生 dialog + daisyUI modal / alert 结构。
+              </p>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Code · Mockup</span>
+              <h3 class="mb-4 text-lg font-bold">代码展示</h3>
+              <div id="code-demo" class="demo-mount">
+                const app = 'native';\nconsole.log(app);
+              </div>
+            </div>
+          </article>
+
+          <article class="demo-card">
+            <div class="demo-card-body">
+              <span class="demo-label">Flow · IntersectionObserver</span>
+              <h3 class="mb-4 text-lg font-bold">滚动加载</h3>
+              <div
+                id="flow-demo"
+                class="demo-mount max-h-52 overflow-auto rounded-xl border border-base-300 p-3"
+              >
+                <p class="text-sm text-base-content/60">
+                  点击按钮追加内容，也支持滚动触发。
+                </p>
+              </div>
+            </div>
+          </article>
         </div>
-        <div id="demo-errors" class="mt-6 hidden rounded-xl border border-error/30 bg-error/5 p-4 text-sm" role="status"></div>
+        <div
+          id="demo-errors"
+          class="mt-6 hidden rounded-xl border border-error/30 bg-error/5 p-4 text-sm"
+          role="status"
+        ></div>
       </section>
 
       <section id="quickstart" class="showcase-section mt-16">
-        <div class="mb-6"><div class="demo-label">No build. No bundle.</div><h2 class="text-3xl font-black tracking-tight">几行代码即可开始</h2><p class="mt-2 text-sm text-base-content/60">用浏览器自己的模块系统加载 Layui，不依赖 Rollup / Vite / PostCSS。</p></div>
-        <div class="overflow-hidden rounded-2xl border border-base-300 bg-neutral text-neutral-content shadow-lg">
-          <div class="flex items-center justify-between border-b border-neutral-content/15 px-4 py-3"><span class="text-xs font-bold uppercase tracking-wider opacity-70">index.html</span><button id="copy-code" class="btn btn-ghost btn-xs">复制示例</button></div>
-          <pre class="overflow-x-auto p-5 text-xs leading-7 sm:text-sm"><code id="quickstart-code">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" /&gt;
+        <div class="mb-6">
+          <div class="demo-label">No build. No bundle.</div>
+          <h2 class="text-3xl font-black tracking-tight">几行代码即可开始</h2>
+          <p class="mt-2 text-sm text-base-content/60">
+            用浏览器自己的模块系统加载 Layui，不依赖 Rollup / Vite / PostCSS。
+          </p>
+        </div>
+        <div
+          class="overflow-hidden rounded-2xl border border-base-300 bg-neutral text-neutral-content shadow-lg"
+        >
+          <div
+            class="flex items-center justify-between border-b border-neutral-content/15 px-4 py-3"
+          >
+            <span class="text-xs font-bold uppercase tracking-wider opacity-70"
+              >index.html</span
+            ><button id="copy-code" class="btn btn-ghost btn-xs">
+              复制示例
+            </button>
+          </div>
+          <pre
+            class="overflow-x-auto p-5 text-xs leading-7 sm:text-sm"
+          ><code id="quickstart-code">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" /&gt;
 &lt;script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"&gt;&lt;/script&gt;
 &lt;link rel="stylesheet" href="./src/css/index.css" /&gt;
 
@@ -267,15 +611,29 @@
 &lt;/script&gt;</code></pre>
         </div>
         <div class="mt-5 flex flex-wrap gap-3">
-          <a class="btn btn-primary btn-sm" href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter">查看源码</a>
-          <a class="btn btn-ghost btn-sm" href="https://github.com/qq1037305420/layui/blob/feat/daisyui-adapter/docs/daisyui-migration.md">迁移说明 ↗</a>
-          <a class="btn btn-ghost btn-sm" href="https://github.com/qq1037305420/layui/blob/feat/daisyui-adapter/examples/native/index.html">最小示例 ↗</a>
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter"
+            >查看源码</a
+          >
+          <a
+            class="btn btn-ghost btn-sm"
+            href="https://github.com/qq1037305420/layui/blob/feat/daisyui-adapter/docs/daisyui-migration.md"
+            >迁移说明 ↗</a
+          >
+          <a
+            class="btn btn-ghost btn-sm"
+            href="https://github.com/qq1037305420/layui/blob/feat/daisyui-adapter/examples/native/index.html"
+            >最小示例 ↗</a
+          >
         </div>
       </section>
     </main>
 
     <footer class="border-t border-base-300 bg-base-100">
-      <div class="site-shell flex flex-col justify-between gap-3 py-8 text-sm text-base-content/60 sm:flex-row">
+      <div
+        class="site-shell flex flex-col justify-between gap-3 py-8 text-sm text-base-content/60 sm:flex-row"
+      >
         <span>Layui × daisyUI · Native ESM experiment</span>
         <span>Independent branch preview · main remains untouched</span>
       </div>
@@ -283,9 +641,24 @@
 
     <script type="module">
       import {
-        form, table, datePicker, colorPicker, slider, rate, progress,
-        laypage, tree, transfer, tabs, collapse, breadcrumb, carousel,
-        menu, layer, code, flow,
+        form,
+        table,
+        datePicker,
+        colorPicker,
+        slider,
+        rate,
+        progress,
+        laypage,
+        tree,
+        transfer,
+        tabs,
+        collapse,
+        breadcrumb,
+        carousel,
+        menu,
+        layer,
+        code,
+        flow,
       } from './src/index.js';
 
       const errors = [];
@@ -299,7 +672,9 @@
       };
       const output = (id, value) => {
         const target = document.getElementById(id);
-        if (target) target.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+        if (target)
+          target.textContent =
+            typeof value === 'string' ? value : JSON.stringify(value, null, 2);
       };
 
       report('form', () => {
@@ -318,11 +693,13 @@
           elem: '#table-demo',
           id: 'showcase-users',
           title: '团队成员',
-          cols: [[
-            { field: 'name', title: 'Name', minWidth: 120 },
-            { field: 'role', title: 'Role', minWidth: 110 },
-            { field: 'status', title: 'Status', minWidth: 90 },
-          ]],
+          cols: [
+            [
+              { field: 'name', title: 'Name', minWidth: 120 },
+              { field: 'role', title: 'Role', minWidth: 110 },
+              { field: 'status', title: 'Status', minWidth: 90 },
+            ],
+          ],
           data: [
             { name: 'Alex Chen', role: 'Developer', status: 'Active' },
             { name: 'Morgan Lee', role: 'Designer', status: 'Active' },
@@ -332,66 +709,169 @@
         });
       });
 
-      report('date picker', () => datePicker.render({ elem: '#date-demo', type: 'date', value: '2026-12-01' }));
-      report('color picker', () => colorPicker.render({ elem: '#color-demo', color: '#16b777', predefine: true, alpha: true }));
-      report('slider', () => slider.render({ elem: '#slider-demo', min: 0, max: 100, value: 42, input: true, tips: true }));
-      report('rate', () => rate.render({ elem: '#rate-demo', length: 5, value: 4, text: true, choose: (value) => output('rate-output', '当前评分：' + value) }));
-      report('progress', () => progress.render({ elem: '#progress-demo', percent: 72, showPercent: true, size: 'lg' }));
-      report('pagination', () => laypage.render({ elem: '#page-demo', count: 96, current: 1, limit: 10, layout: ['prev', 'page', 'next'], onChange: ({ options }) => output('page-output', '当前第 ' + options.current + ' 页') }));
-      report('tree', () => tree.render({
-        elem: '#tree-demo',
-        showCheckbox: true,
-        data: [
-          { id: 'docs', title: 'Documentation', spread: true, children: [
-            { id: 'guide', title: 'Getting started' },
-            { id: 'api', title: 'API reference' },
-          ] },
-          { id: 'community', title: 'Community', children: [
-            { id: 'issues', title: 'Issues' },
-            { id: 'discussions', title: 'Discussions' },
-          ] },
-        ],
-      }));
-      report('transfer', () => transfer.render({
-        elem: '#transfer-demo',
-        showSearch: true,
-        data: [
-          { value: 'html', title: 'HTML' },
-          { value: 'css', title: 'CSS' },
-          { value: 'js', title: 'JavaScript' },
-          { value: 'a11y', title: 'Accessibility' },
-        ],
-        value: ['js'],
-      }));
-      report('tabs', () => tabs.render({
-        elem: '#tabs-demo',
-        index: 0,
-        header: [
-          { id: 'api', title: 'API' },
-          { id: 'design', title: 'Design' },
-          { id: 'runtime', title: 'Runtime' },
-        ],
-        body: [
-          { id: 'api', content: '<p class="p-4 text-sm">保留 Layui 的配置、实例与事件 API。</p>' },
-          { id: 'design', content: '<p class="p-4 text-sm">视觉层由 daisyUI 和语义化 HTML 负责。</p>' },
-          { id: 'runtime', content: '<p class="p-4 text-sm">浏览器原生 ESM + importmap，无需 bundle。</p>' },
-        ],
-      }));
-      report('collapse', () => collapse.render({ elem: '#collapse-demo', accordion: true }));
-      report('breadcrumb', () => breadcrumb.render({ elem: '#breadcrumb-demo' }));
-      report('carousel', () => carousel.render({ elem: '#carousel-demo', width: '100%', height: '176px', autoplay: false, arrow: 'always', indicator: 'inside' }));
+      report('date picker', () =>
+        datePicker.render({
+          elem: '#date-demo',
+          type: 'date',
+          value: '2026-12-01',
+        }),
+      );
+      report('color picker', () =>
+        colorPicker.render({
+          elem: '#color-demo',
+          color: '#16b777',
+          predefine: true,
+          alpha: true,
+        }),
+      );
+      report('slider', () =>
+        slider.render({
+          elem: '#slider-demo',
+          min: 0,
+          max: 100,
+          value: 42,
+          input: true,
+          tips: true,
+        }),
+      );
+      report('rate', () =>
+        rate.render({
+          elem: '#rate-demo',
+          length: 5,
+          value: 4,
+          text: true,
+          choose: (value) => output('rate-output', '当前评分：' + value),
+        }),
+      );
+      report('progress', () =>
+        progress.render({
+          elem: '#progress-demo',
+          percent: 72,
+          showPercent: true,
+          size: 'lg',
+        }),
+      );
+      report('pagination', () =>
+        laypage.render({
+          elem: '#page-demo',
+          count: 96,
+          current: 1,
+          limit: 10,
+          layout: ['prev', 'page', 'next'],
+          onChange: ({ options }) =>
+            output('page-output', '当前第 ' + options.current + ' 页'),
+        }),
+      );
+      report('tree', () =>
+        tree.render({
+          elem: '#tree-demo',
+          showCheckbox: true,
+          data: [
+            {
+              id: 'docs',
+              title: 'Documentation',
+              spread: true,
+              children: [
+                { id: 'guide', title: 'Getting started' },
+                { id: 'api', title: 'API reference' },
+              ],
+            },
+            {
+              id: 'community',
+              title: 'Community',
+              children: [
+                { id: 'issues', title: 'Issues' },
+                { id: 'discussions', title: 'Discussions' },
+              ],
+            },
+          ],
+        }),
+      );
+      report('transfer', () =>
+        transfer.render({
+          elem: '#transfer-demo',
+          showSearch: true,
+          data: [
+            { value: 'html', title: 'HTML' },
+            { value: 'css', title: 'CSS' },
+            { value: 'js', title: 'JavaScript' },
+            { value: 'a11y', title: 'Accessibility' },
+          ],
+          value: ['js'],
+        }),
+      );
+      report('tabs', () =>
+        tabs.render({
+          elem: '#tabs-demo',
+          index: 0,
+          header: [
+            { id: 'api', title: 'API' },
+            { id: 'design', title: 'Design' },
+            { id: 'runtime', title: 'Runtime' },
+          ],
+          body: [
+            {
+              id: 'api',
+              content:
+                '<p class="p-4 text-sm">保留 Layui 的配置、实例与事件 API。</p>',
+            },
+            {
+              id: 'design',
+              content:
+                '<p class="p-4 text-sm">视觉层由 daisyUI 和语义化 HTML 负责。</p>',
+            },
+            {
+              id: 'runtime',
+              content:
+                '<p class="p-4 text-sm">浏览器原生 ESM + importmap，无需 bundle。</p>',
+            },
+          ],
+        }),
+      );
+      report('collapse', () =>
+        collapse.render({ elem: '#collapse-demo', accordion: true }),
+      );
+      report('breadcrumb', () =>
+        breadcrumb.render({ elem: '#breadcrumb-demo' }),
+      );
+      report('carousel', () =>
+        carousel.render({
+          elem: '#carousel-demo',
+          width: '100%',
+          height: '176px',
+          autoplay: false,
+          arrow: 'always',
+          indicator: 'inside',
+        }),
+      );
       report('menu', () => menu.render({ elem: '#menu-demo' }));
-      report('code', () => code({ elem: '#code-demo', title: 'ES Module', lang: 'javascript', header: true, ln: true, copy: true }));
+      report('code', () =>
+        code({
+          elem: '#code-demo',
+          title: 'ES Module',
+          lang: 'javascript',
+          header: true,
+          ln: true,
+          copy: true,
+        }),
+      );
 
-      report('flow', () => flow.render({
-        elem: '#flow-demo',
-        isAuto: false,
-        moreText: '加载更多示例',
-        end: '演示内容已加载完毕',
-        done: ({ next, page }) => {
-          next('<div class="alert alert-info mt-2"><span>原生加载回调 · 第 ' + page + ' 批</span></div>', page >= 3);
-        },
-      }));
+      report('flow', () =>
+        flow.render({
+          elem: '#flow-demo',
+          isAuto: false,
+          moreText: '加载更多示例',
+          end: '演示内容已加载完毕',
+          done: ({ next, page }) => {
+            next(
+              '<div class="alert alert-info mt-2"><span>原生加载回调 · 第 ' +
+                page +
+                ' 批</span></div>',
+              page >= 3,
+            );
+          },
+        }),
+      );
 
       document.getElementById('toast-demo').addEventListener('click', () => {
         layer.msg('Hello, daisyUI!', { icon: 1, time: 2200 });
@@ -399,29 +879,34 @@
       document.getElementById('dialog-demo').addEventListener('click', () => {
         layer.open({
           title: 'Native dialog',
-          content: '<p class="py-2">这个弹窗由浏览器原生 &lt;dialog&gt; 提供交互语义，样式来自 daisyUI。</p>',
+          content:
+            '<p class="py-2">这个弹窗由浏览器原生 &lt;dialog&gt; 提供交互语义，样式来自 daisyUI。</p>',
           btn: ['知道了'],
         });
       });
-      document.getElementById('copy-code').addEventListener('click', async () => {
-        const text = document.getElementById('quickstart-code').textContent;
-        const button = document.getElementById('copy-code');
-        try {
-          await navigator.clipboard.writeText(text);
-          button.textContent = '已复制';
-        } catch {
-          button.textContent = '复制失败';
-        }
-      });
+      document
+        .getElementById('copy-code')
+        .addEventListener('click', async () => {
+          const text = document.getElementById('quickstart-code').textContent;
+          const button = document.getElementById('copy-code');
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = '已复制';
+          } catch {
+            button.textContent = '复制失败';
+          }
+        });
 
       const status = document.getElementById('boot-status');
       if (errors.length) {
-        status.innerHTML = '<span class="badge badge-error badge-sm">部分组件加载失败</span><span>查看下方错误详情</span>';
+        status.innerHTML =
+          '<span class="badge badge-error badge-sm">部分组件加载失败</span><span>查看下方错误详情</span>';
         const panel = document.getElementById('demo-errors');
         panel.classList.remove('hidden');
         panel.textContent = errors.join('\n');
       } else {
-        status.innerHTML = '<span class="badge badge-success badge-sm">模块加载成功</span><span>当前展示页通过浏览器原生 ESM 运行</span>';
+        status.innerHTML =
+          '<span class="badge badge-success badge-sm">模块加载成功</span><span>当前展示页通过浏览器原生 ESM 运行</span>';
       }
     </script>
   </body>

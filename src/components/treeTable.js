@@ -39,7 +39,14 @@ const walkTree = (nodes, names, callback, path = []) => {
   });
 };
 
-const toFlat = (nodes, names, expanded, path = [], depth = 0, visible = true) => {
+const toFlat = (
+  nodes,
+  names,
+  expanded,
+  path = [],
+  depth = 0,
+  visible = true,
+) => {
   const rows = [];
   (nodes || []).forEach((node, index) => {
     const nodePath = [...path, index];
@@ -60,7 +67,14 @@ const toFlat = (nodes, names, expanded, path = [], depth = 0, visible = true) =>
 
     if (visible) rows.push(flat);
     const descendantsVisible = visible && open;
-    const descendants = toFlat(children, names, expanded, nodePath, depth + 1, descendantsVisible);
+    const descendants = toFlat(
+      children,
+      names,
+      expanded,
+      nodePath,
+      depth + 1,
+      descendantsVisible,
+    );
     if (descendants.length) rows.push(...descendants);
   });
   return rows;
@@ -79,15 +93,26 @@ const findNode = (nodes, names, target, parent = null) => {
 
 class TreeTableInstance {
   constructor(options) {
-    this.options = $.extend(true, {
-      data: [],
-      page: false,
-      tree: DEFAULT_TREE,
-    }, options || {});
-    this.options.tree = $.extend(true, {}, DEFAULT_TREE, this.options.tree || {});
+    this.options = $.extend(
+      true,
+      {
+        data: [],
+        page: false,
+        tree: DEFAULT_TREE,
+      },
+      options || {},
+    );
+    this.options.tree = $.extend(
+      true,
+      {},
+      DEFAULT_TREE,
+      this.options.tree || {},
+    );
     this.names = this.options.tree.customName;
-    this.id = this.options.id || $(this.options.elem).attr('id') ||
-      'tree-table-' + (++treeTable.index);
+    this.id =
+      this.options.id ||
+      $(this.options.elem).attr('id') ||
+      'tree-table-' + ++treeTable.index;
     this.options.id = this.id;
     this.expanded = new Set();
     this.#captureExpanded(this.options.data || []);
@@ -109,29 +134,43 @@ class TreeTableInstance {
 
   #decorateColumns(cols) {
     const rows = Array.isArray(cols?.[0]) ? cols : [cols || []];
-    const first = rows.flat().find((column) => column.type !== 'checkbox' && column.type !== 'radio');
+    const first = rows
+      .flat()
+      .find((column) => column.type !== 'checkbox' && column.type !== 'radio');
     if (!first) return rows;
 
     const existingTemplet = first.templet;
     first.templet = (row, context) => {
-      const rawTitle = row[this.names.name] ??
-        row[first.field] ??
-        row.title ??
-        '';
+      const rawTitle =
+        row[this.names.name] ?? row[first.field] ?? row.title ?? '';
       const title = existingTemplet
         ? existingTemplet.call(first, row, context)
         : escapeHtml(rawTitle);
       const indent = Math.max(0, Number(row.__treeDepth) || 0) * 1.25;
       const toggle = row.__treeHasChildren
         ? '<button type="button" class="btn btn-ghost btn-xs tree-table-toggle" ' +
-          'data-tree-id="' + escapeHtml(row.__treeId) + '" ' +
-          'aria-label="' + (row.__treeExpanded ? 'Collapse' : 'Expand') + '" ' +
-          'aria-expanded="' + String(Boolean(row.__treeExpanded)) + '">' +
-          (row.__treeExpanded ? '−' : '+') + '</button>'
+          'data-tree-id="' +
+          escapeHtml(row.__treeId) +
+          '" ' +
+          'aria-label="' +
+          (row.__treeExpanded ? 'Collapse' : 'Expand') +
+          '" ' +
+          'aria-expanded="' +
+          String(Boolean(row.__treeExpanded)) +
+          '">' +
+          (row.__treeExpanded ? '−' : '+') +
+          '</button>'
         : '<span class="inline-block w-6"></span>';
 
-      return '<div class="flex items-center gap-1 min-w-0" style="padding-inline-start:' +
-        indent + 'rem">' + toggle + '<span class="min-w-0">' + title + '</span></div>';
+      return (
+        '<div class="flex items-center gap-1 min-w-0" style="padding-inline-start:' +
+        indent +
+        'rem">' +
+        toggle +
+        '<span class="min-w-0">' +
+        title +
+        '</span></div>'
+      );
     };
     return rows;
   }
@@ -145,8 +184,9 @@ class TreeTableInstance {
       data,
       page: false,
       cols: this.#decorateColumns(
-        Array.isArray(this.options.cols?.[0]) ? this.options.cols.map((row) => row.map((col) => ({ ...col }))) :
-          (this.options.cols || []).map((col) => ({ ...col })),
+        Array.isArray(this.options.cols?.[0])
+          ? this.options.cols.map((row) => row.map((col) => ({ ...col })))
+          : (this.options.cols || []).map((col) => ({ ...col })),
       ),
       rowClick: (params) => {
         this.options.rowClick?.(params);
@@ -176,12 +216,16 @@ class TreeTableInstance {
 
   #bindEvents() {
     this.$host.off('.lay-tree-table-' + this.id);
-    this.$host.on('click.lay-tree-table-' + this.id, '.tree-table-toggle', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const id = $(event.currentTarget).attr('data-tree-id');
-      this.expandNode({ id });
-    });
+    this.$host.on(
+      'click.lay-tree-table-' + this.id,
+      '.tree-table-toggle',
+      (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const id = $(event.currentTarget).attr('data-tree-id');
+        this.expandNode({ id });
+      },
+    );
   }
 
   getOptions() {
@@ -219,7 +263,8 @@ class TreeTableInstance {
 
   getNodesByFilter(filter, opts = {}) {
     if (typeof filter !== 'function') return [];
-    const root = opts.parentNode?.data?.[this.names.children] || this.originalData;
+    const root =
+      opts.parentNode?.data?.[this.names.children] || this.originalData;
     const result = [];
     walkTree(root, this.names, (node) => {
       if (filter(node)) result.push(node);
@@ -244,9 +289,19 @@ class TreeTableInstance {
       node.spread = false;
     }
     this.#refresh();
-    const params = { instance: this, options: this.options, data: node, expanded: expand };
+    const params = {
+      instance: this,
+      options: this.options,
+      data: node,
+      expanded: expand,
+    };
     this.options.onExpand?.(params);
-    lay.event.call(this.$host[0], 'treeTable', 'expand(' + this.id + ')', params);
+    lay.event.call(
+      this.$host[0],
+      'treeTable',
+      'expand(' + this.id + ')',
+      params,
+    );
     options.done?.(params);
   }
 
@@ -299,9 +354,10 @@ class TreeTableInstance {
 
   addNodes(parentId, nodes) {
     const newNodes = Array.isArray(nodes) ? nodes : [nodes];
-    const parent = parentId === undefined || parentId === null
-      ? null
-      : this.getNodeById(parentId);
+    const parent =
+      parentId === undefined || parentId === null
+        ? null
+        : this.getNodeById(parentId);
     if (parent) {
       parent[this.names.children] ||= [];
       parent[this.names.children].push(...newNodes);
@@ -317,10 +373,20 @@ class TreeTableInstance {
     if (!node) return;
     node.LAY_CHECKED = checked !== false;
     const rows = this.#flattenVisible();
-    const rowIndex = rows.findIndex((row) => String(row.__treeId) === String(node[this.names.id]));
-    if (rowIndex >= 0) table.setRowChecked(this.id, { index: rowIndex, checked: node.LAY_CHECKED });
+    const rowIndex = rows.findIndex(
+      (row) => String(row.__treeId) === String(node[this.names.id]),
+    );
+    if (rowIndex >= 0)
+      table.setRowChecked(this.id, {
+        index: rowIndex,
+        checked: node.LAY_CHECKED,
+      });
     if (callbackFlag) {
-      this.options.onCheck?.({ instance: this, data: node, checked: node.LAY_CHECKED });
+      this.options.onCheck?.({
+        instance: this,
+        data: node,
+        checked: node.LAY_CHECKED,
+      });
     }
   }
 
@@ -340,7 +406,9 @@ class TreeTableInstance {
     const compare = (a, b) => {
       const left = a[field];
       const right = b[field];
-      return (left > right ? 1 : left < right ? -1 : 0) * (type === 'desc' ? -1 : 1);
+      return (
+        (left > right ? 1 : left < right ? -1 : 0) * (type === 'desc' ? -1 : 1)
+      );
     };
     const sortNodes = (nodes) => {
       nodes.sort(compare);
@@ -364,7 +432,8 @@ class TreeTableInstance {
     return {
       config: this.options,
       reload: (options, deep) => this.reload(options, deep),
-      reloadData: (options, deep) => treeTable.reloadData(this.id, options, deep),
+      reloadData: (options, deep) =>
+        treeTable.reloadData(this.id, options, deep),
     };
   }
 
@@ -447,7 +516,11 @@ export const treeTable = {
   },
   setRowChecked(id, options = {}) {
     const instance = instances.get(id);
-    return instance?.setRowChecked(options.id ?? options.index, options.checked, options.callbackFlag);
+    return instance?.setRowChecked(
+      options.id ?? options.index,
+      options.checked,
+      options.callbackFlag,
+    );
   },
   checkStatus(id) {
     return instances.get(id)?.checkStatus() || table.checkStatus(id);
@@ -466,6 +539,6 @@ export const treeTable = {
     instance.expanded.delete(String(nodeId));
     return instance.expandNode({ id: nodeId, expandFlag: true });
   },
-  };
+};
 
 export { treeTable as treeTableApi };

@@ -44,7 +44,9 @@ export class Floatbar extends Component {
 
     let $topButton;
     bars.forEach((item) => {
-      const $button = $('<button type="button" class="btn btn-circle btn-primary">')
+      const $button = $(
+        '<button type="button" class="btn btn-circle btn-primary">',
+      )
         .attr('data-type', item.type || 'action')
         .attr('aria-label', item.label || item.title || item.type || 'Action');
 
@@ -83,7 +85,10 @@ export class Floatbar extends Component {
     this.$rootElem = $rail;
 
     if (this.scrollHandler) {
-      $scroll.off('scroll' + this.constructor.CONST.EVENT_NAMESPACE, this.scrollHandler);
+      $scroll.off(
+        'scroll' + this.constructor.CONST.EVENT_NAMESPACE,
+        this.scrollHandler,
+      );
     }
 
     this.scrollHandler = () => {
@@ -92,7 +97,10 @@ export class Floatbar extends Component {
     };
 
     if ($topButton) {
-      $topButton.prop('hidden', $scroll.scrollTop() < Number(options.scrollThreshold));
+      $topButton.prop(
+        'hidden',
+        $scroll.scrollTop() < Number(options.scrollThreshold),
+      );
       $scroll.on(
         'scroll' + this.constructor.CONST.EVENT_NAMESPACE,
         this.scrollHandler,

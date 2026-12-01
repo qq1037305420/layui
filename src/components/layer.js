@@ -8,12 +8,7 @@
 import { lay } from '../core/lay.js';
 import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
-import {
-  computePosition,
-  offset,
-  flip,
-  shift,
-} from '@floating-ui/dom';
+import { computePosition, offset, flip, shift } from '@floating-ui/dom';
 
 const instances = new Map();
 const defaults = {
@@ -81,9 +76,10 @@ const applyArea = (box, config) => {
   } else if (typeof config.area === 'string' && config.area !== 'auto') {
     box.style.width = config.area;
   } else if (config.maxWidth) {
-    box.style.maxWidth = typeof config.maxWidth === 'number'
-      ? config.maxWidth + 'px'
-      : config.maxWidth;
+    box.style.maxWidth =
+      typeof config.maxWidth === 'number'
+        ? config.maxWidth + 'px'
+        : config.maxWidth;
   }
 };
 
@@ -151,7 +147,9 @@ const layer = {
     if (type === 'iframe') {
       const frame = document.createElement('iframe');
       frame.title = config.iframeTitle || String(title || 'Embedded content');
-      frame.src = Array.isArray(config.content) ? config.content[0] : config.content || 'about:blank';
+      frame.src = Array.isArray(config.content)
+        ? config.content[0]
+        : config.content || 'about:blank';
       frame.style.width = '100%';
       frame.style.height = config.height || '60vh';
       frame.style.border = '0';
@@ -166,11 +164,14 @@ const layer = {
     }
     box.append(body);
 
-    const buttons = config.btn === false ? [] : Array.isArray(config.btn)
-      ? config.btn
-      : config.btn == null
+    const buttons =
+      config.btn === false
         ? []
-        : [config.btn];
+        : Array.isArray(config.btn)
+          ? config.btn
+          : config.btn == null
+            ? []
+            : [config.btn];
 
     if (buttons.length) {
       const footer = document.createElement('footer');
@@ -181,9 +182,8 @@ const layer = {
         button.className = 'btn' + (buttonIndex === 0 ? ' btn-primary' : '');
         button.textContent = String(label);
         button.addEventListener('click', () => {
-          const callback = buttonIndex === 0
-            ? config.yes
-            : config['btn' + (buttonIndex + 1)];
+          const callback =
+            buttonIndex === 0 ? config.yes : config['btn' + (buttonIndex + 1)];
           const result = callback?.(index, $(dialog), buttonIndex);
           if (result !== false) removeInstance(index);
         });
@@ -242,19 +242,17 @@ const layer = {
     return this.open({
       ...config,
       content,
-      btn: config.btn || [
-        i18n.$t('layer.confirm'),
-        i18n.$t('layer.cancel'),
-      ],
+      btn: config.btn || [i18n.$t('layer.confirm'), i18n.$t('layer.cancel')],
       yes,
       btn2: cancel,
     });
   },
 
   msg(content, options, end) {
-    const config = typeof options === 'function'
-      ? { end: options }
-      : { ...(options || {}), end: end || options?.end };
+    const config =
+      typeof options === 'function'
+        ? { end: options }
+        : { ...(options || {}), end: end || options?.end };
     const index = lay.autoIncrementer('layer');
     const toast = document.createElement('div');
     toast.className = 'toast toast-center toast-middle';
@@ -262,10 +260,14 @@ const layer = {
 
     const alert = document.createElement('div');
     const icon = config.icon;
-    const alertType = icon === 1 ? 'alert-success'
-      : icon === 2 ? 'alert-warning'
-        : icon === 5 ? 'alert-error'
-          : 'alert-info';
+    const alertType =
+      icon === 1
+        ? 'alert-success'
+        : icon === 2
+          ? 'alert-warning'
+          : icon === 5
+            ? 'alert-error'
+            : 'alert-info';
     alert.className = 'alert ' + alertType;
     alert.setAttribute('role', 'status');
     appendContent($(alert), content);
@@ -291,7 +293,8 @@ const layer = {
       closeBtn: false,
       time: 0,
       shade: false,
-      content: '<span class="loading loading-spinner loading-lg" aria-label="Loading"></span>',
+      content:
+        '<span class="loading loading-spinner loading-lg" aria-label="Loading"></span>',
     };
     return this.open(config);
   },
@@ -453,18 +456,20 @@ const layer = {
       options = {};
     }
     const config = { ...options };
-    const inputType = ({ 0: 'text', 1: 'password', 2: 'textarea' })[config.formType] ||
-      config.formType || 'text';
-    const field = inputType === 'textarea'
-      ? '<textarea class="textarea textarea-bordered" id="lay-prompt-value"></textarea>'
-      : '<input class="input input-bordered" id="lay-prompt-value" type="' + inputType + '">';
+    const inputType =
+      { 0: 'text', 1: 'password', 2: 'textarea' }[config.formType] ||
+      config.formType ||
+      'text';
+    const field =
+      inputType === 'textarea'
+        ? '<textarea class="textarea textarea-bordered" id="lay-prompt-value"></textarea>'
+        : '<input class="input input-bordered" id="lay-prompt-value" type="' +
+          inputType +
+          '">';
     const index = this.open({
       ...config,
       content: field,
-      btn: config.btn || [
-        i18n.$t('layer.confirm'),
-        i18n.$t('layer.cancel'),
-      ],
+      btn: config.btn || [i18n.$t('layer.confirm'), i18n.$t('layer.cancel')],
       yes: (layerIndex, dialog) => {
         const value = dialog.find('#lay-prompt-value').val();
         return yes?.(value, layerIndex, dialog);
@@ -486,7 +491,11 @@ const layer = {
         .on('click', () => {
           $root.children().removeClass('tab-active');
           $button.addClass('tab-active');
-          $panels.children().prop('hidden', true).eq(index).prop('hidden', false);
+          $panels
+            .children()
+            .prop('hidden', true)
+            .eq(index)
+            .prop('hidden', false);
         });
       const $panel = $('<div role="tabpanel">')
         .html(item.content || '')
@@ -505,9 +514,14 @@ const layer = {
     const data = options.photos?.data || [];
     if (!data.length) return this.msg(i18n.$t('layer.photos.noData'));
 
-    let index = Math.max(0, Math.min(data.length - 1, options.photos.start || 0));
+    let index = Math.max(
+      0,
+      Math.min(data.length - 1, options.photos.start || 0),
+    );
     const $view = $('<div class="layer-photo-view">');
-    const $image = $('<img alt="" style="display:block;max-width:100%;max-height:70vh;margin:auto;">');
+    const $image = $(
+      '<img alt="" style="display:block;max-width:100%;max-height:70vh;margin:auto;">',
+    );
     const $caption = $('<p class="text-center">');
     const $actions = $('<div class="modal-action">');
     const $prev = $('<button type="button" class="btn">').text('‹');
@@ -530,7 +544,12 @@ const layer = {
     $actions.append($prev, $caption, $next);
     $view.append($image, $actions);
     render();
-    return this.open({ ...options, content: $view, title: options.title ?? false, btn: false });
+    return this.open({
+      ...options,
+      content: $view,
+      title: options.title ?? false,
+      btn: false,
+    });
   },
 };
 

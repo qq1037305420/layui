@@ -274,7 +274,9 @@ export class Popup extends Component {
   updateContent(content = '') {
     if (this.isRootElemMounted()) {
       this.options.content = content;
-      const $content = this.$rootElem.children(`.${CONST.ELEM_CONTENT}`).empty();
+      const $content = this.$rootElem
+        .children(`.${CONST.ELEM_CONTENT}`)
+        .empty();
       if (content?.jquery || content?.nodeType) $content.append(content);
       else $content.html(content);
     }
@@ -363,7 +365,9 @@ export class Popup extends Component {
 
     // 添加箭头元素
     if (options.showArrow) {
-      const $arrowElem = $(`<span class="${CONST.ELEM_ARROW}" aria-hidden="true"></span>`);
+      const $arrowElem = $(
+        `<span class="${CONST.ELEM_ARROW}" aria-hidden="true"></span>`,
+      );
       $rootElem.append($arrowElem);
     }
   }
