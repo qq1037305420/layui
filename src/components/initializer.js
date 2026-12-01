@@ -24,6 +24,9 @@ import { transfer } from './transfer.js';
 import { carousel } from './carousel.js';
 import { rate } from './rate.js';
 import { flow } from './flow.js';
+import { floatbar } from './floatbar.js';
+import { popup } from './popup.js';
+import { code } from './code.js';
 
 const components = {
   menu: { component: menu, selector: '[data-lay-component="menu"]' },
@@ -73,6 +76,9 @@ const components = {
   },
   rate: { component: rate, selector: '[data-lay-component="rate"]' },
   flow: { component: flow, selector: '[data-lay-component="flow"]' },
+  floatbar: { component: floatbar, selector: '[data-lay-component="floatbar"]' },
+  popup: { component: popup, selector: '[data-lay-component="popup"]' },
+  code: { component: code, selector: '[data-lay-component="code"]' },
 };
 
 export class Initializer {
@@ -93,6 +99,11 @@ export class Initializer {
 
       if (component === form) {
         component.render($elem);
+        continue;
+      }
+
+      if (component === code) {
+        $elem.each((_, elem) => component({ elem }));
         continue;
       }
 
