@@ -34,6 +34,8 @@ export class Popup extends Component {
 
     // 弹出方位。可选值：top|right|bottom|left|top-start|top-end|right-start|right-end|bottom-start|bottom-end|left-start|left-end
     placement: 'top',
+    nativePopover: false,
+    anchorName: '',
 
     // 是否显示箭头
     showArrow: false,
@@ -191,15 +193,16 @@ export class Popup extends Component {
       this.close(); // 关闭旧层
       options.$target.append($rootElem); // 添加新层
 
-      // Prefer the browser top layer: it is not affected by page z-index values
-      // or ancestor stacking contexts. Keep a dynamic z-index fallback only for
-      // browsers without the Popover API.
       const rootElem = $rootElem[0];
-      if (typeof rootElem.showPopover === 'function') {
-        rootElem.style.removeProperty('z-index');
+      this.usesNativePopover =
+        Boolean(options.nativePopover) &&
+        typeof rootElem.showPopover === 'function';
+
+      if (this.usesNativePopover) {
         rootElem.showPopover();
       } else {
-        this.#applyFallbackZIndex();
+        rootElem.style.position = 'absolute';
+        rootElem.classList.add('z-1');
       }
 
       // 如果是鼠标移入事件，则鼠标移出时自动关闭
@@ -246,8 +249,10 @@ export class Popup extends Component {
       }
     }
 
-    this.#onClickOutside();
-    this.#startAutoUpdatePosition();
+    if (!this.usesNativePopover) {
+      this.#onClickOutside();
+      this.#startAutoUpdatePosition();
+    }
 
     // 执行层打开后的钩子
     this[popupHooks.kAfterOpen]?.();
@@ -265,18 +270,27 @@ export class Popup extends Component {
     this.stopClickOutsideEvent();
     this.stopAutoUpdatePosition();
 
-    // 若存在已打开的层元素，则移除
-    if (this.isRootElemMounted()) {
-      const rootElem = $rootElem[0];
+    // Auto popovers may be dismissed by the browser while their node remains
+    // attached. Clean up both explicitly closed and browser-dismissed panels.
+    const rootElem = $rootElem?.[0];
+    const shouldRemove = options.nativePopover
+      ? Boolean(rootElem?.isConnected)
+      : this.isRootElemMounted();
+
+    if (shouldRemove) {
       if (
+        this.usesNativePopover &&
         typeof rootElem.hidePopover === 'function' &&
         rootElem.matches(':popover-open')
       ) {
         rootElem.hidePopover();
       }
 
+      this.usesNativePopover = false;
       $rootElem.prev(`.${CONST.ELEM_BACKDROP}`).remove(); // 先移除遮罩
       $rootElem.remove(); // 再移除层
+      this.$contextAnchor?.remove();
+      this.$contextAnchor = null;
 
       // 执行层关闭后的钩子
       this[popupHooks.kAfterClose]?.();
@@ -306,8 +320,10 @@ export class Popup extends Component {
    * @returns {boolean} - 若存在，则返回 true
    */
   isRootElemMounted() {
-    const $rootElem = this.$rootElem;
-    return $rootElem && this.options.$target[0]?.contains($rootElem[0]);
+    const rootElem = this.$rootElem?.[0];
+    if (!rootElem || !this.options.$target[0]?.contains(rootElem)) return false;
+    if (this.usesNativePopover) return rootElem.matches(':popover-open');
+    return true;
   }
 
   /**
@@ -359,8 +375,9 @@ export class Popup extends Component {
    * @returns {void}
    */
   #createRootElem() {
+    const popoverAttr = this.options.nativePopover ? 'popover="auto"' : '';
     const $rootElem = (this.$rootElem = $(
-      `<div class="${CONST.ROOT_BASE_CLASS}" popover="manual"></div>`,
+      `<div class="${CONST.ROOT_BASE_CLASS}" ${popoverAttr}></div>`,
     ));
     const $contentElem = (this.$contentElem = $(
       `<div class="${CONST.ELEM_CONTENT}"></div>`,
@@ -368,6 +385,21 @@ export class Popup extends Component {
 
     // 添加内容元素
     $rootElem.append($contentElem);
+
+    // The browser dismisses auto popovers on outside click and Escape.
+    // Synchronize component cleanup when the native toggle happens externally.
+    if (this.options.nativePopover) {
+      $rootElem.on('toggle', (event) => {
+        const nativeEvent = event.originalEvent || event;
+        if (
+          nativeEvent.newState === 'closed' &&
+          $rootElem[0].isConnected &&
+          !this.isRootElemMounted()
+        ) {
+          this.close();
+        }
+      });
+    }
   }
 
   /**
@@ -379,24 +411,16 @@ export class Popup extends Component {
 
     this.#applyRootElemAttrs();
 
-    // The popup is mounted outside its trigger's layout. Use the same fixed
-    // strategy as Floating UI so it never contributes to document height.
-    // Popover API browsers promote it to the browser top layer; no z-index
-    // is needed there.
-    $rootElem.css({
-      position: 'fixed',
-      inset: 'auto',
-      top: 0,
-      left: 0,
-      right: 'auto',
-      bottom: 'auto',
-      width: 'max-content',
-      maxWidth: 'calc(100vw - 16px)',
-      margin: 0,
-      padding: 0,
-      overflow: 'visible',
-      boxSizing: 'border-box',
-    });
+    if (options.nativePopover) {
+      // daisyUI's .dropdown[popover] styles own placement, visibility,
+      // transitions and Top Layer presentation. JS only supplies the anchor.
+      if (options.anchorName) {
+        $rootElem[0].style.positionAnchor = options.anchorName;
+      }
+    } else {
+      // Generic popups still use Floating UI's absolute positioning strategy.
+      $rootElem.css({ position: 'absolute', top: 0, left: 0 });
+    }
 
     // 移除可能存在的旧的箭头元素
     $rootElem.children(`.${CONST.ELEM_ARROW}`).remove();
@@ -408,26 +432,6 @@ export class Popup extends Component {
       );
       $rootElem.append($arrowElem);
     }
-  }
-
-  // Fallback for browsers without the Popover API. Use the current document
-  // stack rather than a hard-coded global z-index.
-  #applyFallbackZIndex() {
-    const rootElem = this.$rootElem?.[0];
-    if (!rootElem) return;
-
-    let maxZIndex = 0;
-    document.querySelectorAll('body *').forEach((elem) => {
-      if (elem === rootElem) return;
-
-      const value = window.getComputedStyle(elem).zIndex;
-      const zIndex = Number.parseInt(value, 10);
-      if (Number.isFinite(zIndex)) {
-        maxZIndex = Math.max(maxZIndex, zIndex);
-      }
-    });
-
-    rootElem.style.zIndex = String(maxZIndex + 1);
   }
 
   // 记录已应用的根元素属性
@@ -589,6 +593,7 @@ export class Popup extends Component {
    * 开启自动更新位置
    */
   #startAutoUpdatePosition() {
+    if (this.usesNativePopover) return;
     const referenceEl = this.#getReference();
     const floatingEl = this.$rootElem[0];
 
@@ -677,6 +682,7 @@ export class Popup extends Component {
    */
   #onClickOutside() {
     const options = this.options;
+    if (this.usesNativePopover) return;
     const isCtxMenu = options.trigger === 'contextmenu';
     const isTopElem = lay.isTopElem(options.$elem[0]);
 
