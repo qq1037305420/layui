@@ -11,17 +11,23 @@ names, major method signatures, configuration keys, event names, callbacks and
 return-value semantics are retained where practical. The old DOM structure and
 CSS selector contract are intentionally not retained.
 
+Visual design tokens (colors, typography, radii, borders, shadows and themes)
+are owned exclusively by daisyUI. Layui does not define a parallel token layer.
+Its small stylesheet contains only component-specific layout and behavior
+refinements that daisyUI does not provide.
+
 ## Runtime architecture
 
 - Browser-native ES modules loaded from `src/index.js`.
 - Consumers use `<script type="module">` and an `importmap` for bare imports.
-- daisyUI 5 is loaded from its precompiled CDN stylesheet.
+- daisyUI 5 is loaded from its precompiled CDN stylesheet and owns the visual
+  theme and design-token system.
 - Tailwind utility classes are supplied by the browser runtime for the no-build
   demo; consumers can substitute a precompiled utility stylesheet in production.
 - Package exports point at source modules and CSS; no Rollup, PostCSS,
   Tailwind CLI or `dist/` bundle is generated.
-- `src/css/index.css` contains only Layui-specific additions, so the daisyUI
-  CDN stylesheet is not fetched twice.
+- `src/css/index.css` imports only component-specific layout refinements; the
+  daisyUI CDN stylesheet is not fetched twice.
 - Native form controls remain the source of truth; no proxy selects, checkboxes
   or radio widgets are created.
 
