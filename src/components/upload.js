@@ -76,7 +76,7 @@ export class Upload extends Component {
 
     if (!isFileInput) {
       this.$dropzone = $(
-        '<div class="lay-upload-dropzone card border border-dashed border-base-300 p-4 gap-3">',
+        '<div class="card border border-dashed border-base-300 p-4 gap-3 card border border-dashed border-base-300 p-4 gap-3">',
       );
       const $label = $('<label class="form-control w-full gap-2">');
       $label.append(
@@ -94,7 +94,7 @@ export class Upload extends Component {
     }
 
     this.$uploadListElem = options.showUploadList
-      ? $('<div class="lay-upload-list mt-3 grid gap-2">')
+      ? $('<div class="mt-3 grid gap-2 mt-3 grid gap-2">')
       : $();
 
     if (this.$uploadListElem.length) {
