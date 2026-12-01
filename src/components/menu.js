@@ -103,7 +103,7 @@ export class Menu extends Component {
     size: 'md',
     theme: 'light',
     submenuTheme: 'auto',
-    data: [],
+    data: null,
     submenuExpanded: false,
   };
 
@@ -115,6 +115,8 @@ export class Menu extends Component {
       ELEM_SUBMENU: 'menu-submenu',
       ELEM_TITLE: 'menu-title',
       ELEM_SUB: 'menu-sub',
+      ELEM_CONTAINER: 'menu-container',
+      ELEM_POPUP: 'menu-popup',
     };
   }
 
@@ -227,8 +229,8 @@ export class Menu extends Component {
       if (data.disabled) return;
 
       this.$menu.find('.menu-active').removeClass('menu-active');
-      $item.children('a,button,details').first().addClass('menu-active');
       $item.children('a,button').first().addClass('menu-active');
+      $item.children('details').children('summary').first().addClass('menu-active');
       selected = true;
       return false;
     });
