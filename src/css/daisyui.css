@@ -126,3 +126,33 @@
   max-height: 70vh;
   margin: auto;
 }
+
+.menu-container {
+  width: max-content;
+  min-width: 12rem;
+}
+
+.menu-container > .menu {
+  width: 100%;
+}
+
+.dropdown-content-body {
+  padding: 0;
+}
+
+.dropdown-content {
+  z-index: 50;
+  overflow: visible;
+  border-radius: var(--radius-box, 1rem);
+}
+
+.dropdown-arrow {
+  position: absolute;
+  width: 0.625rem;
+  height: 0.625rem;
+  z-index: -1;
+  transform: rotate(45deg);
+  background: inherit;
+  border: inherit;
+  box-shadow: inherit;
+}
