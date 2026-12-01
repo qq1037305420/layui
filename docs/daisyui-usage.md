@@ -45,10 +45,10 @@ Layui 的 ES Modules 源码无需改变。
 
 ## 原生表单
 
-在 `.lay-form` 中使用标准 HTML 控件，表单 API 负责校验、取值与事件：
+在 ``data-component="form"`` 中使用标准 HTML 控件，表单 API 负责校验、取值与事件：
 
 ```html
-<form class="lay-form" lay-filter="profile">
+<form data-component="form" lay-filter="profile">
   <label>
     <span>Name</span>
     <input name="name" type="text" lay-verify="required" />
