@@ -79,7 +79,8 @@ export class Tabs extends Component {
 
     const current = Number.isInteger(Number(options.index)) ? Number(options.index) : 0;
     const active = this.data().index;
-    this.change(active < 0 ? current : active, true);
+    const targetIndex = Math.max(0, Math.min(this.getContainer().header.items.length - 1, active < 0 ? current : active));
+    if (targetIndex >= 0) this.change(targetIndex, true);
     this.#events();
 
     lay.event.call(
