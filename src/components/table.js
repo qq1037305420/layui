@@ -86,7 +86,7 @@ class TableView {
     this.options.$elem = $host;
 
     this.$root = $(
-      '<section class="lay-table-root" data-lay-component="table">',
+      '<section class="w-full min-w-0" data-lay-component="table">',
     )
       .attr('data-table-id', this.id)
       .attr('lay-filter', this.options.filter || this.id);
@@ -98,9 +98,9 @@ class TableView {
       this.$root.css('max-height', this.#cssSize(this.options.height));
 
     this.$toolbar = $(
-      '<div class="lay-table-toolbar flex flex-wrap items-center gap-2">',
+      '<div class="flex flex-wrap items-center gap-2 flex flex-wrap items-center gap-2">',
     );
-    this.$scroll = $('<div class="lay-table-scroll">');
+    this.$scroll = $('<div class="overflow-auto max-w-full">');
     this.$table = $('<table class="table">');
     this.$thead = $('<thead>');
     this.$tbody = $('<tbody>');
@@ -108,7 +108,7 @@ class TableView {
     this.$table.append(this.$thead, this.$tbody, this.$tfoot);
     this.$scroll.append(this.$table);
     this.$pagination = $(
-      '<div class="lay-table-pagination flex flex-wrap items-center justify-between gap-3">',
+      '<div class="flex flex-wrap items-center justify-between gap-3 flex flex-wrap items-center justify-between gap-3">',
     );
 
     this.$root.empty().append(this.$toolbar, this.$scroll, this.$pagination);
