@@ -91,7 +91,7 @@ export class Dropdown extends Popup {
     });
 
     // 空状态
-    if (!$menu) {
+    if (!$menu?.children().length) {
       $menu = $('<div>');
       $menu.addClass(CONST.CLASS_IS_EMPTY).text(i18n.$t('dropdown.empty'));
     }
