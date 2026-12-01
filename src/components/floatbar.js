@@ -85,11 +85,12 @@ export class Floatbar extends Component {
     this.$rootElem = $rail;
 
     if (this.scrollHandler) {
-      $scroll.off(
+      this.$scroll?.off(
         'scroll' + this.constructor.CONST.EVENT_NAMESPACE,
         this.scrollHandler,
       );
     }
+    this.$scroll = $scroll;
 
     this.scrollHandler = () => {
       const visible = $scroll.scrollTop() >= Number(options.scrollThreshold);
@@ -109,6 +110,14 @@ export class Floatbar extends Component {
   }
 
   destroy() {
+    if (this.scrollHandler) {
+      this.$scroll?.off(
+        'scroll' + this.constructor.CONST.EVENT_NAMESPACE,
+        this.scrollHandler,
+      );
+    }
+    this.scrollHandler = null;
+    this.$scroll = null;
     this.$rootElem?.remove();
     super.destroy();
   }
