@@ -827,7 +827,7 @@
       main.prepend(routeHost);
 
       function renderCurrentRoute() {
-        const path = router.hash().pathname.replace(/^\\/+|\\/+$/g, '');
+        const path = router.hash().pathname.split('/').filter(Boolean).join('/');
         const route = demoRoutes.find((item) => item.id === path);
         const isHome = !path;
         originalSections.forEach((section) => {
