@@ -60,8 +60,18 @@
         </div>
       </div>
     </header>
+    <aside id="demo-sidebar" class="fixed bottom-0 left-0 top-16 z-40 hidden w-64 overflow-y-auto border-r border-base-300 bg-base-100 p-3 lg:block">
+      <div class="mb-3 flex items-center justify-between px-3"><span class="text-xs font-bold uppercase tracking-wider text-base-content/50">组件导航</span><span class="badge badge-primary badge-sm">45</span></div>
+      <ul id="demo-nav" class="menu menu-sm w-full gap-1"></ul>
+      <div class="mt-4 border-t border-base-300 pt-3"><a class="btn btn-ghost btn-sm w-full justify-start" href="#">⌂ 返回首页</a></div>
+    </aside>
+    <details id="mobile-demo-nav" class="mx-4 mt-3 rounded-box border border-base-300 bg-base-100 p-2 lg:hidden">
+      <summary class="btn btn-ghost btn-sm w-full justify-between">浏览 45 个演示页面</summary>
+      <ul id="mobile-demo-nav-list" class="menu menu-sm mt-2 max-h-80 w-full overflow-y-auto"></ul>
+    </details>
 
-    <main class="mx-auto w-[min(1180px,calc(100%-2rem))] pb-20">
+
+    <main class="mx-auto w-[min(1180px,calc(100%-2rem))] pb-20 lg:ml-[280px] lg:mr-8 lg:w-auto lg:max-w-none">
       <section
         class="bg-gradient-to-br from-primary/10 via-base-100 to-secondary/10 my-7 overflow-hidden rounded-[2rem] border border-base-300 bg-base-100"
       >
@@ -819,12 +829,28 @@
           '<span class="badge badge-success badge-sm">模块加载成功</span><span>当前展示页通过浏览器原生 ESM 运行</span>';
       }
 
-      // Hash router: the root index is the only HTML entry point.
       const main = document.querySelector('main');
       const originalSections = [...main.children];
       const routeHost = document.createElement('div');
       routeHost.id = 'route-host';
       main.prepend(routeHost);
+
+      const navMarkup = demoRoutes.map((item) =>
+        `<li><a href="${item.href}" data-route-id="${item.id}">${item.title}</a></li>`
+      ).join('');
+      document.getElementById('demo-nav').innerHTML = navMarkup;
+      document.getElementById('mobile-demo-nav-list').innerHTML = navMarkup;
+
+      function syncActiveMenu(path) {
+        document.querySelectorAll('[data-route-id]').forEach((link) => {
+          const active = link.dataset.routeId === path;
+          link.classList.toggle('menu-active', active);
+          if (active) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        });
+        const mobileMenu = document.getElementById('mobile-demo-nav');
+        if (path) mobileMenu?.removeAttribute('open');
+      }
 
       function renderCurrentRoute() {
         const path = router.hash().pathname.split('/').filter(Boolean).join('/');
@@ -833,6 +859,7 @@
         originalSections.forEach((section) => {
           section.hidden = !isHome;
         });
+        syncActiveMenu(path);
 
         if (isHome) {
           routeHost.innerHTML = '';
@@ -842,7 +869,6 @@
           routeHost.innerHTML = '<div class="alert alert-warning my-8">未找到此演示页面。<a class="link" href="#">返回首页</a></div>';
           return;
         }
-
         routeHost.innerHTML = renderDemoRoute(route);
         routeHost.querySelector('#route-form')?.addEventListener('submit', (event) => {
           event.preventDefault();
@@ -888,7 +914,6 @@
 
       router.onRouteChange(renderCurrentRoute);
       renderCurrentRoute();
-
     </script>
   </body>
 </html>

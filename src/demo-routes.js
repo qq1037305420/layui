@@ -305,28 +305,20 @@ function demoFor(route) {
   return `<div class="flex flex-wrap gap-3"><div class="card bg-base-200"><div class="card-body"><h3 class="card-title">原生 HTML</h3><p>语义化结构与浏览器能力。</p></div></div><div class="card bg-base-200"><div class="card-body"><h3 class="card-title">daisyUI</h3><p>统一的组件外观与主题。</p></div></div></div>`;
 }
 
-export function renderDemoRoute(route, routes = demoRoutes) {
-  const links = routes.map((item) => `<li><a href="${item.href}" class="${item.id === route.id ? 'active' : ''}">${esc(item.title)}</a></li>`).join('');
-  return `<div class="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] py-8">
-    <aside class="rounded-2xl border border-base-300 bg-base-100 p-3 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-auto">
-      <div class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-base-content/50">全部演示 · 45 pages</div>
-      <ul class="menu menu-sm">${links}</ul>
-      <a class="btn btn-ghost btn-sm mt-3 w-full" href="#">← 返回总览</a>
-    </aside>
-    <section class="min-w-0">
-      <div class="breadcrumbs text-sm"><ul><li><a href="#">首页</a></li><li>演示路由</li><li>${esc(route.title)}</li></ul></div>
-      <div class="mt-4 rounded-3xl border border-base-300 bg-base-100 p-6 sm:p-8">
-        <div class="badge badge-primary badge-outline mb-3">Route · #/${esc(route.id)}</div>
-        <h1 class="text-3xl font-black tracking-tight">${esc(route.title)}</h1>
-        <p class="mt-2 text-base-content/60">${esc(route.description)}</p>
-        <div class="divider"></div>
-        <h2 class="mb-4 text-lg font-bold">交互演示</h2>
-        <div class="rounded-2xl bg-base-200/70 p-4 sm:p-6">${demoFor(route)}</div>
-        <div class="mt-6 rounded-xl border border-base-300 p-4 text-sm text-base-content/60">
-          <b class="text-base-content">迁移说明</b>
-          <p class="mt-1">此页面对应原 tests/visual 中的 HTML 演示入口，已收敛到单一 index.html + hash router；展示层采用 daisyUI 组件，不再加载旧 Layui CSS、dist 文件或测试目录资源。</p>
-        </div>
+export function renderDemoRoute(route) {
+  return `<section class="min-w-0 py-8">
+    <div class="breadcrumbs text-sm"><ul><li><a href="#">首页</a></li><li>演示路由</li><li>${esc(route.title)}</li></ul></div>
+    <div class="mt-4 rounded-3xl border border-base-300 bg-base-100 p-6 sm:p-8">
+      <div class="badge badge-primary badge-outline mb-3">Route · #/${esc(route.id)}</div>
+      <h1 class="text-3xl font-black tracking-tight">${esc(route.title)}</h1>
+      <p class="mt-2 text-base-content/60">${esc(route.description)}</p>
+      <div class="divider"></div>
+      <h2 class="mb-4 text-lg font-bold">交互演示</h2>
+      <div class="rounded-2xl bg-base-200/70 p-4 sm:p-6">${demoFor(route)}</div>
+      <div class="mt-6 rounded-xl border border-base-300 p-4 text-sm text-base-content/60">
+        <b class="text-base-content">页面导航</b>
+        <p class="mt-1">使用左侧组件菜单切换页面，当前页面会保持高亮；移动端可展开顶部菜单。</p>
       </div>
-    </section>
-  </div>`;
+    </div>
+  </section>`;
 }
