@@ -44,12 +44,12 @@ export class Transfer extends Component {
     options.data = (options.data || []).map((item) => ({ ...item }));
     options.value = [...(options.value || [])].map(String);
     this.$rootElem = $(
-      '<div class="lay-transfer grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3">',
+      '<div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3">',
     ).attr('data-lay-component', 'transfer');
 
     this.$panels = [0, 1].map((index) => this.#createPanel(index));
     this.$actions = $(
-      '<div class="lay-transfer-actions flex md:flex-col gap-2 justify-center">',
+      '<div class="flex md:flex-col gap-2 justify-center">',
     );
     this.$moveRight = $(
       '<button type="button" class="btn btn-primary" aria-label="Move selected right">→</button>',
