@@ -49,6 +49,7 @@
             href="#quickstart"
             >Quick start</a
           >
+          <a class="btn btn-secondary btn-sm" href="#/button">全部 45 个演示</a>
           <a
             class="btn btn-primary btn-sm"
             href="https://github.com/qq1037305420/layui/tree/feat/daisyui-adapter"
@@ -151,7 +152,7 @@
 
       <section class="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div class="card rounded-box border border-base-300 bg-base-100 p-4">
-          <div class="text-2xl font-black">25</div>
+          <div class="text-2xl font-black">45</div>
           <div class="mt-1 text-xs text-base-content/60">
             UI component modules
           </div>
@@ -546,6 +547,9 @@
     </footer>
 
     <script type="module">
+      import { router } from './src/core/router.js';
+      import { demoRoutes, renderDemoRoute } from './src/demo-routes.js';
+
       import {
         form,
         table,
@@ -814,6 +818,77 @@
         status.innerHTML =
           '<span class="badge badge-success badge-sm">模块加载成功</span><span>当前展示页通过浏览器原生 ESM 运行</span>';
       }
+
+      // Hash router: the root index is the only HTML entry point.
+      const main = document.querySelector('main');
+      const originalSections = [...main.children];
+      const routeHost = document.createElement('div');
+      routeHost.id = 'route-host';
+      main.prepend(routeHost);
+
+      function renderCurrentRoute() {
+        const path = router.hash().pathname.replace(/^\\/+|\\/+$/g, '');
+        const route = demoRoutes.find((item) => item.id === path);
+        const isHome = !path;
+        originalSections.forEach((section) => {
+          section.hidden = !isHome;
+        });
+
+        if (isHome) {
+          routeHost.innerHTML = '';
+          return;
+        }
+        if (!route) {
+          routeHost.innerHTML = '<div class="alert alert-warning my-8">未找到此演示页面。<a class="link" href="#">返回首页</a></div>';
+          return;
+        }
+
+        routeHost.innerHTML = renderDemoRoute(route);
+        routeHost.querySelector('#route-form')?.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const values = Object.fromEntries(new FormData(event.currentTarget));
+          routeHost.querySelector('#route-output').textContent = JSON.stringify(values, null, 2);
+        });
+        routeHost.querySelector('#range-input')?.addEventListener('input', (event) => {
+          routeHost.querySelector('#range-value').textContent = event.target.value;
+        });
+        routeHost.querySelectorAll('[data-tab]').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            routeHost.querySelectorAll('[data-tab]').forEach((item) => item.classList.remove('tab-active'));
+            tab.classList.add('tab-active');
+            routeHost.querySelector('#tab-content').textContent = {
+              api: '保留 Layui JavaScript API。',
+              design: '视觉层统一使用 daisyUI。',
+              runtime: '浏览器原生 ES Modules，无需构建。',
+            }[tab.dataset.tab];
+          });
+        });
+        routeHost.querySelector('#route-file')?.addEventListener('change', (event) => {
+          routeHost.querySelector('#file-name').textContent = event.target.files[0]?.name || '尚未选择文件';
+        });
+        routeHost.querySelector('#locale-select')?.addEventListener('change', (event) => {
+          routeHost.querySelector('#locale-output').textContent = {
+            'zh-CN': '你好，世界',
+            'en-US': 'Hello, world',
+            'ja-JP': 'こんにちは世界',
+          }[event.target.value];
+        });
+        routeHost.querySelector('#route-toast')?.addEventListener('click', () => {
+          const toast = document.createElement('div');
+          toast.className = 'toast toast-top toast-end z-[100]';
+          toast.innerHTML = '<div class="alert alert-success"><span>操作成功</span></div>';
+          routeHost.append(toast);
+          setTimeout(() => toast.remove(), 2200);
+        });
+        routeHost.querySelector('#route-dialog')?.addEventListener('click', () => {
+          routeHost.querySelector('#route-modal')?.showModal();
+        });
+        routeHost.querySelector('#current-route')?.replaceChildren(document.createTextNode(location.hash));
+      }
+
+      router.onRouteChange(renderCurrentRoute);
+      renderCurrentRoute();
+
     </script>
   </body>
 </html>
