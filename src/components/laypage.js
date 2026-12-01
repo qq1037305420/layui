@@ -1,9 +1,7 @@
 /**
  * laypage
- * 分页
+ * Accessible pagination rendered with daisyUI join/button/select classes.
  */
-
-import { lay } from '../core/lay.js';
 import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
 import { Component } from '../core/component.js';
@@ -11,443 +9,219 @@ import { Component } from '../core/component.js';
 export class Laypage extends Component {
   static componentName = 'laypage';
 
-  // 默认配置项
   static options = {
-    count: 0, // 数据总数
-    current: 1, // 当前页
-    limit: 10, // 每页条数
-    limits: [10, 20, 30, 40, 50], // 每页条数选择项
-    pageCount: 5, // 连续页码数
-    prev: '<i class="lay-icon lay-icon-left"></i>', // 上一页文本
-    next: '<i class="lay-icon lay-icon-right"></i>', // 下一页文本
-    // 组件布局。可选值：count|prev|page|simplePage|next|limits|refresh|jump
-    // 亦可通过 templates 配置项自定义组件模板
+    count: 0,
+    current: 1,
+    limit: 10,
+    limits: [10, 20, 30, 40, 50],
+    pageCount: 5,
+    prev: '‹',
+    next: '›',
     layout: ['prev', 'page', 'next'],
-    // align: 'start', // 对齐方式；可选值：start|end|center
-    // className: '', // 根容器的额外类名
-    // css: '', // 自定义 CSS 样式
-    // disabled: false, // 是否禁用分页组件
-    // size: '', // 组件尺寸 可选值：sm|md|lg
-    // theme: '', // 内置主题风格 可选值：border|background
-    hideOnSinglePage: false, // 只有一页时是否隐藏分页组件
+    hideOnSinglePage: false,
   };
 
-  static get CONST() {
-    return {
-      ...super.CONST,
-      CLASS_ITEM: 'lay-pagination-item',
-      CLASS_LINK: 'lay-pagination-link',
-      CLASS_ELLIPSIS: 'lay-pagination-ellipsis',
-      CLASS_LIMITS: 'lay-pagination-limits',
-      CLASS_JUMP: 'lay-pagination-jump',
-    };
-  }
-
-  // 实例方法静态委托
   static {
     this.delegateInstanceMethods(['jump']);
   }
 
-  // 构造函数
   constructor(options) {
     super(options);
-
     this.overrideArrayOptions(options);
   }
 
-  // 渲染
   render() {
     const options = this.options;
-    const $elem = options.$elem;
+    const totalPages = Math.max(1, Math.ceil(Number(options.count) / Number(options.limit)) || 1);
+    options.current = Math.min(totalPages, Math.max(1, Number(options.current) || 1));
+    options.pageCount = Math.min(
+      totalPages,
+      Math.max(1, Number(options.pageCount) || 1),
+    );
 
-    if (!$elem.length) return;
+    if (totalPages === 1 && options.hideOnSinglePage) {
+      options.$elem.empty();
+      return;
+    }
 
-    $elem.html(this.#buildPaginationHtml());
+    this.$rootElem = $('<nav class="lay-pagination" aria-label="Pagination">');
+    this.$rootElem.addClass(options.className || '');
+    if (options.align) this.$rootElem.attr('data-align', options.align);
+    if (options.size === 'sm') this.$rootElem.addClass('lay-pagination-sm');
+    if (options.size === 'lg') this.$rootElem.addClass('lay-pagination-lg');
+    if (options.css) this.$rootElem.attr('style', options.css);
+
+    const $items = $('<div class="join" role="group">');
+    this.$rootElem.append($items);
+
+    const templates = {
+      count: () =>
+        $('<span class="lay-pagination-count">').text(
+          i18n.$t('laypage.total', { total: options.count }),
+        ),
+      prev: () =>
+        this.#button(options.prev, options.current - 1, options.current <= 1, 'Previous'),
+      page: () => this.#pages(totalPages),
+      simplePage: () =>
+        $('<span class="lay-pagination-simple">').text(
+          options.current + ' / ' + totalPages,
+        ),
+      next: () =>
+        this.#button(
+          options.next,
+          options.current + 1,
+          options.current >= totalPages,
+          'Next',
+        ),
+      limits: () => this.#limits(),
+      refresh: () =>
+        this.#button('↻', options.current, false, 'Refresh', 'data-refresh="true"'),
+      jump: () => this.#jumpControl(totalPages),
+    };
+
+    options.layout.forEach((name) => {
+      const custom = options.templates?.[name];
+      const result = custom
+        ? custom({ instance: this, options: { ...options, totalPages } })
+        : templates[name]?.();
+
+      if (result === undefined || result === null) return;
+      if (Array.isArray(result)) {
+        result.forEach((item) => $items.append(item));
+      } else {
+        $items.append(result);
+      }
+    });
+
+    options.$elem.empty().append(this.$rootElem);
     this.#events();
   }
 
-  /**
-   * 跳页
-   * @param {number} page - 目标页码
-   */
   jump(page) {
-    const options = this.options;
-    const pageNum = Number(page);
-
-    // 重置页码
-    if (Number.isFinite(pageNum) && pageNum > 0) {
-      options.current = pageNum;
+    const target = Number(page);
+    if (Number.isFinite(target) && target > 0) {
+      this.options.current = target;
     }
-
     this.render();
-
-    // 页码或 limit 改变时的回调
-    options.onChange?.({ instance: this, options });
+    this.options.onChange?.({ instance: this, options: this.options });
   }
 
-  // 规范化配置项
-  #normalizeOptions({ totalPages }) {
-    const options = this.options;
-    options.current = Number(options.current);
+  #button(label, page, disabled, ariaLabel, extra = '') {
+    const $button = $('<button type="button" class="btn join-item">')
+      .html(label)
+      .attr('aria-label', ariaLabel);
 
-    // 若页码不合法，则重置为 1
-    if (options.current < 1 || !Number.isFinite(options.current)) {
-      options.current = 1;
-    } else if (options.current > totalPages) {
-      // 当前页不能超过总页数
-      options.current = totalPages;
+    if (disabled || this.options.disabled) {
+      $button.prop('disabled', true).addClass('btn-disabled');
+    } else {
+      $button.attr('data-page', page);
     }
-
-    // 若当前页码 * 条数超过总数，则将当前页码重置为最后一页
-    if (options.current * options.limit > options.count) {
-      options.current = totalPages;
+    if (page === this.options.current) $button.addClass('btn-active');
+    if (this.options.theme === 'background' && page === this.options.current) {
+      $button.addClass('btn-primary');
     }
-
-    // 连续页码数的规范化处理
-    if (options.pageCount < 1) {
-      options.pageCount = 1;
-    } else if (options.pageCount > totalPages) {
-      options.pageCount = totalPages;
+    if (extra) {
+      const attribute = extra.match(/^(data-[^=]+)="([^"]*)"$/);
+      if (attribute) $button.attr(attribute[1], attribute[2]);
     }
+    return $button;
   }
 
-  // 生成分页 HTML
-  #buildPaginationHtml() {
+  #pages(totalPages) {
     const options = this.options;
+    const current = options.current;
+    const pageCount = options.pageCount;
+    const half = Math.floor((pageCount - 1) / 2);
+    let start = Math.max(1, current - half);
+    let end = Math.min(totalPages, start + pageCount - 1);
+    start = Math.max(1, end - pageCount + 1);
 
-    // 计算总页数
-    const totalPages = Math.ceil(options.count / options.limit) || 1;
-
-    this.#normalizeOptions({ totalPages });
-
-    const { current, pageCount } = options;
-    const ELLIPSIS = '···';
-
-    // 只有一页时根据配置决定是否输出分页结构
-    if (totalPages === 1 && options.hideOnSinglePage) {
-      return '';
+    const result = [];
+    if (options.first !== false && start > 1) {
+      result.push(this.#button('1', 1, false, 'Page 1'));
+    }
+    if (options.first !== false && start > 2) {
+      result.push(
+        $('<span class="btn join-item btn-disabled" aria-hidden="true">…</span>'),
+      );
     }
 
-    // 根容器
-    const $rootElem = (this.$rootElem = $(
-      '<ul class="lay-pagination lay-border-box lay-unselect">',
-    ));
+    for (let page = start; page <= end; page++) {
+      const $button = this.#button(String(page), page, false, 'Page ' + page);
+      if (page === current) $button.attr('aria-current', 'page');
+      result.push($button);
+    }
 
-    this.#applyRootElemStyles();
+    if (options.last !== false && end < totalPages - 1) {
+      result.push(
+        $('<span class="btn join-item btn-disabled" aria-hidden="true">…</span>'),
+      );
+    }
+    if (options.last !== false && end < totalPages) {
+      result.push(
+        this.#button(String(totalPages), totalPages, false, 'Page ' + totalPages),
+      );
+    }
+    return result;
+  }
 
-    // 组件模板
-    const templates = {
-      // 自定义模板。放在最前，避免覆盖内置模板
-      ...options.templates,
+  #limits() {
+    const options = this.options;
+    const $select = $('<select class="select select-bordered select-sm">')
+      .attr('aria-label', 'Rows per page');
 
-      // 总数
-      count() {
-        const $li = $(`<li class="lay-pagination-count">`);
-        $li.text(i18n.$t('laypage.total', { total: options.count }));
-        return $li;
-      },
-
-      // 上一页
-      prev() {
-        const $li = $(`<li class="lay-pagination-prev">`);
-        const $a = $(`<a>`).appendTo($li);
-        if (current === 1) {
-          $a.addClass(CONST.CLASS_DISABLED);
-        } else {
-          $a.addClass(CONST.CLASS_LINK);
-        }
-        $a.data('page', current - 1).html(options.prev);
-        return $li;
-      },
-      // 页码
-      page() {
-        const elems = [];
-
-        // 初始连续页码范围
-        let startPage = 1;
-        let endPage = totalPages;
-
-        // 总页数超过连续页码数时，分段计算连续页码范围
-        if (totalPages > pageCount) {
-          // 连续页码数等分
-          const halfVisiblePages = Math.floor((pageCount - 1) / 2);
-          // 末段页码的起始页
-          const lastStartPage = totalPages - pageCount + 1;
-
-          // 首段页码范围
-          if (current < pageCount) {
-            startPage = 1;
-            endPage = pageCount;
-          } else if (current > lastStartPage) {
-            // 末段页码范围
-            startPage = lastStartPage;
-            endPage = totalPages;
-          } else {
-            // 中间段页码范围
-            startPage = current - halfVisiblePages;
-            endPage = startPage + pageCount - 1;
-          }
-        }
-
-        // 显示「首页」的条件
-        const showFirstPage = options.first !== false && startPage > 1;
-        // 显示「左侧省略号」的条件
-        const showLeftEllipsis = options.first !== false && startPage > 2;
-        // 显示「右侧省略号」的条件
-        const showRightEllipsis =
-          options.last !== false && endPage < totalPages - 1;
-        // 显示「末页」的条件
-        const showLastPage = options.last !== false && endPage < totalPages;
-
-        // 生成首页
-        if (showFirstPage) {
-          const $li = $(`<li class="${CONST.CLASS_ITEM}">`);
-          const $a = $(`<a class="${CONST.CLASS_LINK}">`);
-          $a.data('page', 1).html(1);
-          $li.append($a);
-          elems.push($li);
-        }
-
-        // 生成左侧省略号
-        if (showLeftEllipsis) {
-          elems.push(
-            `<li class="${CONST.CLASS_ELLIPSIS}"><span>${ELLIPSIS}</span></li>`,
-          );
-        }
-
-        // 生成连续页码
-        for (let page = startPage; page <= endPage; page++) {
-          const $li = $(`<li class="${CONST.CLASS_ITEM}">`);
-          const $a = $(`<a>`).appendTo($li);
-          if (page === current) {
-            $li.addClass(`${CONST.CLASS_ITEM}-active`);
-          } else {
-            $a.addClass(CONST.CLASS_LINK);
-          }
-          $a.data('page', page).html(page);
-          elems.push($li);
-        }
-
-        // 生成右侧省略号
-        if (showRightEllipsis) {
-          elems.push(
-            `<li class="${CONST.CLASS_ELLIPSIS}"><span>${ELLIPSIS}</span></li>`,
-          );
-        }
-
-        // 生成末页
-        if (showLastPage) {
-          const $li = $(`<li class="${CONST.CLASS_ITEM}">`);
-          const $a = $(`<a class="${CONST.CLASS_LINK}">`).appendTo($li);
-          $a.data('page', totalPages).html(totalPages);
-          elems.push($li);
-        }
-
-        return elems;
-      },
-
-      // 简约页码
-      simplePage() {
-        const $li = $(`<li class="lay-pagination-simple-page">`);
-        $li.text(`${current} / ${totalPages}`);
-        return $li;
-      },
-
-      // 下一页
-      next() {
-        const $li = $(`<li class="lay-pagination-next">`);
-        const $a = $(`<a>`).appendTo($li);
-        if (current === totalPages) {
-          $a.addClass(CONST.CLASS_DISABLED);
-        } else {
-          $a.addClass(CONST.CLASS_LINK);
-        }
-        $a.data('page', current + 1).html(options.next);
-        return $li;
-      },
-
-      // 选择条数
-      limits() {
-        const $li = $(`<li class="${CONST.CLASS_LIMITS}">`);
-        const $select = $(`<select lay-ignore></select>`).appendTo($li);
-
-        options.limits.forEach((item) => {
-          const $option = $(`<option>`);
-          const optionText = `${item} ${i18n.$t('laypage.pagesize')}`;
-
-          $option.val(item).text(optionText);
-          if (item === options.limit) {
-            $option.prop('selected', true);
-          }
-
-          $option.appendTo($select);
-        });
-
-        return $li;
-      },
-
-      // 刷新当前页
-      refresh() {
-        const $li = $(`<li class="lay-pagination-refresh">`);
-        const $a = $(
-          `<a class="${CONST.CLASS_LINK}"><i class="lay-icon lay-icon-refresh"></i></a>`,
-        ).appendTo($li);
-        $a.data('page', current);
-        return $li;
-      },
-
-      // 跳页区域
-      jump() {
-        const $li = $(`<li class="${CONST.CLASS_JUMP}">`);
-        const jumpText = [
-          i18n.$t('laypage.goto'),
-          i18n.$t('laypage.page'),
-          i18n.$t('laypage.confirm'),
-        ];
-
-        $li.append(`<span>${jumpText[0]}</span>`);
-
-        const $input = $(
-          `<input type="text" min="1" class="lay-input">`,
-        ).appendTo($li);
-        $li.append(`<span>${jumpText[1]}</span>`);
-        const $button = $(`<button type="button">`).appendTo($li);
-
-        $input.val(current);
-        $button.text(jumpText[2]);
-        return $li;
-      },
-    };
-
-    // 根据 layout 数组顺序生成分页器结构
-    options.layout.forEach((item) => {
-      if (templates[item]) {
-        const templateResult = templates[item]({
-          instance: this,
-          options: { ...options, totalPages },
-        });
-        if (Array.isArray(templateResult)) {
-          templateResult.forEach(($elem) => $rootElem.append($elem));
-        } else {
-          $rootElem.append(templateResult);
-        }
-      }
+    options.limits.forEach((limit) => {
+      $('<option>')
+        .val(limit)
+        .text(limit + ' ' + i18n.$t('laypage.pagesize'))
+        .prop('selected', Number(limit) === Number(options.limit))
+        .appendTo($select);
     });
-
-    return $rootElem;
+    return $select;
   }
 
-  /**
-   * 为根容器应用额外的类名和样式
-   * @return {void}
-   */
-  #applyRootElemStyles() {
-    const options = this.options;
-    const $rootElem = this.$rootElem;
-
-    // 对齐方式
-    if (['start', 'center', 'end'].includes(options.align)) {
-      $rootElem.addClass(`lay-pagination-align-${options.align}`);
-    }
-
-    // 组件尺寸
-    if (['sm', 'md', 'lg'].includes(options.size)) {
-      $rootElem.attr('data-lay-size', options.size);
-    }
-
-    // 内置主题风格
-    if (['border', 'background'].includes(options.theme)) {
-      $rootElem.addClass(`lay-pagination-theme-${options.theme}`);
-    }
-
-    // 是否禁用
-    if (options.disabled) {
-      $rootElem.addClass(CONST.CLASS_DISABLED);
-    }
-
-    // 自定义类名
-    $rootElem.addClass(options.className);
-
-    // 自定义样式
-    if (options.css) {
-      lay.style({
-        target: $rootElem[0],
-        text: `[lay-laypage-id="${options.id}"] { ${options.css} }`,
-      });
-    }
+  #jumpControl(totalPages) {
+    const $wrapper = $('<label class="lay-pagination-jump">');
+    const $input = $('<input class="input input-bordered input-sm" type="number" min="1">')
+      .attr('max', totalPages)
+      .val(this.options.current)
+      .attr('aria-label', 'Page number');
+    const $button = $('<button type="button" class="btn btn-sm">')
+      .text(i18n.$t('laypage.confirm'));
+    $wrapper.append($input, $button);
+    return $wrapper;
   }
 
-  // 事件
   #events() {
     const options = this.options;
-    const $elem = options.$elem;
+    const $root = this.$rootElem;
+    const namespace = Laypage.CONST.EVENT_NAMESPACE;
+    $root.off(namespace);
 
-    // 根据输入的页码进行跳转
-    const submitJumpPage = () => {
-      const $jumper = $elem.find(`.${CONST.CLASS_JUMP}`);
-      const $jumperInput = $jumper.find('input');
-      const current = Number($jumperInput.val().replace(/\s|\D/g, ''));
-
-      if (current) {
-        this.jump(current);
-      }
-    };
-
-    // 事件命名空间
-    const eventNamespace = CONST.EVENT_NAMESPACE;
-
-    // 避免重复绑定事件
-    $elem.off(eventNamespace);
-
-    // 分页是否禁用
     if (options.disabled) return;
 
-    // 点击页码
-    $elem.on(`click${eventNamespace}`, `.${CONST.CLASS_LINK}`, (e) => {
-      const $this = $(e.currentTarget);
-      const current = $this.data('page');
-      this.jump(current);
+    $root.on('click' + namespace, '[data-page]', (event) => {
+      this.jump($(event.currentTarget).attr('data-page'));
     });
 
-    // 选择条数
-    $elem.on(
-      `change${eventNamespace}`,
-      `.${CONST.CLASS_LIMITS} > select`,
-      (e) => {
-        options.limit = Number(e.currentTarget.value);
-        this.jump();
-
-        // 条数改变时的回调
-        options.onLimitChange?.({ instance: this, options });
-      },
-    );
-
-    // 跳转输入框键盘事件
-    $elem.on(`keyup${eventNamespace}`, `.${CONST.CLASS_JUMP} > input`, (e) => {
-      const value = e.currentTarget.value;
-      const keyCode = e.keyCode;
-
-      // 方向键不做处理
-      if (/^(37|38|39|40)$/.test(keyCode)) return;
-
-      // 限制仅允许输入数字
-      if (/\D/.test(value)) {
-        e.currentTarget.value = value.replace(/\D/g, '');
-      }
-
-      // 回车触发跳转
-      if (keyCode === 13) {
-        submitJumpPage();
-      }
+    $root.on('change' + namespace, 'select', (event) => {
+      options.limit = Number(event.currentTarget.value);
+      this.jump(1);
+      options.onLimitChange?.({ instance: this, options });
     });
 
-    // 跳转确定按钮事件
-    $elem.on(`click${eventNamespace}`, `.${CONST.CLASS_JUMP} > button`, () => {
-      submitJumpPage();
+    const jumpFromInput = () => {
+      const value = Number($root.find('.lay-pagination-jump input').val());
+      if (value >= 1) this.jump(value);
+    };
+    $root.on('click' + namespace, '.lay-pagination-jump button', jumpFromInput);
+    $root.on('keydown' + namespace, '.lay-pagination-jump input', (event) => {
+      if (event.key === 'Enter') jumpFromInput();
+    });
+    $root.on('click' + namespace, '[data-refresh]', () => {
+      options.onChange?.({ instance: this, options });
     });
   }
 }
-
-const CONST = Laypage.CONST;
 
 export { Laypage as laypage };
