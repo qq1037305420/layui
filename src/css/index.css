@@ -1,8 +1,1 @@
-/**
- * Layui native browser stylesheet.
- *
- * Load daisyUI 5 and the Tailwind browser runtime separately in the document.
- * This entrypoint adds component layout refinements without defining a
- * separate Layui design-token layer.
- */
-@import url('./daisyui.css');
+/* Intentionally empty: load daisyUI 5 stylesheet in the host page. */
