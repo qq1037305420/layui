@@ -68,13 +68,13 @@ export class Popup extends Component {
   static get CONST() {
     return {
       ...super.CONST,
-      ELEM_ROOT: 'lay-popup',
-      ELEM_ARROW: 'lay-popup-arrow',
-      ELEM_CONTENT: 'lay-popup-content',
-      ELEM_BACKDROP: 'lay-popup-backdrop',
+      ELEM_ROOT: 'dropdown-content',
+      ELEM_ARROW: 'dropdown-arrow',
+      ELEM_CONTENT: 'dropdown-content-body',
+      ELEM_BACKDROP: 'popup-backdrop',
 
-      // 根元素基础类名（须与 ELEM_ROOT 保持一致）
-      ROOT_BASE_CLASS: `lay-popup lay-panel`,
+      // daisyUI is the visual foundation; this root class is also the JS hook.
+      ROOT_BASE_CLASS: 'dropdown-content',
     };
   }
 
@@ -356,7 +356,7 @@ export class Popup extends Component {
 
     // 添加箭头元素
     if (options.showArrow) {
-      const $arrowElem = $(`<div class="${CONST.ELEM_ARROW}"></div>`);
+      const $arrowElem = $(`<span class="${CONST.ELEM_ARROW}" aria-hidden="true"></span>`);
       $rootElem.append($arrowElem);
     }
   }
@@ -379,14 +379,9 @@ export class Popup extends Component {
       .join(' ');
 
     // 清理旧的属性
-    $rootElem.removeClass(applied.anim).removeClass(applied.className);
+    $rootElem.removeClass(applied.className);
 
-    // 添加弹出动画
-    if (options.anim) {
-      $rootElem.addClass((applied.anim = `lay-anim lay-anim-${options.anim}`));
-    } else {
-      applied.anim = null;
-    }
+    applied.anim = null;
 
     // 添加自定义类名
     if (className) {
@@ -399,7 +394,8 @@ export class Popup extends Component {
     $rootElem.attr('style', options.style);
 
     // 设置主题
-    $rootElem.attr('data-lay-theme', options.theme);
+    if (options.theme) $rootElem.attr('data-theme', options.theme);
+    else $rootElem.removeAttr('data-theme');
   }
 
   /**
