@@ -32,7 +32,7 @@ export class Carousel extends Component {
     if (!$items.length) {
       $items = $container
         .children('[data-carousel-frame]')
-        .find('>.>.carousel-item')
+        .find('>.carousel>.carousel-item')
         .children();
     }
     this.$itemElem = $items;
