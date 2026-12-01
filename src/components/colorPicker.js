@@ -65,8 +65,10 @@ export class ColorPicker extends Component {
 
     const $root = $('<div class="lay-color-picker-native grid gap-2">')
       .attr('data-lay-component', 'colorPicker');
+    this.$nativeHost = options.$elem.is('input') ? options.$elem : null;
     const $controlRow = $('<div class="flex flex-wrap items-center gap-2">');
-    this.$colorInput = $('<input type="color" class="input input-bordered w-16 p-1">')
+    this.$colorInput = this.$nativeHost || $('<input type="color" class="input input-bordered w-16 p-1">');
+    this.$colorInput.attr('type', 'color').addClass('input input-bordered w-16 p-1')
       .val(toHex(this.color))
       .attr('aria-label', options.ariaLabel || 'Choose color');
     this.$textInput = $('<input type="text" class="input input-bordered flex-1 min-w-32">')
@@ -113,7 +115,13 @@ export class ColorPicker extends Component {
       $root.append($actions);
     }
 
-    options.$elem.empty().append($root).attr('data-lay-component', 'colorPicker');
+    if (this.$nativeHost?.length) {
+      options.$elem.after($root);
+      $root.append(this.$nativeHost);
+    } else {
+      options.$elem.empty().append($root);
+    }
+    options.$elem.attr('data-lay-component', 'colorPicker');
     this.$root = $root;
     this.#bindEvents();
   }
@@ -132,6 +140,9 @@ export class ColorPicker extends Component {
   }
 
   destroy() {
+    if (this.$nativeHost?.length && this.$root?.length) {
+      this.$root.before(this.$nativeHost);
+    }
     this.$root?.remove();
     super.destroy();
   }
@@ -153,7 +164,7 @@ export class ColorPicker extends Component {
         this.#emit('change');
         return;
       }
-      if (!CSS.supports('color', value)) {
+      if (typeof CSS !== 'undefined' && !CSS.supports('color', value)) {
         this.$textInput.addClass('input-error');
         return;
       }
@@ -171,6 +182,7 @@ export class ColorPicker extends Component {
   }
 
   #formattedValue() {
+    if (!this.color) return '';
     if (this.options.format === 'rgb' || this.options.alpha) {
       const rgb = rgbFromHex(this.color);
       return this.options.alpha
