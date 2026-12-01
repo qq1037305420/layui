@@ -1,64 +1,154 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light" class="scroll-smooth">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="description" content="多级菜单与选中状态">
+  <meta name="description" content="Layui 菜单组件示例：多级菜单、分组、选中状态与操作。">
   <title>菜单 · Layui × daisyUI</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script type="importmap">
-    {
-      "imports": {
-        "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
-        "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
-      }
-    }
+    {"imports":{"jquery":"https://code.jquery.com/jquery-4.0.0.module.min.js","@floating-ui/dom":"https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"}}
   </script>
 </head>
 <body class="min-w-80 bg-base-200 text-base-content">
-  <div class="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-    <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <div class="mx-auto min-h-screen max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <header class="mb-8 flex flex-wrap items-center justify-between gap-3">
       <a href="../index.html" class="btn btn-ghost btn-sm">← 全部组件</a>
-      <a href="https://github.com/qq1037305420/layui/blob/feat/component-docs-pages/docs/components/menu.html" class="btn btn-outline btn-sm" target="_blank" rel="noreferrer">查看完整 HTML 源码 ↗</a>
+      <a href="https://github.com/qq1037305420/layui/blob/feat/daisyui-adapter/docs/components/menu.html" class="btn btn-outline btn-sm" target="_blank" rel="noreferrer">查看完整 HTML 源码 ↗</a>
     </header>
+    <section class="mb-8 border-b border-base-300 pb-6">
+      <p class="mb-2 text-xs font-bold uppercase tracking-widest text-primary">Component / menu</p>
+      <h1 class="text-3xl font-black sm:text-4xl">菜单</h1>
+      <p class="mt-2 max-w-3xl text-sm leading-6 text-base-content/60">垂直菜单、多级子菜单、分组、分隔线、禁用项与选中状态。菜单数据由 Layui menu 模块生成，视觉由 daisyUI 提供。</p>
+    </section>
     <main class="space-y-6">
-      <section class="flex flex-col justify-between gap-4 border-b border-base-300 pb-6 sm:flex-row sm:items-end">
-        <div>
-          <div class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">Component / menu</div>
-          <h1 class="text-3xl font-black tracking-tight sm:text-4xl">菜单</h1>
-          <p class="mt-2 text-sm text-base-content/60">多级菜单与选中状态</p>
-        </div>
-        <span class="badge badge-success badge-outline">独立 HTML · Native ESM</span>
-      </section>
-      <section class="card rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
         <div class="card-body gap-4 p-4 sm:p-6">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-bold">交互示例</h2>
-            <span class="text-xs text-base-content/45">Live demo</span>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h2 class="font-bold">垂直多级菜单</h2><p class="mt-1 text-xs text-base-content/50">展开「组件管理」查看三级菜单；点击菜单项查看回调。</p></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="menu-expand" class="btn btn-outline btn-sm">全部展开</button>
+              <button id="menu-collapse" class="btn btn-outline btn-sm">全部收起</button>
+              <button id="menu-select" class="btn btn-primary btn-sm">选中「按钮」</button>
+            </div>
           </div>
-          <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3"><p class="text-sm text-base-content/60">多级菜单、展开状态与当前选中项。</p><ul id="route-menu-demo" class="menu menu-md w-full max-w-sm rounded-box border border-base-300 bg-base-100"><li><a class="active">组件概览</a></li><li><details open><summary>表单与输入</summary><ul><li><a>按钮</a></li><li><a>表单</a></li><li><a>日期选择</a></li></ul></details></li><li><details><summary>数据展示</summary><ul><li><a>数据表格</a></li><li><a>树形组件</a></li></ul></details></li></ul></div></div>
+          <div class="grid gap-5 lg:grid-cols-[minmax(260px,360px)_1fr]">
+            <div class="rounded-xl border border-base-300 bg-base-200/40 p-3">
+              <div id="menu-main-host"></div>
+            </div>
+            <div class="space-y-3">
+              <div class="rounded-xl border border-base-300 p-4">
+                <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-base-content/45">当前操作</div>
+                <p id="menu-result" class="text-sm" aria-live="polite">点击左侧任意菜单项，这里会显示选中的菜单数据。</p>
+              </div>
+              <div class="rounded-xl border border-base-300 p-4">
+                <div class="mb-2 text-xs font-semibold uppercase tracking-wider text-base-content/45">菜单能力</div>
+                <ul class="list-inside list-disc space-y-1 text-sm text-base-content/70">
+                  <li>无限层级的子菜单</li><li>分组标题和分隔线</li><li>徽章、禁用项与链接</li><li>展开、收起和程序化选中</li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
-      <details class="collapse collapse-arrow rounded-2xl border border-base-300 bg-base-100">
-        <summary class="collapse-title font-semibold">查看 JavaScript 源码</summary>
-        <div class="collapse-content">
-          <pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>import { menu } from &#39;../../src/components/menu.js&#39;;
-
-menu.render({ elem: &#39;#route-menu-demo&#39; });</code></pre>
-          <div class="mt-3 text-xs text-base-content/50">完整 HTML 文件包含结构、样式引用与上面的模块脚本。</div>
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-4 p-4 sm:p-6">
+          <div><h2 class="font-bold">横向菜单</h2><p class="mt-1 text-xs text-base-content/50">适用于工具栏或内容区域顶部的横向分类菜单。</p></div>
+          <div class="overflow-x-auto rounded-xl border border-base-300 bg-base-200/40 p-3">
+            <div id="menu-horizontal-host"></div>
+          </div>
         </div>
+      </section>
+      <details class="collapse collapse-arrow border border-base-300 bg-base-100">
+        <summary class="collapse-title font-semibold">查看 JavaScript 源码</summary>
+        <div class="collapse-content"><pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>import { menu } from '../../src/components/menu.js';
+
+const instance = menu.render({
+  elem: '#menu-main',
+  onClick: ({ item }) => {
+    output.textContent = item.title;
+  }
+});
+
+instance.expandSubmenus();
+instance.collapseSubmenus();
+instance.select(($item) => $item.data('item')?.id === 'button');</code></pre>
+          <p class="mt-3 text-xs text-base-content/50">完整数据结构和初始化代码位于当前 HTML 底部的 module 脚本。</p></div>
       </details>
     </main>
-    <footer class="mt-8 border-t border-base-300 pt-4 text-xs text-base-content/45">
-      Layui × daisyUI · 直接打开此 HTML 即可独立运行
-    </footer>
+    <footer class="mt-8 border-t border-base-300 pt-4 text-xs text-base-content/45">Layui × daisyUI · Browser-native ES Modules</footer>
   </div>
   <script type="module">
-import { menu } from '../../src/components/menu.js';
+    import { menu } from '../../src/components/menu.js';
 
-menu.render({ elem: '#route-menu-demo' });
-</script>
+    const output = document.querySelector('#menu-result');
+    const main = menu.generate({
+      data: [
+        { type: 'title', title: '工作空间' },
+        { title: '概览', id: 'overview', icon: '◫', badge: '新' },
+        { type: '-', },
+        { title: '组件管理', id: 'components', expanded: true, children: [
+          { title: '基础组件', id: 'basic', children: [
+            { title: '按钮', id: 'button', href: '#button' },
+            { title: '图标', id: 'icon', href: '#icon' },
+            { title: '颜色选择器', id: 'color', href: '#color' }
+          ]},
+          { title: '表单组件', id: 'form', children: [
+            { title: '输入框', id: 'input', href: '#input' },
+            { title: '日期选择', id: 'date', href: '#date' }
+          ]}
+        ]},
+        { title: '数据管理', id: 'data', children: [
+          { title: '数据表格', id: 'table', href: '#table', badge: '12' },
+          { title: '树形表格', id: 'tree-table', href: '#tree-table' }
+        ]},
+        { type: '-', },
+        { type: 'title', title: '其他' },
+        { title: '权限不足', id: 'disabled', disabled: true },
+        { title: '帮助中心', id: 'help', href: '#help' }
+      ],
+      size: 'md',
+      submenuExpanded: false,
+      className: 'w-full'
+    });
+    main.attr('id', 'menu-main');
+    document.querySelector('#menu-main-host').append(main[0]);
+    const instance = menu.render({
+      elem: '#menu-main',
+      accordion: false,
+      onClick: ({ item }) => {
+        output.textContent = '已选择：' + item.title + '（id: ' + item.id + '）';
+      }
+    });
+
+    const horizontal = menu.generate({
+      mode: 'horizontal',
+      className: 'w-max',
+      data: [
+        { title: '概览', id: 'h-overview', href: '#overview' },
+        { title: '组件', id: 'h-components', children: [
+          { title: '按钮', id: 'h-button', href: '#button' },
+          { title: '表单', id: 'h-form', href: '#form' },
+          { title: '表格', id: 'h-table', href: '#table' }
+        ]},
+        { title: '资源', id: 'h-resources', children: [
+          { title: '文档', id: 'h-docs', href: '#docs' },
+          { title: '更新日志', id: 'h-changelog', href: '#changelog' }
+        ]},
+        { title: '关于', id: 'h-about', href: '#about' }
+      ]
+    });
+    horizontal.attr('id', 'menu-horizontal');
+    document.querySelector('#menu-horizontal-host').append(horizontal[0]);
+    menu.render({ elem: '#menu-horizontal' });
+
+    document.querySelector('#menu-expand').addEventListener('click', () => instance.expandSubmenus());
+    document.querySelector('#menu-collapse').addEventListener('click', () => instance.collapseSubmenus());
+    document.querySelector('#menu-select').addEventListener('click', () => {
+      instance.select(($item) => $item.data('item')?.id === 'button');
+      output.textContent = '已通过 menu.select() 选中：按钮';
+    });
+  </script>
 </body>
 </html>
