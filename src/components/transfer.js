@@ -119,7 +119,7 @@ export class Transfer extends Component {
 
   #renderLists() {
     const selected = new Set(this.options.value.map(String));
-    this.$panels.forEach((panel, index) => panel.list.empty());
+    this.$panels.forEach((panel) => panel.list.empty());
 
     this.options.data.forEach((item) => {
       const side = selected.has(String(item.value)) ? 1 : 0;
