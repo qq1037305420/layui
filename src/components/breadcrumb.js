@@ -15,7 +15,10 @@ export class Breadcrumb extends Component {
 
   render() {
     const { $elem } = this.options;
-    const $links = $elem.children('a, [data-breadcrumb-item]');
+    const $existing = $elem.children('ul').children('li');
+    const $links = $existing.length
+      ? $existing.children('a, [data-breadcrumb-item]')
+      : $elem.children('a, [data-breadcrumb-item]');
     const $list = $('<ul>');
 
     $links.each((index, elem) => {
