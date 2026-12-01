@@ -10,7 +10,6 @@
 import { lay } from '../core/lay.js';
 import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
-import { layer } from './layer.js';
 
 const MOD_NAME = 'form';
 const ELEM = '.lay-form';
@@ -266,6 +265,7 @@ class Form {
       const errorClass = getErrorClass(elem);
       elem.classList.remove(errorClass);
       elem.removeAttribute('aria-invalid');
+      elem.setCustomValidity?.('');
 
       for (const name of rules) {
         const rule = this.config.verify[name];
