@@ -26,6 +26,33 @@
 
 > Layui 是一套开源免费的 Web UI 组件库，采用纯原生态的 HTML CSS JavaScript 开发模式，它为更便捷地构建现代 Web 界面而生。多年来，凭借别具一格的内外风格而被广泛应用。它给非前端开发者极大地降低了构建复杂网页界面的门槛，开发者只需面向浏览器，即可让页面所需呈现的元素与交互，变得信手拈来。
 
+## 原生浏览器使用（Layui 3 新 UI 实验分支）
+
+当前 `feat/daisyui-adapter` 分支采用原生 ES Modules，不生成 `dist` 文件，
+也不需要 Rollup、PostCSS 或 Tailwind 编译。通过浏览器 `importmap` 解析依赖，
+直接导入 `src/index.js`。组件视觉层使用 daisyUI 5。
+
+```html
+<link rel="stylesheet" href="./src/css/index.css" />
+
+<script type="importmap">
+{
+  "imports": {
+    "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
+    "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+  }
+}
+</script>
+
+<script type="module">
+  import { form, layer, table } from "./src/index.js";
+  form.render();
+</script>
+```
+
+请通过 HTTP 服务打开页面，不要使用 `file://`。完整示例见
+[`examples/native/index.html`](./examples/native/index.html)，
+迁移策略见 [daisyUI 重写计划](./docs/daisyui-migration.md)。
 ## 使用文档
 
 - [**Layui 3**](https://github.com/layui/layui/issues/2889) （正在开发中）
