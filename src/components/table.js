@@ -31,6 +31,11 @@ const flattenColumns = (cols = []) => {
   return { rows, leaves };
 };
 
+const csvCell = (value) => {
+  const text = String(value ?? '').replace(/"/g, '""');
+  return '"' + text + '"';
+};
+
 const parseCell = (column, row, index) => {
   const value = column.field ? row[column.field] : '';
   if (typeof column.templet === 'function') {
@@ -290,7 +295,7 @@ class TableView {
     const options = this.options;
     const $body = this.$tbody.empty();
     const allData = this.data || [];
-    const pageEnabled = options.page !== false && options.page !== null;
+    const pageEnabled = options.page === true || (options.page && typeof options.page === 'object');
     const start = pageEnabled ? (this.page - 1) * this.limit : 0;
     const shown = pageEnabled ? allData.slice(start, start + this.limit) : allData;
     const columnInfo = this.columns || flattenColumns(options.cols || []).leaves;
@@ -384,7 +389,7 @@ class TableView {
   #renderPagination() {
     const options = this.options;
     this.$pagination.empty();
-    if (options.page === false || options.page === null) return;
+    if (!(options.page === true || (options.page && typeof options.page === 'object'))) return;
 
     const totalPages = Math.max(1, Math.ceil((this.count || this.data.length) / this.limit));
     const current = Math.min(totalPages, Math.max(1, this.page));
@@ -631,6 +636,7 @@ export const table = {
     autoSort: true,
     defaultToolbar: ['exports'],
     cols: [],
+    page: false,
   },
 
   set(options) {
@@ -709,8 +715,9 @@ export const table = {
   renderData(id, data) {
     const instance = instances.get(id);
     if (!instance) return;
-    if (data) instance.data = data;
-    instance.#unused;
+    if (data) instance.reloadData({ data });
+    else instance.reloadData({});
+    return instance.publicApi();
   },
 
   hideCol(id, cols) {
@@ -738,9 +745,9 @@ export const table = {
       column.field && column.type !== 'checkbox' && column.type !== 'radio' && !column.hide,
     );
     const csv = [
-      columns.map((column) => this.#csvCell(column.title || column.field)).join(','),
+      columns.map((column) => csvCell(column.title || column.field)).join(','),
       ...rows.map((row, index) =>
-        columns.map((column) => this.#csvCell(parseCell(column, row, index))).join(','),
+        columns.map((column) => csvCell(parseCell(column, row, index))).join(','),
       ),
     ].join('\r\n');
     const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8;' });
@@ -752,11 +759,6 @@ export const table = {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-  },
-
-  #csvCell(value) {
-    const text = String(value ?? '').replace(/"/g, '""');
-    return '"' + text + '"';
   },
 
   clearCacheKey(data) {
