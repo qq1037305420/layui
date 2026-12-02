@@ -90,7 +90,7 @@ export class ColorPicker extends Component {
     this.color = options.color || '#000000';
     this.alphaValue = 1;
 
-    const $root = $('<div class="grid gap-2 grid gap-2">').attr(
+    const $root = $('<div class="grid gap-2">').attr(
       'data-lay-component',
       'colorPicker',
     );
@@ -99,14 +99,14 @@ export class ColorPicker extends Component {
     const $controlRow = $('<div class="flex flex-wrap items-center gap-2">');
     this.$colorInput =
       this.$nativeHost ||
-      $('<input type="color" class="input input-bordered w-16 p-1">');
+      $('<input type="color" class="input w-16 p-1">');
     this.$colorInput
       .attr('type', 'color')
-      .addClass('input input-bordered w-16 p-1')
+      .addClass('input w-16 p-1')
       .val(toHex(this.color))
       .attr('aria-label', options.ariaLabel || 'Choose color');
     this.$textInput = $(
-      '<input type="text" class="input input-bordered flex-1 min-w-32">',
+      '<input type="text" class="input flex-1 min-w-32">',
     )
       .val(this.color)
       .attr('aria-label', 'Color value');
@@ -116,10 +116,10 @@ export class ColorPicker extends Component {
 
     this.$alphaInput = null;
     if (options.alpha) {
-      const $alphaRow = $('<label class="form-control gap-1">');
-      $alphaRow.append(
-        $('<span class="label-text">').text(options.alphaLabel || 'Opacity'),
-      );
+      const $alphaRow = $('<fieldset class="fieldset gap-1">');
+      $('<legend class="fieldset-legend">')
+        .text(options.alphaLabel || 'Opacity')
+        .appendTo($alphaRow);
       this.$alphaInput = $(
         '<input type="range" class="range range-primary" min="0" max="1" step="0.01">',
       ).val(1);
