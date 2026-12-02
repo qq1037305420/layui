@@ -271,9 +271,7 @@ export class Popup extends Component {
   updateContent(content = '') {
     if (this.isRootElemMounted()) {
       this.options.content = content;
-      const $content = this.$rootElem
-        .children(`.${CONST.ELEM_CONTENT}`)
-        .empty();
+      const $content = this.$contentElem.empty();
       if (content?.jquery || content?.nodeType) $content.append(content);
       else $content.html(content);
     }
