@@ -10,15 +10,15 @@ Layui 以浏览器原生 ES Modules 运行，不需要 Node.js、npm、node_modu
 python -m http.server 8000
 ```
 
-打开 `http://localhost:8000/` 查看完整组件展台，或访问
-`http://localhost:8000/examples/native/` 查看最小表单示例。
+打开 `http://localhost:8000/docs/` 查看组件展台，或访问
+`http://localhost:8000/docs/components/form.html` 查看独立表单示例。
 
 请通过 HTTP 服务访问，不要使用 `file://`。
 
 ## CDN 与 importmap
 
-页面只需引入 daisyUI 5 与 Tailwind 浏览器运行时，再通过 importmap
-解析两个外部模块依赖：
+页面引入 daisyUI 5 与 Tailwind 浏览器运行时，再通过 importmap
+解析 jQuery 这一项外部模块依赖：
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" />
@@ -27,8 +27,7 @@ python -m http.server 8000
 <script type="importmap">
 {
   "imports": {
-    "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
-    "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+    "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js"
   }
 }
 </script>
@@ -48,22 +47,19 @@ Layui 的 ES Modules 源码无需改变。
 在 ``data-component="form"`` 中使用标准 HTML 控件，表单 API 负责校验、取值与事件：
 
 ```html
-<form data-component="form" lay-filter="profile">
-  <label>
-    <span>Name</span>
-    <input name="name" type="text" lay-verify="required" />
-  </label>
-  <label>
-    <span>Email</span>
-    <input name="email" type="email" lay-verify="required|email" />
-  </label>
-  <label>
-    <span>Role</span>
-    <select name="role">
+<form data-component="form" lay-filter="profile" class="space-y-4">
+  <fieldset class="fieldset">
+    <legend class="fieldset-legend">Profile</legend>
+    <label class="label" for="profile-name">Name</label>
+    <input id="profile-name" class="input w-full" name="name" type="text" lay-verify="required" />
+    <label class="label" for="profile-email">Email</label>
+    <input id="profile-email" class="input w-full" name="email" type="email" lay-verify="required|email" />
+    <label class="label" for="profile-role">Role</label>
+    <select id="profile-role" class="select w-full" name="role">
       <option value="designer">Designer</option>
       <option value="developer">Developer</option>
     </select>
-  </label>
-  <button type="submit">Save</button>
+  </fieldset>
+  <button class="btn btn-primary" type="submit">Save</button>
 </form>
 ```
