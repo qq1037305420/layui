@@ -55,7 +55,8 @@ export class Nav extends Component {
   render() {
     const options = this.options;
     const $host = options.$elem;
-    const sourceList = $host.children('ul').first();
+    const hostIsList = $host.is('ul,menu');
+    const sourceList = hostIsList ? $host : $host.children('ul,menu').first();
     const sourceItems = sourceList.length
       ? readChildren(sourceList)
       : $host.children('a,li').map((_, elem) => {
@@ -70,18 +71,34 @@ export class Nav extends Component {
 
     const data = Array.isArray(options.data) ? options.data : sourceItems;
     const mode = $host.is('[lay-tree],[data-mode="vertical"]') ? 'vertical' : options.mode;
-    const $menu = menu.generate({
+    const $generated = menu.generate({
       ...options,
       data,
       mode,
       submenuMode: 'inline',
       ariaLabel: options.ariaLabel || 'Primary navigation',
     });
-    $menu.attr('data-lay-component', 'nav');
-    $host.empty().attr('data-lay-component', 'nav').append($menu);
+    let $menu = $generated;
+
+    if (hostIsList) {
+      // Keep an existing daisyUI <ul class="menu"> as the root list instead
+      // of nesting a second <ul> inside it.
+      $host.addClass($generated.attr('class') || 'menu');
+      if ($generated.attr('aria-label')) {
+        $host.attr('aria-label', $generated.attr('aria-label'));
+      }
+      const theme = $generated.attr('data-theme');
+      if (theme) $host.attr('data-theme', theme);
+      else $host.removeAttr('data-theme');
+      $host.empty().append($generated.children());
+      $menu = $host;
+    } else {
+      $host.empty().append($generated);
+    }
+    $host.attr('data-lay-component', 'nav');
 
     const namespace = Nav.CONST.EVENT_NAMESPACE;
-    $host.off(namespace).on('click' + namespace, '.menu a, .menu button', (event) => {
+    $host.off(namespace).on('click' + namespace, 'a, button', (event) => {
       const $link = $(event.currentTarget);
       const $item = $link.closest('li');
       const item = $item.data('item') || {};
