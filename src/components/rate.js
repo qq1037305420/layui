@@ -36,6 +36,19 @@ export class Rate extends Component {
       .attr('role', 'radiogroup');
     const maxSteps = Math.round(length / step);
 
+    const $clearRating = $('<input type="radio" class="rating-hidden">')
+      .attr('name', groupName)
+      .val(0)
+      .attr('aria-label', 'Clear rating')
+      .prop('checked', value === 0)
+      .prop('disabled', Boolean(options.readonly))
+      .on('change', () => {
+        options.value = 0;
+        this.#updateText(0);
+        options.choose?.(0);
+      });
+    $rating.append($clearRating);
+
     for (let index = 1; index <= maxSteps; index++) {
       const score = Number((index * step).toFixed(1));
       const halfClass = options.half
@@ -61,7 +74,7 @@ export class Rate extends Component {
     }
 
     this.$rootElem = $rating;
-    this.$textElem = $('<output class="label-text-alt text-sm ms-2">');
+    this.$textElem = $('<output class="text-sm opacity-70 ms-2">');
     if (options.text) {
       this.$textElem.text(options.setText?.(value) ?? value);
     }
