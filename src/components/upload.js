@@ -66,7 +66,7 @@ export class Upload extends Component {
     const isFileInput = $host.is('input[type="file"]');
     this.$fileElem = isFileInput
       ? $host
-      : $('<input type="file" class="file-input file-input-bordered w-full">');
+      : $('<input type="file" class="file-input w-full">');
 
     this.$fileElem.attr({
       name: options.fieldName,
@@ -76,16 +76,16 @@ export class Upload extends Component {
 
     if (!isFileInput) {
       this.$dropzone = $(
-        '<div class="card border border-dashed border-base-300 p-4 gap-3 card border border-dashed border-base-300 p-4 gap-3">',
+        '<div class="card border border-dashed border-base-300">',
       );
-      const $label = $('<label class="form-control w-full gap-2">');
-      $label.append(
-        $('<span class="label-text">').text(
-          options.buttonText || i18n.$t('upload.selectFile'),
-        ),
-        this.$fileElem,
-      );
-      this.$dropzone.append($label);
+      const $body = $('<div class="card-body gap-3 p-4">');
+      const $fieldset = $('<fieldset class="fieldset w-full">');
+      $('<legend class="fieldset-legend">')
+        .text(options.buttonText || i18n.$t('upload.selectFile'))
+        .appendTo($fieldset);
+      $fieldset.append(this.$fileElem);
+      $body.append($fieldset);
+      this.$dropzone.append($body);
       $host.empty().attr('data-lay-component', 'upload').append(this.$dropzone);
     } else {
       $host.addClass('file-input file-input-bordered');
@@ -94,7 +94,7 @@ export class Upload extends Component {
     }
 
     this.$uploadListElem = options.showUploadList
-      ? $('<div class="mt-3 grid gap-2 mt-3 grid gap-2">')
+      ? $('<div class="mt-3 grid gap-2">')
       : $();
 
     if (this.$uploadListElem.length) {
