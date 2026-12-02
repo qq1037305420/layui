@@ -8,7 +8,6 @@
 import { lay } from '../core/lay.js';
 import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
-import { computePosition, offset, flip, shift } from '@floating-ui/dom';
 
 const instances = new Map();
 const defaults = {
@@ -108,7 +107,6 @@ const layer = {
     dialog.className = 'modal';
     dialog.id = 'lay-layer-' + index;
     dialog.dataset.layerType = type;
-    dialog.style.zIndex = String(config.zIndex + index);
 
     const box = document.createElement('div');
     box.className = 'modal-box';
@@ -121,26 +119,11 @@ const layer = {
     const title = buildTitle(config);
     if (title !== null) {
       const header = document.createElement('header');
-      header.className = 'modal-title';
-      Object.assign(header.style, {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '1rem',
-        minHeight: '2.5rem',
-        marginBottom: '1rem',
-      });
+      header.className = 'flex min-w-0 items-center justify-between gap-4';
 
       const heading = document.createElement('h3');
-      heading.className = 'layui-modal-heading';
+      heading.className = 'text-lg font-bold';
       heading.innerHTML = String(title);
-      Object.assign(heading.style, {
-        minWidth: '0',
-        margin: '0',
-        fontSize: '1.25rem',
-        fontWeight: '700',
-        lineHeight: '1.5',
-      });
       header.append(heading);
 
       if (config.closeBtn !== false && config.closeBtn !== 0) {
@@ -150,11 +133,6 @@ const layer = {
         closeButton.setAttribute('aria-label', 'Close dialog');
         closeButton.title = '关闭';
         closeButton.textContent = '×';
-        Object.assign(closeButton.style, {
-          flex: 'none',
-          marginLeft: 'auto',
-          alignSelf: 'center',
-        });
         closeButton.addEventListener('click', () => {
           const result = config.cancel?.(index, $(dialog));
           if (result !== false) removeInstance(index);
@@ -164,23 +142,24 @@ const layer = {
       box.append(header);
     }
 
-    const body = document.createElement('section');
-    body.className = 'modal-content';
+    const body = document.createElement('div');
     if (type === 'iframe') {
       const frame = document.createElement('iframe');
       frame.title = config.iframeTitle || String(title || 'Embedded content');
       frame.src = Array.isArray(config.content)
         ? config.content[0]
         : config.content || 'about:blank';
-      frame.style.width = '100%';
+      frame.className = 'w-full border-0';
       frame.style.height = config.height || '60vh';
-      frame.style.border = '0';
       body.append(frame);
     } else if (type === 'loading') {
       const spinner = document.createElement('span');
       spinner.className = 'loading loading-spinner loading-lg';
       spinner.setAttribute('aria-label', 'Loading');
-      body.append(spinner);
+      const loading = document.createElement('div');
+      loading.className = 'flex justify-center p-4';
+      loading.append(spinner);
+      body.append(loading);
     } else {
       appendContent($(body), config.content);
     }
@@ -196,15 +175,8 @@ const layer = {
             : [config.btn];
 
     if (buttons.length) {
-      const footer = document.createElement('footer');
+      const footer = document.createElement('div');
       footer.className = 'modal-action';
-      Object.assign(footer.style, {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        gap: '.5rem',
-        marginTop: '1.5rem',
-      });
       buttons.forEach((label, buttonIndex) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -333,42 +305,55 @@ const layer = {
     if (!target) return this.msg(content, options);
 
     const index = lay.autoIncrementer('layer');
-    const tip = document.createElement('div');
-    tip.className = 'alert alert-info layer-tooltip';
-    tip.setAttribute('role', 'tooltip');
-    appendContent($(tip), content);
-    document.body.append(tip);
+    const [direction = 'top', align] = String(options.placement || 'top').split('-');
+    const allowedDirections = new Set(['top', 'bottom', 'left', 'right']);
+    const allowedAlignments = new Set(['start', 'center', 'end']);
+    const placement = allowedDirections.has(direction) ? direction : 'top';
+
+    // daisyUI's tooltip component owns tooltip visibility, position and theme.
+    // Wrap the trigger so rich HTML content uses the documented tooltip-content part.
+    const wrapper = document.createElement('span');
+    wrapper.className = [
+      'tooltip',
+      'tooltip-open',
+      'tooltip-' + placement,
+      allowedAlignments.has(align) ? 'tooltip-' + align : '',
+    ].filter(Boolean).join(' ');
+    if (['block', 'flex', 'grid', 'table'].includes(getComputedStyle(target).display)) {
+      wrapper.classList.add('block');
+    }
+
+    const tooltip = document.createElement('span');
+    tooltip.className = 'tooltip-content';
+    tooltip.id = 'lay-layer-' + index + '-tooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    appendContent($(tooltip), content);
+
+    const originalDescribedBy = target.getAttribute('aria-describedby');
+    wrapper.append(tooltip);
+    if (target.parentNode) {
+      target.parentNode.insertBefore(wrapper, target);
+    } else {
+      document.body.append(wrapper);
+    }
+    wrapper.append(target);
+    target.setAttribute(
+      'aria-describedby',
+      [originalDescribedBy, tooltip.id].filter(Boolean).join(' '),
+    );
 
     const instance = {
       index,
       type: 'tips',
-      elem: tip,
+      elem: wrapper,
       config: options,
+      cleanup: () => {
+        if (originalDescribedBy === null) target.removeAttribute('aria-describedby');
+        else target.setAttribute('aria-describedby', originalDescribedBy);
+        wrapper.replaceWith(target);
+      },
     };
     instances.set(index, instance);
-
-    const placement = options.placement || 'top';
-    const update = () =>
-      computePosition(target, tip, {
-        placement,
-        strategy: 'fixed',
-        middleware: [offset(8), flip(), shift({ padding: 8 })],
-      }).then(({ x, y, strategy }) => {
-        Object.assign(tip.style, {
-          position: strategy,
-          left: x + 'px',
-          top: y + 'px',
-        });
-      });
-
-    update();
-    const onResize = () => update();
-    window.addEventListener('resize', onResize);
-    window.addEventListener('scroll', onResize, true);
-    instance.cleanup = () => {
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('scroll', onResize, true);
-    };
     if (options.time !== 0) {
       instance.timer = setTimeout(
         () => removeInstance(index),
@@ -411,7 +396,7 @@ const layer = {
 
   title(index, title) {
     const instance = instances.get(index);
-    const heading = instance?.box?.querySelector('.modal-title h3');
+    const heading = instance?.box?.querySelector('header h3');
     if (heading) heading.innerHTML = String(title);
     return this;
   },
