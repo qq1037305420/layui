@@ -429,6 +429,11 @@ export class Popup extends Component {
         'tooltip-top tooltip-bottom tooltip-left tooltip-right tooltip-start tooltip-center tooltip-end',
       );
       $rootElem.addClass(`tooltip tooltip-${side} tooltip-${align}`);
+      const offset = Number(options.offset);
+      $rootElem[0].style.setProperty(
+        '--tt-off',
+        `calc(100% + ${Number.isFinite(offset) ? offset : 0}px)`,
+      );
       return;
     }
 
@@ -446,7 +451,22 @@ export class Popup extends Component {
     if (!$rootElem.hasClass('menu')) {
       $rootElem.addClass('bg-base-100 rounded-box shadow-lg p-4');
     }
-    $rootElem[0].style.positionAnchor = anchorName;
+
+    // DaisyUI owns the anchor placement; the legacy offset option only adds
+    // the requested breathing room on the side facing away from the anchor.
+    const offset = Number(options.offset);
+    const gap = Number.isFinite(offset) ? offset : 0;
+    const rootStyle = $rootElem[0].style;
+    rootStyle.marginBlockStart = '';
+    rootStyle.marginBlockEnd = '';
+    rootStyle.marginInlineStart = '';
+    rootStyle.marginInlineEnd = '';
+    if (rawSide === 'bottom') rootStyle.marginBlockStart = gap + 'px';
+    else if (rawSide === 'top') rootStyle.marginBlockEnd = gap + 'px';
+    else if (rawSide === 'right') rootStyle.marginInlineStart = gap + 'px';
+    else if (rawSide === 'left') rootStyle.marginInlineEnd = gap + 'px';
+
+    rootStyle.positionAnchor = anchorName;
 
     if (options.trigger !== 'contextmenu') {
       const anchor = options.$elem[0];
