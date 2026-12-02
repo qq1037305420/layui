@@ -135,12 +135,7 @@ export class Menu extends Component {
     return {
       ...super.CONST,
       ELEM: 'menu',
-      ELEM_ITEM: 'menu-item',
-      ELEM_SUBMENU: 'menu-submenu',
       ELEM_TITLE: 'menu-title',
-      ELEM_SUB: 'menu-sub',
-      ELEM_CONTAINER: 'menu-container',
-      ELEM_POPUP: 'menu-popup',
     };
   }
 
