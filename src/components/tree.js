@@ -105,7 +105,9 @@ export class Tree extends Component {
           const $summary = $('<summary class="flex items-center gap-2 min-w-0">')
             .append($('<span class="grow min-w-0">').text(title));
 
-          const $children = $('<ul class="menu menu-vertical ps-4">');
+          // Nested lists inherit daisyUI menu styling from the root menu.
+          // Do not create a second menu component or add manual indentation.
+          const $children = $('<ul>');
           buildNodes(children, $children, [...parentIds, id]);
           $details.append($summary, $children);
 
