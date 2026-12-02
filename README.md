@@ -29,13 +29,11 @@ python -m http.server 8000
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5" />
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<link rel="stylesheet" href="./src/css/index.css" />
 
 <script type="importmap">
 {
   "imports": {
-    "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js",
-    "@floating-ui/dom": "https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.7.6/+esm"
+    "jquery": "https://code.jquery.com/jquery-4.0.0.module.min.js"
   }
 }
 </script>
