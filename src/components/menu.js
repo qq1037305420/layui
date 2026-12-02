@@ -84,7 +84,9 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
       $group.addClass('menu dropdown-content w-52 rounded-box bg-base-100 shadow-sm');
     }
 
-    $details.append($('<summary>').append($label.contents()));
+    const $summary = $('<summary class="items-center">');
+    $('<span class="min-w-0 flex-1">').append($label.contents()).appendTo($summary);
+    $details.append($summary);
     children.forEach((child, childIndex) => {
       $group.append(makeMenuItem(child, options, fieldNames, [...indexPath, childIndex]));
     });
