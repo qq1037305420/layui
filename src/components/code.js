@@ -133,10 +133,6 @@ export function code(inputOptions = {}) {
 
     const $codeArea = $('<div class="mockup-code overflow-x-auto max-w-full">');
     if (options.wordWrap) $codeArea.addClass('whitespace-pre-wrap break-words');
-    if (options.highlightLine?.focus?.range) {
-      $codeArea.addClass('code-has-highlight');
-    }
-
     lines.forEach((line, index) => {
       $codeArea.append(renderLine(line, index + 1, options));
     });
