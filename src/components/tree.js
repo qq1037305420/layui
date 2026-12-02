@@ -14,6 +14,14 @@ const getNodeCheckbox = ($node) =>
     .add($node.children('label').children('input[type="checkbox"]'))
     .first();
 
+const getNodeChildren = ($node) =>
+  $node
+    .children('[data-tree-row]')
+    .children('details')
+    .children('ul')
+    .children('li')
+    .add($node.children('details').children('ul').children('li'));
+
 export class Tree extends Component {
   static componentName = 'tree';
 
@@ -252,7 +260,7 @@ export class Tree extends Component {
       const selected = $checkbox.length
         ? $checkbox.prop('checked')
         : inheritedChecked;
-      $node.children('details').children('ul').children('li').each((_, child) => {
+      getNodeChildren($node).each((_, child) => {
         inheritChecked($(child), Boolean(selected));
       });
     };
@@ -275,7 +283,7 @@ export class Tree extends Component {
     if (!this.options.showCheckbox || !this.$rootElem) return;
 
     const syncNode = ($node) => {
-      const $children = $node.children('details').children('ul').children('li');
+      const $children = getNodeChildren($node);
       $children.each((_, child) => syncNode($(child)));
 
       const $checkbox = getNodeCheckbox($node);
