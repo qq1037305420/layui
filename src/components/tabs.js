@@ -130,9 +130,9 @@ export class Tabs extends Component {
 
     this.#cacheElements();
     this.#renderClose();
-    const newIndex = this.getHeaderItem(
-      opts.id || $header.attr('data-tab-id'),
-    ).index();
+    const newIndex = header.items.index(
+      this.getHeaderItem(opts.id || $header.attr('data-tab-id')),
+    );
     if (opts.active !== false) this.change(newIndex, true);
     else this.roll('auto');
     opts.done?.({
@@ -147,7 +147,7 @@ export class Tabs extends Component {
     const header = this.getHeaderItem(index === undefined ? data.index : index);
     if (!header.length || header.attr('data-closable') === 'false') return;
 
-    const itemIndex = header.index();
+    const itemIndex = this.getContainer().header.items.index(header);
     const before = lay.event.call(
       header[0],
       Tabs.componentName,
@@ -157,7 +157,8 @@ export class Tabs extends Component {
     if (!force && before === false) return;
 
     if (header.hasClass('tab-active')) {
-      const next = header.next().length ? itemIndex + 1 : itemIndex - 1;
+      const headerItems = this.getContainer().header.items;
+      const next = itemIndex < headerItems.length - 1 ? itemIndex + 1 : itemIndex - 1;
       if (next >= 0) this.change(next, true);
     }
 
@@ -216,7 +217,7 @@ export class Tabs extends Component {
     if (!header.length) return;
 
     if (header.attr('data-unselect') !== undefined) return;
-    const itemIndex = header.index();
+    const itemIndex = this.getContainer().header.items.index(header);
     const data = this.data();
 
     if (!force) {
@@ -303,7 +304,7 @@ export class Tabs extends Component {
         (_, elem) => $(elem).attr('data-tab-id') === index,
       );
       if (match.length) return match;
-      return items.eq(this.getHeaderItem(index).index());
+      return items.eq(this.getContainer().header.items.index(this.getHeaderItem(index)));
     }
     return items.eq(Number(index));
   }
@@ -311,7 +312,7 @@ export class Tabs extends Component {
   data() {
     const container = this.getContainer();
     const thisHeaderItem = container.header.items.filter('.tab-active');
-    const index = thisHeaderItem.index();
+    const index = container.header.items.index(thisHeaderItem);
     const tabId = thisHeaderItem.attr('data-tab-id');
     return {
       options: this.options,
@@ -448,12 +449,14 @@ export class Tabs extends Component {
 
     $root.on(options.trigger + namespace, '[role="tab"]', (event) => {
       const $tab = $(event.currentTarget);
-      this.change($tab.attr('data-tab-id') || $tab.index());
+      this.change(
+        $tab.attr('data-tab-id') || this.getContainer().header.items.index($tab),
+      );
     });
 
     $root.on('keydown' + namespace, '[role="tab"]', (event) => {
       const tabs = this.getContainer().header.items;
-      const current = $(event.currentTarget).index();
+      const current = tabs.index($(event.currentTarget));
       let next = current;
       if (event.key === 'ArrowRight')
         next = Math.min(tabs.length - 1, current + 1);
