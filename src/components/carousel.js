@@ -143,9 +143,9 @@ export class Carousel extends Component {
     if (!this.$itemElem?.length) return;
     const options = this.options;
     const previous = options.index;
-    const target = Number(index);
-    const next = Number.isFinite(target)
-      ? Math.max(0, Math.min(this.$itemElem.length - 1, target))
+    const requestedIndex = Number(index);
+    const next = Number.isFinite(requestedIndex)
+      ? Math.max(0, Math.min(this.$itemElem.length - 1, requestedIndex))
       : previous;
     if (next === previous) return;
 
