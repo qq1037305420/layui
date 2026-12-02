@@ -333,7 +333,7 @@ class Loader {
    * 图片加载器
    * @param {string|string[]} url - 图片路径
    * @param {Object} [opts] - 加载配置项，参数结构同 {@link loadResource}
-   * @returns {Promise<HTMLImageElement>} 加载完成的 `<img>` 元素
+   * @returns {Promise<{elem: HTMLImageElement, id?: string, url: string}>} 加载结果对象，图片节点位于 `result.elem`
    */
   async image(url, opts = {}) {
     // 若批量加载
