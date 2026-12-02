@@ -142,6 +142,11 @@ export class Carousel extends Component {
 
     this.$wrapper = $wrapper;
     this.#syncActive();
+    this.$itemElem.eq(options.index)[0]?.scrollIntoView?.({
+      behavior: 'auto',
+      block: 'nearest',
+      inline: 'start',
+    });
     this.#bindAutoplay();
   }
 
