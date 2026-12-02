@@ -9,6 +9,14 @@ import { Component } from '../core/component.js';
 
 const escapeSelector = (value) => String(value).replace(/["\\]/g, '\\$&');
 
+const getNodeCheckbox = ($node) =>
+  $node
+    .children('details')
+    .children('summary')
+    .children('input[type="checkbox"]')
+    .add($node.children('label').children('input[type="checkbox"]'))
+    .first();
+
 export class Tree extends Component {
   static componentName = 'tree';
 
@@ -79,6 +87,7 @@ export class Tree extends Component {
               '<input type="checkbox" class="checkbox checkbox-sm checkbox-primary shrink-0">',
             )
               .val(id)
+              .attr('data-tree-checkbox', '')
               .prop('checked', Boolean(item.checked))
               .prop('disabled', Boolean(item.disabled))
               .attr('aria-label', 'Select ' + String(title))
@@ -102,11 +111,12 @@ export class Tree extends Component {
             'open',
             Boolean(item.spread),
           );
-          const $summary = $('<summary class="flex items-center gap-2 min-w-0">')
-            .append($('<span class="grow min-w-0">').text(title));
+          const $summary = $('<summary class="flex min-w-0 items-center gap-2">');
+          if ($checkbox) $summary.append($checkbox);
+          $summary.append($('<span class="grow min-w-0">').text(title));
 
+          // Keep the disclosure and its checkbox in one aligned summary row.
           // Nested lists inherit daisyUI menu styling from the root menu.
-          // Do not create a second menu component or add manual indentation.
           const $children = $('<ul>');
           buildNodes(children, $children, [...parentIds, id]);
           $details.append($summary, $children);
@@ -118,12 +128,6 @@ export class Tree extends Component {
             );
           }
 
-          if ($checkbox) {
-            $li.addClass('flex-row items-center');
-            $('<label class="flex shrink-0 items-center" data-tree-checkbox>')
-              .append($checkbox)
-              .appendTo($li);
-          }
           $li.append($details);
 
           // A branch keeps its native summary for disclosure; navigation is
@@ -137,7 +141,7 @@ export class Tree extends Component {
               .appendTo($li);
           }
         } else if ($checkbox) {
-          const $selection = $('<label class="flex items-center gap-2">')
+          const $selection = $('<label class="flex items-center gap-2" data-tree-checkbox>')
             .append(
               $checkbox,
               $('<span class="grow min-w-0">').text(title),
@@ -189,6 +193,7 @@ export class Tree extends Component {
       );
     }
 
+    this.#initializeCheckboxTree();
     this.#bindEvents();
   }
 
@@ -198,15 +203,10 @@ export class Tree extends Component {
       const checked = [];
       (nodes || []).forEach((item) => {
         const id = item[names.id];
-        const $node =
-          this.nodeElements?.get(item) ||
-          this.$rootElem
-            .find('[data-tree-node-id="' + escapeSelector(id) + '"]')
-            .first();
+        const $node = this.nodeElements?.get(item);
         const isChecked = $node
-          .find('input[type="checkbox"]')
-          .first()
-          .prop('checked');
+          ? getNodeCheckbox($node).prop('checked')
+          : false;
         const children = build(item[names.children] || []);
         if (isChecked) {
           const clone = { ...item, checked: true };
@@ -228,12 +228,82 @@ export class Tree extends Component {
     const values = new Set(
       (Array.isArray(checkedId) ? checkedId : [checkedId]).map(String),
     );
+
+    this.$rootElem.find('input[type="checkbox"]')
+      .prop('checked', false)
+      .prop('indeterminate', false);
+
     this.$rootElem.find('input[type="checkbox"]').each((_, input) => {
-      input.checked = values.has(String(input.value));
-      const item = $(input).closest('li').data('item');
-      if (item) item.checked = input.checked;
+      if (input.disabled || !values.has(String(input.value))) return;
+      input.checked = true;
+      this.#setDescendantChecked($(input).closest('li'), true);
     });
+
+    this.#syncCheckboxTree();
     return this;
+  }
+
+  #initializeCheckboxTree() {
+    if (!this.options.showCheckbox) return;
+
+    const inheritChecked = ($node, inheritedChecked = false) => {
+      const $checkbox = getNodeCheckbox($node);
+      if (inheritedChecked && $checkbox.length && !$checkbox.prop('disabled')) {
+        $checkbox.prop('checked', true).prop('indeterminate', false);
+      }
+
+      const selected = inheritedChecked ||
+        ($checkbox.length && $checkbox.prop('checked'));
+      $node.children('details').children('ul').children('li').each((_, child) => {
+        inheritChecked($(child), Boolean(selected));
+      });
+    };
+
+    this.$rootElem.children('li').each((_, node) => inheritChecked($(node)));
+    this.#syncCheckboxTree();
+  }
+
+  #setDescendantChecked($node, checked) {
+    $node.find('input[type="checkbox"]').each((_, input) => {
+      if (input.disabled) return;
+      input.checked = checked;
+      input.indeterminate = false;
+      const item = $(input).closest('li').data('item');
+      if (item) item.checked = checked;
+    });
+  }
+
+  #syncCheckboxTree() {
+    if (!this.options.showCheckbox || !this.$rootElem) return;
+
+    const syncNode = ($node) => {
+      const $children = $node.children('details').children('ul').children('li');
+      $children.each((_, child) => syncNode($(child)));
+
+      const $checkbox = getNodeCheckbox($node);
+      if (!$checkbox.length) return;
+
+      const childCheckboxes = $children
+        .map((_, child) => getNodeCheckbox($(child))[0])
+        .get()
+        .filter((input) => input && !input.disabled);
+
+      if (childCheckboxes.length) {
+        const allChecked = childCheckboxes.every(
+          (input) => input.checked && !input.indeterminate,
+        );
+        const someChecked = childCheckboxes.some(
+          (input) => input.checked || input.indeterminate,
+        );
+        $checkbox.prop('checked', allChecked);
+        $checkbox.prop('indeterminate', someChecked && !allChecked);
+      }
+
+      const item = $node.data('item');
+      if (item) item.checked = $checkbox.prop('checked');
+    };
+
+    this.$rootElem.children('li').each((_, node) => syncNode($(node)));
   }
 
   #bindEvents() {
@@ -246,7 +316,8 @@ export class Tree extends Component {
       const input = event.currentTarget;
       const $node = $(input).closest('li');
       const item = $node.data('item');
-      if (item) item.checked = input.checked;
+      this.#setDescendantChecked($node, input.checked);
+      this.#syncCheckboxTree();
 
       const params = {
         instance: this,
