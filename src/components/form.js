@@ -263,7 +263,6 @@ class Form {
       const classes = getControlClass(elem);
       if (classes) elem.classList.add(...classes.split(' '));
       elem.removeAttribute('lay-form-rendered');
-      elem.setAttribute('data-layui-control', 'native');
     });
 
     return this;
