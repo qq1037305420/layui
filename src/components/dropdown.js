@@ -5,7 +5,7 @@
 
 import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
-import { Popup, popupHooks, floating } from './popup.js';
+import { Popup, popupHooks } from './popup.js';
 import { menu } from './menu.js';
 
 export class Dropdown extends Popup {
@@ -17,9 +17,6 @@ export class Dropdown extends Popup {
    */
   static options = {
     ...super.options,
-
-    // 使用 daisyUI 官方 Popover + CSS Anchor Positioning 方案
-    nativePopover: true,
 
     // popup 组件相关选项
     placement: 'bottom-start', // 弹出方位
@@ -74,45 +71,15 @@ export class Dropdown extends Popup {
    */
   [popupHooks.kAfterCreate]() {
     const { $rootElem, $contentElem, options } = this;
-    const [side = 'bottom', align = 'start'] = String(
-      options.placement || 'bottom-start',
-    ).split('-');
-    const anchorName =
-      '--layui-dropdown-' + String(options.id).replace(/[^a-zA-Z0-9_-]/g, '-');
 
-    options.anchorName = anchorName;
-
-    // daisyUI's dropdown.css handles the popover's Top Layer rendering,
-    // CSS Anchor Positioning, placement and transitions.
+    // DaisyUI's native popover owns top-layer display and CSS-anchor placement.
     $rootElem.addClass(
-      `${CONST.ELEM} dropdown-${side} dropdown-${align} bg-base-100 rounded-box border border-base-300 shadow-lg`,
+      'bg-base-100 rounded-box border border-base-300 shadow-lg',
     );
     if (options.autoFitHeight) {
       $rootElem.addClass('max-h-[80vh] overflow-y-auto');
     }
     $contentElem.addClass(menu.CONST.ELEM_CONTAINER);
-
-    if (options.trigger === 'contextmenu') {
-      // Anchor the native CSS popover to the actual pointer location.
-      options.$elem.on(`contextmenu${CONST.EVENT_NAMESPACE}`, (event) => {
-        const anchor = this.$contextAnchor?.[0] || document.createElement('span');
-        Object.assign(anchor.style, {
-          position: 'fixed',
-          left: `${event.clientX}px`,
-          top: `${event.clientY}px`,
-          width: '0',
-          height: '0',
-        });
-        anchor.style.anchorName = anchorName;
-        if (!anchor.isConnected) document.body.append(anchor);
-        this.$contextAnchor = $(anchor);
-      });
-    } else {
-      const anchor = options.$elem[0];
-      this.$anchorElement = anchor;
-      this.originalAnchorName = anchor.style.anchorName;
-      anchor.style.anchorName = anchorName;
-    }
   }
 
   /**
@@ -196,71 +163,6 @@ export class Dropdown extends Popup {
 
   destroy() {
     super.destroy();
-
-    if (
-      this.$anchorElement &&
-      this.$anchorElement.style.anchorName === this.options.anchorName
-    ) {
-      this.$anchorElement.style.anchorName = this.originalAnchorName || '';
-    }
-    this.$anchorElement = null;
-  }
-
-  /**
-   * Floating 中间件钩子
-   * @param {Object} param0 - 参数对象
-   * @param {Array} param0.defaultMiddleware - 默认中间件数组
-   * @param {number} param0.offset - 弹出层与目标元素的偏移量，单位 px
-   * @returns {void}
-   */
-  [popupHooks.kMiddlewares]({ defaultMiddleware, offset }) {
-    const options = this.options;
-
-    // 若开启自适应高度，则启用 size 中间件
-    if (options.autoFitHeight) {
-      defaultMiddleware.push(
-        floating.size({
-          padding: offset,
-          apply({ availableHeight, elements }) {
-            const { floating: floatingEl } = elements;
-
-            // 当下拉菜单高度超出可视区域时，将高度限制在可视区域内，并出现纵向滚动条
-            Object.assign(floatingEl.style, {
-              maxHeight:
-                availableHeight >= floatingEl.scrollHeight
-                  ? ''
-                  : `${Math.max(0, availableHeight)}px`,
-              overflowY: 'auto',
-            });
-          },
-        }),
-      );
-    } else {
-      // 未开启 autoFitHeight，清除相关状态
-      const floatingEl = this.$rootElem?.[0];
-      if (floatingEl) {
-        Object.assign(floatingEl.style, {
-          maxHeight: '',
-          overflowY: '',
-        });
-      }
-    }
-  }
-
-  /**
-   * 层外点击时的内部钩子
-   * @param {Object} params - 参数对象
-   * @param {Event} params.e - 事件对象
-   * @returns {void}
-   */
-  [popupHooks.kOnClickOutside]({ e }) {
-    const { options } = this;
-    const SELECTOR = `.${menu.CONST.ELEM_POPUP}[${CONST.DATA_DROPDOWN_ID}="${options.id}"]`;
-
-    // 点击 Popup 子菜单时，阻止下拉菜单面板关闭
-    if ($(e.target).closest(SELECTOR).length) {
-      return false;
-    }
   }
 }
 
