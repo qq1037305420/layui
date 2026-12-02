@@ -20,7 +20,7 @@ const readChildren = ($list) => {
       : $item.children('ul,menu').first();
 
     if (!$link.length) {
-      const $title = $item.children('.menu-title').first();
+      const $title = $item.hasClass('menu-title') ? $item : $item.children('.menu-title').first();
       if ($title.length) {
         result.push({ type: 'group', title: $title.text().trim() });
       } else if ($item.is(':empty')) {
