@@ -28,7 +28,7 @@ export class Progress extends Component {
   }
 
   render() {
-    const { percent, showPercent, color, size } = this.options;
+    const { percent, showPercent, color } = this.options;
     const value = normalizePercent(percent);
     const progress = $('<progress class="progress progress-primary" max="100">')
       .val(value)
@@ -37,14 +37,17 @@ export class Progress extends Component {
       .attr('aria-valuemax', 100)
       .attr('aria-valuenow', value);
 
-    if (['xs', 'sm', 'md', 'lg', 'xl'].includes(size)) {
-      progress.addClass('progress-' + size);
-    }
-    if (color) progress.css('color', color);
+    const colorVariants = new Set([
+      'primary', 'secondary', 'accent', 'neutral',
+      'info', 'success', 'warning', 'error',
+    ]);
+    progress.addClass(
+      colorVariants.has(color) ? 'progress-' + color : 'progress-primary',
+    );
 
     this.$progressBar = progress;
     this.$progressInfo = showPercent
-      ? $('<output class="label-text-alt text-sm">').text(value + '%')
+      ? $('<output class="text-sm opacity-70">').text(value + '%')
       : null;
 
     this.options.$elem.empty().append(progress);
