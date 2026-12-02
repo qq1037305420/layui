@@ -152,12 +152,19 @@ export class Menu extends Component {
       ...(options.fieldNames || {}),
     };
     const $menu = $('<ul class="menu">')
+      .toggleClass('w-full', options.mode !== 'horizontal')
       .attr('data-lay-component', 'menu')
       .attr('aria-label', options.ariaLabel || 'Menu');
 
     if (options.mode === 'horizontal') $menu.addClass('menu-horizontal');
-    if (options.size === 'sm') $menu.addClass('menu-sm');
-    if (options.size === 'lg') $menu.addClass('menu-lg');
+    const sizeClass = {
+      xs: 'menu-xs',
+      sm: 'menu-sm',
+      md: 'menu-md',
+      lg: 'menu-lg',
+      xl: 'menu-xl',
+    }[options.size];
+    if (sizeClass) $menu.addClass(sizeClass);
     if (options.className) $menu.addClass(options.className);
     if (options.theme && options.theme !== 'auto') $menu.attr('data-theme', options.theme);
 
@@ -213,14 +220,15 @@ export class Menu extends Component {
 
   expand() {
     this.options.collapsed = false;
-    this.$menu?.removeClass('menu-compact');
+    this.$menu?.removeClass('menu-xs');
+    this.#applyMenuSize();
     this.expandSubmenus();
     return this;
   }
 
   collapse() {
     this.options.collapsed = true;
-    this.$menu?.addClass('menu-compact');
+    this.$menu?.removeClass('menu-xs').addClass('menu-xs');
     this.collapseSubmenus();
     return this;
   }
@@ -233,6 +241,19 @@ export class Menu extends Component {
   collapseSubmenus() {
     this.$menu?.find('details').prop('open', false);
     return this;
+  }
+
+  #applyMenuSize() {
+    const sizes = ['menu-xs', 'menu-sm', 'menu-md', 'menu-lg', 'menu-xl'];
+    this.$menu?.removeClass(sizes.join(' '));
+    const sizeClass = {
+      xs: 'menu-xs',
+      sm: 'menu-sm',
+      md: 'menu-md',
+      lg: 'menu-lg',
+      xl: 'menu-xl',
+    }[this.options.size];
+    if (sizeClass) this.$menu?.addClass(sizeClass);
   }
 
   select(filter) {
