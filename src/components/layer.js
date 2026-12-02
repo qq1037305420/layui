@@ -52,6 +52,9 @@ const removeInstance = (index, invokeEnd = true) => {
   clearTimeout(instance.timer);
   instance.cleanup?.();
   if (instance.dialog?.open) instance.dialog.close();
+  if (instance.popoverOpen && instance.elem?.matches(':popover-open')) {
+    instance.elem.hidePopover();
+  }
   instance.elem?.remove();
   instances.delete(index);
 
@@ -263,6 +266,11 @@ const layer = {
     const toast = document.createElement('div');
     toast.className = 'toast toast-center toast-middle';
     toast.id = 'lay-layer-' + index;
+    // Render notifications in the browser top layer so dialogs, transformed
+    // ancestors and overflow clipping cannot hide the toast.
+    if ('showPopover' in HTMLElement.prototype) {
+      toast.setAttribute('popover', 'manual');
+    }
 
     const alert = document.createElement('div');
     const icon = config.icon;
@@ -282,6 +290,16 @@ const layer = {
 
     const instance = { index, type: 'toast', elem: toast, config };
     instances.set(index, instance);
+    if (toast.hasAttribute('popover')) {
+      try {
+        toast.showPopover();
+        instance.popoverOpen = true;
+      } catch {
+        // Keep the daisyUI toast in the document if Popover API is unavailable
+        // or temporarily rejects opening it.
+        toast.removeAttribute('popover');
+      }
+    }
     if (config.time !== 0) {
       instance.timer = setTimeout(
         () => removeInstance(index),
