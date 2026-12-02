@@ -157,7 +157,7 @@ class TreeTableInstance {
             : escapeHtml(rawTitle);
           const indent = Math.max(0, Number(row.__treeDepth) || 0) * 1.25;
           const toggle = row.__treeHasChildren
-            ? '<button type="button" class="btn btn-ghost btn-xs tree-table-toggle" ' +
+            ? '<button type="button" class="btn btn-ghost btn-xs" data-tree-toggle ' +
               'data-tree-id="' +
               escapeHtml(row.__treeId) +
               '" ' +
@@ -233,7 +233,7 @@ class TreeTableInstance {
     this.$host.off('.lay-tree-table-' + this.id);
     this.$host.on(
       'click.lay-tree-table-' + this.id,
-      '.tree-table-toggle',
+      '[data-tree-toggle]',
       (event) => {
         event.preventDefault();
         event.stopPropagation();
