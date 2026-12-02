@@ -130,7 +130,7 @@ export class Tabs extends Component {
 
     this.#cacheElements();
     this.#renderClose();
-    const newIndex = header.items.index(
+    const newIndex = this.getContainer().header.items.index(
       this.getHeaderItem(opts.id || $header.attr('data-tab-id')),
     );
     if (opts.active !== false) this.change(newIndex, true);
