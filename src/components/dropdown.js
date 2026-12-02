@@ -79,7 +79,7 @@ export class Dropdown extends Popup {
     if (options.autoFitHeight) {
       $rootElem.addClass('max-h-[80vh] overflow-y-auto');
     }
-    $contentElem.addClass(menu.CONST.ELEM_CONTAINER);
+
   }
 
   /**
