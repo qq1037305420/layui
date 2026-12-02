@@ -243,11 +243,11 @@ export class Laypage extends Component {
     });
 
     const jumpFromInput = () => {
-      const value = Number($root.find('.label flex items-center gap-2 input').val());
+      const value = Number($root.find('[data-pagination-jump] input').val());
       if (value >= 1) this.jump(value);
     };
-    $root.on('click' + namespace, '.label flex items-center gap-2 button', jumpFromInput);
-    $root.on('keydown' + namespace, '.label flex items-center gap-2 input', (event) => {
+    $root.on('click' + namespace, '[data-pagination-jump] button', jumpFromInput);
+    $root.on('keydown' + namespace, '[data-pagination-jump] input', (event) => {
       if (event.key === 'Enter') jumpFromInput();
     });
     $root.on('click' + namespace, '[data-refresh]', () => {
