@@ -30,10 +30,15 @@ const readChildren = ($list) => {
       return;
     }
 
+    const $titleSource = $summary.length && $control.length
+      ? $summary
+      : $link;
     const item = {
-      title: $link.clone().children().remove().end().text().trim() || $link.text().trim(),
-      href: $link.attr('href'),
-      target: $link.attr('target'),
+      title:
+        $titleSource.clone().children().remove().end().text().trim() ||
+        $titleSource.text().trim(),
+      href: $control.attr('href') || $link.attr('href'),
+      target: $control.attr('target') || $link.attr('target'),
       disabled:
         $item.hasClass('menu-disabled') ||
         $item.hasClass('disabled') ||
