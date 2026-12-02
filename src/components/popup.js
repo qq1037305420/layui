@@ -435,7 +435,7 @@ export class Popup extends Component {
 
     const anchorName =
       options.anchorName ||
-      '--layui-popup-' + String(options.id).replace(/[^a-zA-Z0-9_-]/g, '-');
+      '--popup-' + String(options.id).replace(/[^a-zA-Z0-9_-]/g, '-');
     options.anchorName = anchorName;
 
     // DaisyUI's dropdown + native Popover API own top-layer rendering,
