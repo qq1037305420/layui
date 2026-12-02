@@ -108,7 +108,7 @@ const layer = {
     dialog.dataset.layerType = type;
 
     const box = document.createElement('div');
-    box.className = 'modal-box';
+    box.className = 'modal-box space-y-4';
     box.tabIndex = -1;
     applyArea(box, config);
     if (Array.isArray(config.title) && config.title[1]) {
