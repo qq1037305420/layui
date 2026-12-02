@@ -17,7 +17,13 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
   $li.attr('data-menu-index', indexPath.join('.'));
 
   if (item.type === '-') {
-    $li.append('<hr>');
+    // daisyUI menu.css styles an empty <li> as a non-interactive separator.
+    // Do not put <hr> inside the li: daisyUI treats generic direct children
+    // of a menu item as interactive controls (hover, padding, cursor).
+    $li.attr({
+      role: 'separator',
+      'aria-hidden': 'true',
+    });
     return $li;
   }
 
