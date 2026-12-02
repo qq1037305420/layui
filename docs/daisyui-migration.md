@@ -33,9 +33,10 @@ Component-specific layout uses daisyUI component classes and Tailwind utilities.
 
 Keep Layui JavaScript API contracts where possible, including `form.render()`,
 `form.val()`, `form.getValue()`, `form.verify()`, `form.validate()` and
-`form.on()`. Data operations that are not provided by daisyUI (upload,
-sorting, filtering, tree state, pagination and positioning) remain JavaScript
-responsibilities. Applications that depended on undocumented `.lay-*` widget
+`form.on()`. Data operations that are not provided by daisyUI (upload, sorting, filtering,
+tree state and pagination) remain JavaScript responsibilities. Overlay rendering
+uses the native Popover API and CSS Anchor Positioning with daisyUI dropdown
+classes; JavaScript manages Layui API lifecycle and data callbacks. Applications that depended on undocumented `.lay-*` widget
 markup or CSS selectors must move to daisyUI classes and native HTML.
 
 ## Component conversion
@@ -44,15 +45,16 @@ All exported UI component modules in `src/components` now render using native
 HTML controls/semantics and daisyUI classes. That includes layer/popup/dropdown,
 form, menu/navigation/breadcrumb/collapse/tabs, pagination, table/tree-table,
 tree/transfer/upload, date and color pickers, progress/rate/slider/carousel,
-flow/floatbar and code display. Popup positioning still uses Floating UI; that
-is behavior, not a legacy widget rendering dependency.
+flow/floatbar and code display. Popups use the browser Popover API, CSS Anchor
+Positioning and daisyUI dropdown styles rather than a third-party positioning
+engine.
 
 ## Verification status
 
 - [x] Work isolated on `feat/daisyui-adapter`; `main` is not the target branch.
 - [x] Browser ESM entry and direct source imports.
 - [x] No build/bundle script or Rollup/PostCSS/Tailwind CLI dependency.
-- [x] Browser import map for `jquery` and `@floating-ui/dom` documented.
+- [x] Browser import map for `jquery` documented; no positioning dependency is required.
 - [x] Component renderers converted to native HTML and daisyUI structures.
 - [x] No-build example and GitHub Pages showcase source added.
 - [ ] Browser-level interaction coverage and cross-browser visual review.
