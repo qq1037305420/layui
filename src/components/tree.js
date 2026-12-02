@@ -87,7 +87,7 @@ export class Tree extends Component {
 
         const createLabel = () => {
           if (options.isJump && item.href && !item.disabled) {
-            return $('<a class="btn btn-ghost btn-sm grow justify-start min-w-0">')
+            return $('<a class="grow min-w-0">')
               .attr('href', item.href)
               .attr('target', item.target || '_self')
               .text(title);
