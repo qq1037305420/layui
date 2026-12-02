@@ -36,7 +36,10 @@ const readChildren = ($list) => {
       target: $link.attr('target'),
       disabled:
         $item.hasClass('menu-disabled') ||
+        $item.hasClass('disabled') ||
+        $item.is('[disabled]') ||
         $item.attr('aria-disabled') === 'true' ||
+        $link.is(':disabled') ||
         $link.attr('aria-disabled') === 'true',
     };
     if ($sub.length) item.children = readChildren($sub);
