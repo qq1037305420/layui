@@ -66,10 +66,8 @@ export class Popup extends Component {
   static get CONST() {
     return {
       ...super.CONST,
-      ELEM_ROOT: 'dropdown-content',
-      ELEM_ARROW: 'dropdown-arrow',
-      ELEM_CONTENT: 'dropdown-content-body',
-      ELEM_BACKDROP: 'popup-backdrop',
+      ELEM_ROOT: 'dropdown',
+      ELEM_CONTENT: 'dropdown-content',
 
       // daisyUI is the visual foundation; this root class is also the JS hook.
       ROOT_BASE_CLASS: 'dropdown',
@@ -93,19 +91,12 @@ export class Popup extends Component {
    * 其中 `showArrow` 不可重置
    * @returns {Popup} 返回 Popup 实例
    */
-  static tooltip(options) {
+  static tooltip(options = {}) {
     return this.render({
+      ...options,
       trigger: 'mouseenter',
       closeDelay: 150,
-      ...options,
-
-      // 不可修改的默认配置
-      showArrow: true,
-      afterOpen: ({ instance, ...rest }) => {
-        // 添加专属 className
-        instance.$rootElem.addClass(`${CONST.ELEM_ROOT}-tooltip`);
-        options.afterOpen?.({ instance, ...rest });
-      },
+      _daisyTooltip: true,
     });
   }
 
@@ -186,18 +177,22 @@ export class Popup extends Component {
       }
 
       this.close(); // 关闭旧层
-      options.$target.append($rootElem); // 添加新层
 
-      const rootElem = $rootElem[0];
-      this.usesNativePopover = typeof rootElem.showPopover === 'function';
-      if (!this.usesNativePopover) {
-        throw new Error('This popup requires the browser Popover API.');
+      if (options._daisyTooltip) {
+        $rootElem.removeClass('tooltip-open');
+      } else {
+        options.$target.append($rootElem); // 添加到文档顶层
+        const rootElem = $rootElem[0];
+        this.usesNativePopover = typeof rootElem.showPopover === 'function';
+        if (!this.usesNativePopover) {
+          throw new Error('This popup requires the browser Popover API.');
+        }
+        rootElem.showPopover();
+        this.#onClickOutside();
       }
-      rootElem.showPopover();
-      this.#onClickOutside();
 
-      // 如果是鼠标移入事件，则鼠标移出时自动关闭
-      if (options.trigger === 'mouseenter') {
+      // Keep hover-triggered popups open while the pointer enters their panel.
+      if (options.trigger === 'mouseenter' && !options._daisyTooltip) {
         $rootElem
           .off('.layPopupHover')
           .on('mouseenter.layPopupHover', () => {
@@ -238,12 +233,16 @@ export class Popup extends Component {
 
     this.stopClickOutsideEvent();
 
-    // Auto popovers may be dismissed by the browser while their node remains
-    // attached. Clean up both explicitly closed and browser-dismissed panels.
     const rootElem = $rootElem?.[0];
-    const shouldRemove = Boolean(rootElem?.isConnected);
+    const wasOpen = this.isRootElemMounted();
 
-    if (shouldRemove) {
+    if (options._daisyTooltip) {
+      if (wasOpen) {
+        $rootElem.removeClass('tooltip-open');
+        this[popupHooks.kAfterClose]?.();
+        options.afterClose?.({ instance: this, options });
+      }
+    } else if (rootElem?.isConnected) {
       if (
         this.usesNativePopover &&
         typeof rootElem.hidePopover === 'function' &&
@@ -254,7 +253,7 @@ export class Popup extends Component {
 
       this.usesNativePopover = false;
       $rootElem.off('.layPopupHover');
-      $rootElem.remove(); // 再移除层
+      $rootElem.remove();
       this.$contextAnchor?.remove();
       this.$contextAnchor = null;
 
@@ -287,9 +286,9 @@ export class Popup extends Component {
    */
   isRootElemMounted() {
     const rootElem = this.$rootElem?.[0];
-    if (!rootElem || !this.options.$target[0]?.contains(rootElem)) return false;
-    if (this.usesNativePopover) return rootElem.matches(':popover-open');
-    return true;
+    if (!rootElem?.isConnected) return false;
+    if (this.options._daisyTooltip) return rootElem.classList.contains('tooltip-open');
+    return Boolean(this.usesNativePopover && rootElem.matches(':popover-open'));
   }
 
   /**
@@ -314,13 +313,27 @@ export class Popup extends Component {
     this.timer = null;
     this.close();
 
+    if (this.options._daisyTooltip) {
+      const trigger = this.options.$elem?.[0];
+      if (trigger && this.$rootElem?.[0]?.contains(trigger)) {
+        this.$rootElem.before(trigger);
+      }
+      this.$rootElem?.remove();
+      if (trigger && this.originalDescribedBy === null) {
+        trigger.removeAttribute('aria-describedby');
+      } else if (trigger && this.originalDescribedBy !== undefined) {
+        trigger.setAttribute('aria-describedby', this.originalDescribedBy);
+      }
+    }
+
     if (
       this.$anchorElement &&
-      this.$anchorElement.style.anchorName === this.options.anchorName
+      this.$anchorElement.style.anchorName === this.appliedAnchorName
     ) {
       this.$anchorElement.style.anchorName = this.originalAnchorName || '';
     }
     this.$anchorElement = null;
+    this.appliedAnchorName = null;
 
     super.destroy();
   }
@@ -349,19 +362,33 @@ export class Popup extends Component {
    * @returns {void}
    */
   #createRootElem() {
-    const popoverAttr = 'popover="manual"';
-    const $rootElem = (this.$rootElem = $(
-      `<div class="${CONST.ROOT_BASE_CLASS}" ${popoverAttr}></div>`,
-    ));
-    const $contentElem = (this.$contentElem = $(
-      `<div class="${CONST.ELEM_CONTENT}"></div>`,
-    ));
+    const isTooltip = Boolean(this.options._daisyTooltip);
+    const $rootElem = (this.$rootElem = isTooltip
+      ? $('<span class="tooltip">')
+      : $(`<div class="${CONST.ROOT_BASE_CLASS}" popover="manual"></div>`));
+    const $contentElem = (this.$contentElem = isTooltip
+      ? $('<span class="tooltip-content">')
+      : $(`<div class="${CONST.ELEM_CONTENT}"></div>`));
 
-    // 添加内容元素
+    if (isTooltip) {
+      const trigger = this.options.$elem?.[0];
+      this.originalDescribedBy = trigger?.getAttribute('aria-describedby') ?? null;
+      if (trigger) {
+        if (trigger.parentNode) trigger.parentNode.insertBefore($rootElem[0], trigger);
+        else document.body.append($rootElem[0]);
+        $rootElem.append(trigger);
+        const display = getComputedStyle(trigger).display;
+        if (['block', 'flex', 'grid', 'table'].includes(display)) {
+          $rootElem.addClass('block');
+        }
+      }
+      $rootElem.append($contentElem);
+      return;
+    }
+
     $rootElem.append($contentElem);
 
-    // The browser dismisses auto popovers on outside click and Escape.
-    // Synchronize component cleanup when the native toggle happens externally.
+    // Keep component cleanup synchronized with native popover dismissals.
     $rootElem.on('toggle', (event) => {
       const nativeEvent = event.originalEvent || event;
       if (
@@ -383,21 +410,35 @@ export class Popup extends Component {
 
     this.#applyRootElemAttrs();
 
-    const [side = 'bottom', align = 'start'] = String(
+    const [rawSide = 'bottom', rawAlign = 'start'] = String(
       options.placement || 'bottom-start',
     ).split('-');
+
+    if (options._daisyTooltip) {
+      const side = ['top', 'bottom', 'left', 'right'].includes(rawSide)
+        ? rawSide
+        : 'top';
+      const align = ['start', 'center', 'end'].includes(rawAlign)
+        ? rawAlign
+        : 'center';
+      $rootElem.removeClass(
+        'tooltip-top tooltip-bottom tooltip-left tooltip-right tooltip-start tooltip-center tooltip-end',
+      );
+      $rootElem.addClass(`tooltip tooltip-${side} tooltip-${align}`);
+      return;
+    }
+
     const anchorName =
       options.anchorName ||
       '--layui-popup-' + String(options.id).replace(/[^a-zA-Z0-9_-]/g, '-');
     options.anchorName = anchorName;
 
-    // DaisyUI's dropdown + native Popover API provide top-layer rendering,
-    // CSS-anchor placement and the dropdown's presentation. The manual
-    // popover mode preserves Layui's repeat-click and outside-click callbacks.
+    // DaisyUI's dropdown + native Popover API own top-layer rendering,
+    // CSS-anchor placement, clipping and presentation.
     $rootElem.removeClass(
       'dropdown-top dropdown-bottom dropdown-left dropdown-right dropdown-start dropdown-center dropdown-end',
     );
-    $rootElem.addClass(`dropdown dropdown-${side} dropdown-${align}`);
+    $rootElem.addClass(`dropdown dropdown-${rawSide} dropdown-${rawAlign}`);
     $rootElem[0].style.positionAnchor = anchorName;
 
     if (options.trigger !== 'contextmenu') {
@@ -405,7 +446,7 @@ export class Popup extends Component {
       if (this.$anchorElement !== anchor) {
         if (
           this.$anchorElement &&
-          this.$anchorElement.style.anchorName === this.options.anchorName
+          this.$anchorElement.style.anchorName === this.appliedAnchorName
         ) {
           this.$anchorElement.style.anchorName = this.originalAnchorName || '';
         }
@@ -413,6 +454,7 @@ export class Popup extends Component {
         this.originalAnchorName = anchor.style.anchorName;
       }
       anchor.style.anchorName = anchorName;
+      this.appliedAnchorName = anchorName;
     }
 
   }
@@ -459,7 +501,7 @@ export class Popup extends Component {
    */
   #events() {
     const options = this.options;
-    const $elem = options.$elem;
+    const $elem = options._daisyTooltip ? this.$rootElem : options.$elem;
 
     // 是否鼠标移入时触发
     const isMouseEnter = options.trigger === 'mouseenter';
@@ -570,8 +612,16 @@ export class Popup extends Component {
       },
     );
 
+    const onEscape = (event) => {
+      if (event.key !== 'Escape' || !this.isRootElemMounted()) return;
+      event.preventDefault();
+      this.close();
+    };
+    document.addEventListener('keydown', onEscape);
+
     this.stopClickOutsideEvent = () => {
       stop();
+      document.removeEventListener('keydown', onEscape);
       this.stopClickOutsideEvent = $.noop;
     };
   }
