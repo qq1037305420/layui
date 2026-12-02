@@ -10,7 +10,7 @@ import { Component } from '../core/component.js';
 const getNodeCheckbox = ($node) =>
   $node
     .children('[data-tree-row]')
-    .children('input[type="checkbox"]')
+    .find('> details > summary > input[type="checkbox"]')
     .add($node.children('label').children('input[type="checkbox"]'))
     .first();
 
@@ -116,8 +116,9 @@ export class Tree extends Component {
             'open',
             Boolean(item.spread),
           );
-          const $summary = $('<summary class="flex min-w-0 items-center">')
-            .append($('<span class="grow min-w-0">').text(title));
+          const $summary = $('<summary class="flex min-w-0 items-center gap-2">');
+          if ($checkbox) $summary.append($checkbox);
+          $summary.append($('<span class="grow min-w-0">').text(title));
 
           // Keep the checkbox beside (not inside) the native disclosure control.
           // The row wrapper supplies a stable horizontal layout within daisyUI menu.
@@ -132,8 +133,7 @@ export class Tree extends Component {
             );
           }
 
-          const $row = $('<div class="flex min-w-0 items-center gap-2" data-tree-row>');
-          if ($checkbox) $row.append($checkbox);
+          const $row = $('<div class="flex min-w-0 items-start gap-2" data-tree-row>');
           $row.append($details);
           $li.append($row);
 
