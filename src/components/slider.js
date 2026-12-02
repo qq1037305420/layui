@@ -62,7 +62,7 @@ export class Slider extends Component {
       options.type === 'vertical' ? 'vertical' : 'horizontal',
     );
     if (options.type === 'vertical') {
-      $root.css({ height: Number(options.height) + 'px', width: '2.5rem' });
+      $root.addClass('flex-col').css({ height: Number(options.height) + 'px' });
     }
     if (options.theme) $root.css('accent-color', options.theme);
 
@@ -80,11 +80,7 @@ export class Slider extends Component {
         );
 
       if (options.type === 'vertical') {
-        $range.css({
-          'writing-mode': 'vertical-lr',
-          direction: 'rtl',
-          height: '100%',
-        });
+        $range.addClass('range-vertical').css('height', Number(options.height) + 'px');
       }
 
       $range.on('input', () => this.#syncFromControls(false));
