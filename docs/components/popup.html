@@ -39,7 +39,7 @@
           </div>
           <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3">
     <button id="route-popup-trigger" type="button" class="btn btn-primary">点击显示定位浮层</button>
-    <p class="text-sm text-base-content/60">浮层通过 Floating UI 定位，视觉层使用 daisyUI。</p>
+    <p class="text-sm text-base-content/60">浮层使用浏览器 Popover API 与 daisyUI CSS Anchor Positioning 定位和呈现。</p>
   </div></div>
         </div>
       </section>
@@ -50,7 +50,7 @@
 
 popup.render({
   elem: &#39;#route-popup-trigger&#39;,
-  content: &#39;&lt;div class=&quot;max-w-64 p-2&quot;&gt;&lt;strong class=&quot;block&quot;&gt;浮层内容&lt;/strong&gt;&lt;p class=&quot;mt-1 text-sm opacity-70&quot;&gt;由 Floating UI 计算定位。&lt;/p&gt;&lt;/div&gt;&#39;,
+  content: &#39;&lt;div class=&quot;max-w-64 p-2&quot;&gt;&lt;strong class=&quot;block&quot;&gt;浮层内容&lt;/strong&gt;&lt;p class=&quot;mt-1 text-sm opacity-70&quot;&gt;由 daisyUI 与浏览器 CSS Anchor Positioning 定位。&lt;/p&gt;&lt;/div&gt;&#39;,
   trigger: &#39;click&#39;,
   placement: &#39;bottom&#39;,
   showArrow: true
@@ -68,7 +68,7 @@ import { popup } from '../../src/components/popup.js';
 
 popup.render({
   elem: '#route-popup-trigger',
-  content: '<div class="max-w-64 p-2"><strong class="block">浮层内容</strong><p class="mt-1 text-sm opacity-70">由 Floating UI 计算定位。</p></div>',
+  content: '<div class="max-w-64 p-2"><strong class="block">浮层内容</strong><p class="mt-1 text-sm opacity-70">由 daisyUI 与浏览器 CSS Anchor Positioning 定位。</p></div>',
   trigger: 'click',
   placement: 'bottom',
   showArrow: true
