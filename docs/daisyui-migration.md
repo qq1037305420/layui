@@ -36,8 +36,11 @@ Keep Layui JavaScript API contracts where possible, including `form.render()`,
 `form.on()`. Data operations that are not provided by daisyUI (upload, sorting, filtering,
 tree state and pagination) remain JavaScript responsibilities. Overlay rendering
 uses the native Popover API and CSS Anchor Positioning with daisyUI dropdown
-classes; JavaScript manages Layui API lifecycle and data callbacks. Applications that depended on undocumented `.lay-*` widget
-markup or CSS selectors must move to daisyUI classes and native HTML.
+classes; JavaScript manages Layui API lifecycle and data callbacks. CSS Anchor
+Positioning is currently available in Chromium-based browsers; other browsers
+use the native Popover fallback placement centered in the viewport. Applications
+that depended on undocumented `.lay-*` widget markup or CSS selectors must move
+to daisyUI classes and native HTML.
 
 ## Component conversion
 
