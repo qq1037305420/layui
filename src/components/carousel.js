@@ -43,9 +43,13 @@ export class Carousel extends Component {
     );
     options.interval = Math.max(800, Number(options.interval) || 3000);
 
+    if (this.$dialog?.[0]?.open) this.$dialog[0].close();
+    this.$dialog?.remove();
+    this.$dialog = null;
+
     const $root = $('<div class="carousel carousel-start w-full">');
     if (options.full) {
-      $root.addClass('fixed inset-0 z-50 h-screen w-screen bg-base-100');
+      $root.addClass('h-full min-h-0');
     } else {
       // Dimensions are API configuration, not a second carousel skin.
       $root.css({ width: options.width, height: options.height });
@@ -61,7 +65,11 @@ export class Carousel extends Component {
     this.$itemElem = $root.children('.carousel-item');
 
     const $wrapper = $('<div class="relative w-full" data-carousel-frame>');
-    if (!options.full && options.height) $wrapper.css('height', options.height);
+    if (options.full) {
+      $wrapper.addClass('flex-1 min-h-0');
+    } else if (options.height) {
+      $wrapper.css('height', options.height);
+    }
     $wrapper.append($root);
 
     if (this.$itemElem.length > 1 && options.arrow !== 'none') {
@@ -69,7 +77,7 @@ export class Carousel extends Component {
         ? 'opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100'
         : '';
       $wrapper.addClass('group');
-      const $arrows = $('<div class="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 items-center justify-between px-3">');
+      const $arrows = $('<div class="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 items-center justify-between px-3">');
       $('<button type="button" class="btn btn-circle btn-sm btn-primary pointer-events-auto">')
         .text('‹')
         .attr('aria-label', 'Previous slide')
@@ -89,7 +97,7 @@ export class Carousel extends Component {
     if (this.$itemElem.length > 1 && options.indicator !== 'none') {
       const $indicators = options.indicator === 'outside'
         ? $('<div class="mt-3 flex justify-center gap-2">')
-        : $('<div class="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">');
+        : $('<div class="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2">');
       this.$itemElem.each((index) => {
         $('<button type="button" class="btn btn-xs btn-circle">')
           .toggleClass('btn-primary', index === options.index)
@@ -110,8 +118,29 @@ export class Carousel extends Component {
       this.$indicators = null;
     }
 
-    $container.empty().append($wrapper);
-    if ($outsideIndicators) $container.append($outsideIndicators);
+    $container.empty();
+
+    if (options.full) {
+      const $dialog = $('<dialog class="modal">');
+      const $box = $(
+        '<div class="modal-box relative flex h-dvh w-screen max-w-none max-h-none flex-col rounded-none p-0">',
+      );
+      const $close = $(
+        '<button type="button" class="btn btn-circle btn-ghost absolute right-4 top-4" aria-label="Close carousel">×</button>',
+      );
+      $box.append($wrapper, $close);
+      if ($outsideIndicators) $box.append($outsideIndicators);
+      $dialog.append($box);
+      $dialog.on('close', () => clearInterval(this.timer));
+      $close.on('click', () => $dialog[0].close());
+      $container.append($dialog);
+      this.$dialog = $dialog;
+      $dialog[0].showModal();
+    } else {
+      $container.append($wrapper);
+      if ($outsideIndicators) $container.append($outsideIndicators);
+    }
+
     this.$wrapper = $wrapper;
     this.#syncActive();
     this.#bindAutoplay();
@@ -136,6 +165,9 @@ export class Carousel extends Component {
   destroy() {
     clearInterval(this.timer);
     this.$wrapper?.off('.layCarousel');
+    if (this.$dialog?.[0]?.open) this.$dialog[0].close();
+    this.$dialog?.remove();
+    this.$dialog = null;
     super.destroy();
   }
 
