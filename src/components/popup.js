@@ -443,6 +443,9 @@ export class Popup extends Component {
       'dropdown-top dropdown-bottom dropdown-left dropdown-right dropdown-start dropdown-center dropdown-end',
     );
     $rootElem.addClass(`dropdown dropdown-${rawSide} dropdown-${rawAlign}`);
+    if (!$rootElem.hasClass('menu')) {
+      $rootElem.addClass('bg-base-100 rounded-box shadow-lg p-4');
+    }
     $rootElem[0].style.positionAnchor = anchorName;
 
     if (options.trigger !== 'contextmenu') {
