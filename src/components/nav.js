@@ -11,17 +11,33 @@ const readChildren = ($list) => {
   const result = [];
   $list.children('li').each((_, elem) => {
     const $item = $(elem);
-    const $link = $item.children('a,button').first();
-    const $sub = $item.children('ul').first();
+    const $nativeDetails = $item.children('details').first();
+    const $summary = $nativeDetails.children('summary').first();
+    const $control = $item.children('a,button').first();
+    const $link = $control.length ? $control : $summary;
+    const $sub = $nativeDetails.children('ul,menu').first().length
+      ? $nativeDetails.children('ul,menu').first()
+      : $item.children('ul,menu').first();
+
     if (!$link.length) {
-      if ($item.is('hr')) result.push({ type: '-' });
+      const $title = $item.children('.menu-title').first();
+      if ($title.length) {
+        result.push({ type: 'group', title: $title.text().trim() });
+      } else if ($item.is(':empty')) {
+        // daisyUI represents a menu separator as an empty list item.
+        result.push({ type: '-' });
+      }
       return;
     }
+
     const item = {
       title: $link.clone().children().remove().end().text().trim() || $link.text().trim(),
       href: $link.attr('href'),
       target: $link.attr('target'),
-      disabled: $item.attr('aria-disabled') === 'true',
+      disabled:
+        $item.hasClass('menu-disabled') ||
+        $item.attr('aria-disabled') === 'true' ||
+        $link.attr('aria-disabled') === 'true',
     };
     if ($sub.length) item.children = readChildren($sub);
     result.push(item);
