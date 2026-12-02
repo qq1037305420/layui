@@ -43,9 +43,18 @@ export class Floatbar extends Component {
 
     if (options.css) $rail.attr('style', options.css);
 
-    const $trigger = $('<button type="button" tabindex="0" class="btn btn-lg btn-circle btn-primary">')
+    // daisyUI's FAB trigger is a focusable div (not a button) because
+    // Safari does not reliably focus buttons for the :focus-within speed dial.
+    const $trigger = $('<div tabindex="0" role="button" class="btn btn-lg btn-circle btn-primary">')
       .attr('aria-label', options.triggerLabel || 'Quick actions')
-      .text(options.triggerContent || '⋮');
+      .attr('aria-haspopup', 'true')
+      .text(options.triggerContent || '⋮')
+      .on('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          $trigger.trigger('click');
+        }
+      });
     $rail.append($trigger);
 
     let $topButton;
