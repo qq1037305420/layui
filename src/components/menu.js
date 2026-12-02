@@ -90,6 +90,18 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
     });
     $details.append($group);
     $li.append($details);
+
+    // A summary is a disclosure control, not a link. Keep a parent href as
+    // a sibling menu item so navigation remains available without nesting
+    // an interactive anchor inside <summary>.
+    if (item.href && !item.disabled) {
+      $('<a class="shrink-0">')
+        .attr('href', item.href)
+        .attr('target', item.target || '_self')
+        .attr('aria-label', 'Open ' + String(getItemName(item, fieldNames)))
+        .text('↗')
+        .appendTo($li);
+    }
   } else {
     $li.append($label);
   }
