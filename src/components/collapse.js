@@ -47,7 +47,7 @@ export class Collapse extends Component {
     }
 
     if (options.accordion) {
-      $root.children('details').attr('name', 'layui-collapse-' + options.id);
+      $root.children('details').attr('name', 'collapse-' + options.id);
     } else {
       $root.children('details').removeAttr('name');
     }
