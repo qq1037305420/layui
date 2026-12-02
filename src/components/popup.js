@@ -32,7 +32,6 @@ export class Popup extends Component {
     // 弹出方位。可选值：top|right|bottom|left|top-start|top-end|right-start|right-end|bottom-start|bottom-end|left-start|left-end
     placement: 'top',
     anchorName: '',
-    anchorName: '',
 
     // 是否显示箭头
     showArrow: false,
@@ -73,7 +72,7 @@ export class Popup extends Component {
       ELEM_BACKDROP: 'popup-backdrop',
 
       // daisyUI is the visual foundation; this root class is also the JS hook.
-      ROOT_BASE_CLASS: 'dropdown-content',
+      ROOT_BASE_CLASS: 'dropdown',
     };
   }
 
@@ -195,14 +194,16 @@ export class Popup extends Component {
         throw new Error('This popup requires the browser Popover API.');
       }
       rootElem.showPopover();
+      this.#onClickOutside();
 
       // 如果是鼠标移入事件，则鼠标移出时自动关闭
       if (options.trigger === 'mouseenter') {
         $rootElem
-          .on('mouseenter', () => {
+          .off('.layPopupHover')
+          .on('mouseenter.layPopupHover', () => {
             clearTimeout(this.timer);
           })
-          .on('mouseleave', () => {
+          .on('mouseleave.layPopupHover', () => {
             this.delayClose();
           });
       }
@@ -240,9 +241,7 @@ export class Popup extends Component {
     // Auto popovers may be dismissed by the browser while their node remains
     // attached. Clean up both explicitly closed and browser-dismissed panels.
     const rootElem = $rootElem?.[0];
-    const shouldRemove = options.nativePopover
-      ? Boolean(rootElem?.isConnected)
-      : this.isRootElemMounted();
+    const shouldRemove = Boolean(rootElem?.isConnected);
 
     if (shouldRemove) {
       if (
@@ -254,6 +253,7 @@ export class Popup extends Component {
       }
 
       this.usesNativePopover = false;
+      $rootElem.off('.layPopupHover');
       $rootElem.remove(); // 再移除层
       this.$contextAnchor?.remove();
       this.$contextAnchor = null;
@@ -349,7 +349,7 @@ export class Popup extends Component {
    * @returns {void}
    */
   #createRootElem() {
-    const popoverAttr = 'popover="auto"';
+    const popoverAttr = 'popover="manual"';
     const $rootElem = (this.$rootElem = $(
       `<div class="${CONST.ROOT_BASE_CLASS}" ${popoverAttr}></div>`,
     ));
@@ -392,10 +392,12 @@ export class Popup extends Component {
     options.anchorName = anchorName;
 
     // DaisyUI's dropdown + native Popover API provide top-layer rendering,
-    // anchor positioning, placement, collision fallbacks and dismissal.
-    $rootElem.addClass(
-      `dropdown dropdown-${side} dropdown-${align}`,
+    // CSS-anchor placement and the dropdown's presentation. The manual
+    // popover mode preserves Layui's repeat-click and outside-click callbacks.
+    $rootElem.removeClass(
+      'dropdown-top dropdown-bottom dropdown-left dropdown-right dropdown-start dropdown-center dropdown-end',
     );
+    $rootElem.addClass(`dropdown dropdown-${side} dropdown-${align}`);
     $rootElem[0].style.positionAnchor = anchorName;
 
     if (options.trigger !== 'contextmenu') {
@@ -413,16 +415,6 @@ export class Popup extends Component {
       anchor.style.anchorName = anchorName;
     }
 
-    // 移除可能存在的旧的箭头元素
-    $rootElem.children(`.${CONST.ELEM_ARROW}`).remove();
-
-    // 添加箭头元素
-    if (options.showArrow) {
-      const $arrowElem = $(
-        `<span class="${CONST.ELEM_ARROW}" aria-hidden="true"></span>`,
-      );
-      $rootElem.append($arrowElem);
-    }
   }
 
   // 记录已应用的根元素属性
@@ -462,10 +454,6 @@ export class Popup extends Component {
     else $rootElem.removeAttr('data-theme');
   }
 
-  /**
-   * 获取参考元素
-   * @returns {Element|Object} - 返回参考元素或自定义对象
-   */
   /**
    * 事件处理
    */
@@ -548,7 +536,6 @@ export class Popup extends Component {
    */
   #onClickOutside() {
     const options = this.options;
-    if (this.usesNativePopover) return;
     const isCtxMenu = options.trigger === 'contextmenu';
     const isTopElem = lay.isTopElem(options.$elem[0]);
 
