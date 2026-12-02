@@ -245,7 +245,7 @@ export class Menu extends Component {
     $menu.toggleClass('menu-lg', options.size === 'lg');
     if (options.theme) $menu.attr('data-theme', options.theme);
     else $menu.removeAttr('data-theme');
-    if (options.accordion) $menu.find('details').attr('name', 'layui-menu-' + options.id);
+    if (options.accordion) $menu.find('details').attr('name', 'menu-' + options.id);
     else $menu.find('details').removeAttr('name');
   }
 
