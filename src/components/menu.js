@@ -177,14 +177,23 @@ export class Menu extends Component {
 
   render() {
     const options = this.options;
-    if (Array.isArray(options.data)) {
-      const $menu = Menu.generate(options);
-      options.$elem = $menu;
-      options.elem = $menu;
-      options.$target?.empty().append($menu);
+    this.$hostElem = (
+      options.$target?.length ? options.$target : options.$elem
+    )?.first();
+
+    if (this.$hostElem?.length) {
+      // Keep the original host in Component options so destroy/reload can
+      // always clear the instance marker from the element that was rendered.
+      options.$elem = this.$hostElem;
     }
-    if (!options.$elem?.length) return;
-    this.$menu = options.$elem.first();
+
+    if (Array.isArray(options.data)) {
+      this.#mountGeneratedMenu(Menu.generate(options));
+    } else {
+      this.$menu = this.$hostElem;
+    }
+
+    if (!this.$menu?.length) return;
     this.#applyMenuState();
     this.#events();
   }
@@ -195,11 +204,7 @@ export class Menu extends Component {
 
   refresh() {
     if (Array.isArray(this.options.data)) {
-      const $menu = Menu.generate(this.options);
-      this.$menu.replaceWith($menu);
-      this.options.$elem = $menu;
-      this.options.elem = $menu;
-      this.$menu = $menu;
+      this.#mountGeneratedMenu(Menu.generate(this.options));
     }
     this.#applyMenuState();
     this.#events();
@@ -249,6 +254,34 @@ export class Menu extends Component {
   destroy() {
     this.$menu?.off(Menu.CONST.EVENT_NAMESPACE);
     super.destroy();
+  }
+
+  #mountGeneratedMenu($generated) {
+    const $host = this.$hostElem;
+
+    if ($host?.length && $host.is('ul')) {
+      // Reuse an existing list as the daisyUI menu root, preserving its id
+      // and Component instance attribute while replacing only its items.
+      $host.addClass($generated.attr('class') || 'menu');
+      $host.attr('data-lay-component', 'menu');
+      if ($generated.attr('aria-label')) {
+        $host.attr('aria-label', $generated.attr('aria-label'));
+      }
+      const theme = $generated.attr('data-theme');
+      if (theme) $host.attr('data-theme', theme);
+      else $host.removeAttr('data-theme');
+      $host.empty().append($generated.children());
+      this.$menu = $host;
+      return;
+    }
+
+    if ($host?.length) {
+      $host.empty().append($generated);
+      this.$menu = $generated;
+      return;
+    }
+
+    this.$menu = $generated;
   }
 
   #applyMenuState() {
