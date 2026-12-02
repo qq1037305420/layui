@@ -71,7 +71,7 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
     // Keep the horizontal dropdown visible and above adjacent menu items;
     // vertical menus retain daisyUI's native collapsible overflow behavior.
     if (options.mode === 'horizontal') {
-      $details.css('overflow', 'visible').addClass('z-10');
+      $details.css({ overflow: 'visible', zIndex: 10 });
     }
 
     $details.append($('<summary>').append($label.contents()));
