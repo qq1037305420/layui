@@ -129,6 +129,8 @@ export class Dropdown extends Popup {
       submenuTheme: options.submenuTheme,
       size: options.size,
       accordion: options.accordion,
+      // The popover root already contains generated <li> children. Do not
+      // pass data here: Menu would create a second detached <ul> instead.
       afterSubmenuOpen({ popupInstance }) {
         popupInstance.$rootElem.attr(CONST.DATA_DROPDOWN_ID, options.id);
       },
