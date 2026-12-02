@@ -234,9 +234,6 @@ export class Tabs extends Component {
       if (allowed === false) return;
     }
 
-    const tabId = header.attr('data-tab-id');
-    const panel = this.getBodyItem(tabId || itemIndex);
-
     this.getContainer()
       .header.items.removeClass('tab-active')
       .attr('aria-selected', 'false')
