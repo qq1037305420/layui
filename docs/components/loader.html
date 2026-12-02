@@ -67,12 +67,12 @@ import { loader } from '../../src/core/loader.js';
 
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="96" viewBox="0 0 220 96"><rect width="220" height="96" rx="12" fill="#2563eb"/><text x="110" y="57" text-anchor="middle" font-size="22" fill="white">Loader OK</text></svg>';
 const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-loader.image(src).then((image) => {
+loader.image(src).then(({ elem: image }) => {
   image.alt = '通过 Layui loader 加载的 SVG';
   image.className = 'rounded-xl border border-base-300';
   document.querySelector('#loader-result').replaceChildren(image);
 }).catch((error) => {
-  document.querySelector('#loader-result').textContent = error.message;
+  document.querySelector('#loader-result').textContent = error?.message || String(error);
 });
 </script>
 </body>
