@@ -64,7 +64,6 @@ export class Slider extends Component {
     if (options.type === 'vertical') {
       $root.addClass('flex-col').css({ height: Number(options.height) + 'px' });
     }
-    if (options.theme) $root.css('accent-color', options.theme);
 
     this.$rangeInputs = [];
     const values = options.range ? options.value : [options.value];
@@ -81,6 +80,22 @@ export class Slider extends Component {
 
       if (options.type === 'vertical') {
         $range.addClass('range-vertical').css('height', Number(options.height) + 'px');
+      }
+
+      if (options.theme) {
+        const colorVariants = [
+          'primary', 'secondary', 'accent', 'neutral',
+          'info', 'success', 'warning', 'error',
+        ];
+        if (colorVariants.includes(options.theme)) {
+          $range.removeClass(colorVariants.map((name) => 'range-' + name).join(' '));
+          $range.addClass('range-' + options.theme);
+        } else {
+          $range.removeClass('range-primary').css({
+            color: options.theme,
+            '--range-progress': options.theme,
+          });
+        }
       }
 
       $range.on('input', () => this.#syncFromControls(false));
