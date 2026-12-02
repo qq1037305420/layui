@@ -28,9 +28,10 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
   }
 
   if (item.type === 'group' || item.type === 'title') {
-    const $title = $('<h2 class="menu-title">');
-    $title.text(item.title ?? item.label ?? '');
-    $li.append($title);
+    $li.addClass('menu-title');
+    $('<span>')
+      .text(item.title ?? item.label ?? '')
+      .appendTo($li);
     return $li;
   }
 
@@ -48,13 +49,14 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
       : $('<button type="button">');
 
   if (item.disabled) {
-    $label.addClass('menu-disabled').attr('aria-disabled', 'true').prop('disabled', true);
+    $li.addClass('menu-disabled').attr('aria-disabled', 'true');
+    $label.attr('aria-disabled', 'true').prop('disabled', true);
   }
   if (item.icon) {
-    $label.append($('<span class="menu-icon" aria-hidden="true">').html(String(item.icon)));
+    $label.append($('<span class="shrink-0" aria-hidden="true">').html(String(item.icon)));
   }
 
-  $label.append($('<span class="menu-label">').html(title));
+  $label.append($('<span class="min-w-0">').html(title));
   if (item.badge !== undefined) {
     $label.append($('<span class="badge badge-sm">').text(String(item.badge)));
   }
