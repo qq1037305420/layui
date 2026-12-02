@@ -62,17 +62,16 @@ export class Tabs extends Component {
       typeof options.header[0] !== 'string'
     ) {
       const $tabs = $('<div class="tabs tabs-border" role="tablist">');
-      const $panels = $('<div data-tabs-panels>');
 
       options.header.forEach((item, index) => {
         const $header = this.#renderHeaderItem(item, index);
         const body = options.body?.[index] || {};
         const $panel = this.#renderBodyItem(body, index);
-        $tabs.append($header);
-        $panels.append($panel);
+        // DaisyUI reveals a panel through the adjacent .tab + .tab-content pair.
+        $tabs.append($header, $panel);
       });
 
-      $root.empty().append($tabs, $panels);
+      $root.empty().append($tabs);
     } else {
       this.#normalizeExistingMarkup();
     }
@@ -112,21 +111,21 @@ export class Tabs extends Component {
     const $panel = this.#renderBodyItem(opts, body.items.length);
 
     if (mode === 'prepend') {
-      header.elem.prepend($header);
-      body.elem.prepend($panel);
+      header.elem.prepend($panel).prepend($header);
     } else if (mode === 'before' || mode === 'after') {
       const referenceHeader = this.getHeaderItem(index);
       const referencePanel = this.getBodyItem(index);
       if (!referenceHeader.length || !referencePanel.length) {
-        header.elem.append($header);
-        body.elem.append($panel);
+        header.elem.append($header, $panel);
+      } else if (mode === 'before') {
+        referenceHeader.before($header);
+        $header.after($panel);
       } else {
-        referenceHeader[mode]($header);
-        referencePanel[mode]($panel);
+        referencePanel.after($header);
+        $header.after($panel);
       }
     } else {
-      header.elem.append($header);
-      body.elem.append($panel);
+      header.elem.append($header, $panel);
     }
 
     this.#cacheElements();
@@ -326,37 +325,51 @@ export class Tabs extends Component {
 
   #normalizeExistingMarkup() {
     const $root = this.options.$elem;
-    let $header = $root.children('[role="tablist"]');
-    let $panels = $root.children('[data-tabs-panels]');
+    let $tabs = $root.children('[role="tablist"]').first();
+    const $panelsWrapper = $root.children('[data-tabs-panels]').first();
 
-    if (!$header.length) {
+    if (!$tabs.length) {
       const $oldHeader = $root.children('ul').first();
-      const $oldPanels = $root.children('div').first();
+      const $oldPanels = $root.children('div').not('[role="tablist"]').first();
+      $tabs = $('<div class="tabs tabs-border" role="tablist">');
+
       if ($oldHeader.length) {
-        $header = $('<div class="tabs tabs-border" role="tablist">');
+        const $legacyPanels = $oldPanels.children();
         $oldHeader.children().each((index, elem) => {
           const $item = $(elem);
-          const $tab = $('<div class="tab" role="tab">').html($item.html());
-          $tab.attr('data-tab-id', $item.attr('lay-id') || index);
-          $header.append($tab);
-        });
-        $panels = $('<div data-tabs-panels>');
-        $oldPanels.children().each((index, elem) => {
+          const id = $item.attr('lay-id') || index;
+          const $tab = $('<div class="tab" role="tab" tabindex="-1">')
+            .html($item.html())
+            .attr('data-tab-id', id)
+            .attr('aria-selected', 'false');
+          const $legacyPanel = $legacyPanels.filter((_, panel) => {
+            return String($(panel).attr('lay-id') ?? index) === String(id);
+          }).first();
           const $panel = $('<section class="tab-content" role="tabpanel">')
-            .html($(elem).html())
-            .attr('data-tab-id', $(elem).attr('lay-id') || index);
-          $panels.append($panel);
+            .html($legacyPanel.length ? $legacyPanel.html() : '')
+            .attr('data-tab-id', id)
+            .prop('hidden', true);
+          $tabs.append($tab, $panel);
         });
-        $root.empty().append($header, $panels);
-      } else {
-        $header = $('<div class="tabs tabs-border" role="tablist">');
-        $panels = $('<div data-tabs-panels>');
-        $root.append($header, $panels);
       }
+
+      $root.empty().append($tabs);
+    } else if ($panelsWrapper.length) {
+      // Migrate previously generated markup into daisyUI's adjacent tab/panel pairs.
+      $tabs.children('[role="tab"]').each((index, elem) => {
+        const $tab = $(elem);
+        const id = $tab.attr('data-tab-id');
+        const $panel = $panelsWrapper.children('[role="tabpanel"]').filter((_, panel) => {
+          const panelId = $(panel).attr('data-tab-id');
+          return id !== undefined ? panelId === id : $(panel).index() === index;
+        }).first();
+        if ($panel.length) $tab.after($panel);
+      });
+      $panelsWrapper.remove();
     }
 
-    $header.addClass('tabs tabs-border');
-    $panels.attr('data-tabs-panels', '');
+    $tabs.addClass('tabs tabs-border');
+    $tabs.attr('role', 'tablist');
     $root.attr('data-lay-component', 'tabs');
   }
 
@@ -368,14 +381,15 @@ export class Tabs extends Component {
 
   getContainer() {
     const $root = this.$rootElem || this.options.$elem;
+    const $tabs = $root.children('[role="tablist"]').first();
     return {
       header: {
-        elem: $root.children('[role="tablist"]').first(),
-        items: $root.find('[role="tab"]'),
+        elem: $tabs,
+        items: $tabs.children('[role="tab"]'),
       },
       body: {
-        elem: $root.children('[data-tabs-panels]').first(),
-        items: $root.find('[role="tabpanel"]'),
+        elem: $tabs,
+        items: $tabs.children('[role="tabpanel"]'),
       },
     };
   }
