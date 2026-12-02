@@ -85,8 +85,11 @@ export class Carousel extends Component {
       $wrapper.append($arrows);
     }
 
+    let $outsideIndicators = null;
     if (this.$itemElem.length > 1 && options.indicator !== 'none') {
-      const $indicators = $('<div class="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">');
+      const $indicators = options.indicator === 'outside'
+        ? $('<div class="mt-3 flex justify-center gap-2">')
+        : $('<div class="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2">');
       this.$itemElem.each((index) => {
         $('<button type="button" class="btn btn-xs btn-circle">')
           .toggleClass('btn-primary', index === options.index)
@@ -98,7 +101,7 @@ export class Carousel extends Component {
           .appendTo($indicators);
       });
       if (options.indicator === 'outside') {
-        $wrapper.after($indicators);
+        $outsideIndicators = $indicators;
       } else {
         $wrapper.append($indicators);
       }
@@ -108,6 +111,7 @@ export class Carousel extends Component {
     }
 
     $container.empty().append($wrapper);
+    if ($outsideIndicators) $container.append($outsideIndicators);
     this.$wrapper = $wrapper;
     this.#syncActive();
     this.#bindAutoplay();
@@ -131,6 +135,7 @@ export class Carousel extends Component {
 
   destroy() {
     clearInterval(this.timer);
+    this.$wrapper?.off('.layCarousel');
     super.destroy();
   }
 
