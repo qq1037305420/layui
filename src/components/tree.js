@@ -98,10 +98,12 @@ export class Tree extends Component {
         };
 
         if (hasChildren) {
-          const $details = $('<details>').prop('open', Boolean(item.spread));
-          const $summary = $('<summary class="flex items-center gap-2 min-w-0">');
-          if ($checkbox) $summary.append($checkbox);
-          $summary.append($('<span class="grow min-w-0">').text(title));
+          const $details = $('<details class="grow min-w-0">').prop(
+            'open',
+            Boolean(item.spread),
+          );
+          const $summary = $('<summary class="flex items-center gap-2 min-w-0">')
+            .append($('<span class="grow min-w-0">').text(title));
 
           const $children = $('<ul class="menu menu-vertical ps-4">');
           buildNodes(children, $children, [...parentIds, id]);
@@ -113,12 +115,19 @@ export class Tree extends Component {
               'tree-' + options.id + '-' + parentIds.join('-'),
             );
           }
+
+          if ($checkbox) {
+            $li.addClass('flex-row items-center');
+            $('<label class="flex shrink-0 items-center" data-tree-checkbox>')
+              .append($checkbox)
+              .appendTo($li);
+          }
           $li.append($details);
 
           // A branch keeps its native summary for disclosure; navigation is
-          // a separate button so interactive elements are never nested in summary.
+          // a separate link so interactive elements are never nested in summary.
           if (options.isJump && item.href && !item.disabled) {
-            $('<a class="btn btn-ghost btn-xs shrink-0">')
+            $('<a class="shrink-0">')
               .attr('href', item.href)
               .attr('target', item.target || '_self')
               .attr('aria-label', 'Open ' + String(title))
@@ -257,7 +266,7 @@ export class Tree extends Component {
       'click' + namespace,
       [
         'li > details > summary',
-        'li > label',
+        'li > label:not([data-tree-checkbox])',
         'li > a:not([data-tree-action])',
         'li > button:not([data-tree-action])',
         'li > div a',
