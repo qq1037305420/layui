@@ -47,7 +47,7 @@ export class Rate extends Component {
 
     const maxSteps = Math.round(length / step);
 
-    const $clearRating = $('<input type="radio" class="rating-hidden">')
+    const $clearRating = $('<input type="radio" class="rating-hidden hidden">')
       .attr('name', groupName)
       .val(0)
       .attr('aria-label', 'Clear rating')
