@@ -94,7 +94,7 @@ export class Transfer extends Component {
 
     const $search = this.options.showSearch
       ? $(
-          '<input type="search" class="input input-bordered input-sm w-full">',
+          '<input type="search" class="input input-sm w-full">',
         ).attr('placeholder', i18n.$t('transfer.searchPlaceholder'))
       : $();
 
