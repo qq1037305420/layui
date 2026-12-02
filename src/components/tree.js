@@ -55,7 +55,6 @@ export class Tree extends Component {
       .attr('data-tree-id', options.id)
       .attr('aria-label', options.ariaLabel || 'Tree');
 
-    if (options.showLine) $root.addClass('');
     this.$rootElem = $root;
     this.flatData = [];
 
