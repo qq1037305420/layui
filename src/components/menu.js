@@ -49,8 +49,9 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
     $li.addClass('menu-disabled').attr('aria-disabled', 'true');
     $label.attr('aria-disabled', 'true').prop('disabled', true);
   }
-  if (item.icon) {
-    $label.append($('<span class="shrink-0" aria-hidden="true">').html(String(item.icon)));
+  const icon = item.icon ?? options.defaultIcon;
+  if (icon) {
+    $label.append($('<span class="shrink-0" aria-hidden="true">').html(String(icon)));
   }
 
   $label.append($('<span class="min-w-0">').html(title));
@@ -67,6 +68,10 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
 
     const usePopup =
       options.mode === 'horizontal' || options.submenuMode === 'popup';
+    if (options.submenuTheme && options.submenuTheme !== 'auto') {
+      $group.attr('data-theme', options.submenuTheme);
+    }
+
     if (usePopup) {
       // Use daisyUI's native details dropdown for both horizontal menus and
       // vertical menus configured with submenuMode="popup".
@@ -108,7 +113,7 @@ export class Menu extends Component {
     collapsed: false,
     defaultIcon: '',
     size: 'md',
-    theme: 'light',
+    theme: 'auto',
     submenuTheme: 'auto',
     data: null,
     submenuExpanded: false,
@@ -145,7 +150,7 @@ export class Menu extends Component {
     if (options.size === 'sm') $menu.addClass('menu-sm');
     if (options.size === 'lg') $menu.addClass('menu-lg');
     if (options.className) $menu.addClass(options.className);
-    if (options.theme) $menu.attr('data-theme', options.theme);
+    if (options.theme && options.theme !== 'auto') $menu.attr('data-theme', options.theme);
 
     (options.data || []).forEach((item, index) => {
       $menu.append(makeMenuItem(item, options, fieldNames, [index]));
@@ -246,7 +251,7 @@ export class Menu extends Component {
     $menu.toggleClass('menu-compact', Boolean(options.collapsed));
     $menu.toggleClass('menu-sm', options.size === 'sm');
     $menu.toggleClass('menu-lg', options.size === 'lg');
-    if (options.theme) $menu.attr('data-theme', options.theme);
+    if (options.theme && options.theme !== 'auto') $menu.attr('data-theme', options.theme);
     else $menu.removeAttr('data-theme');
     if (options.accordion) {
       $menu.find('details').each((_, elem) => {
