@@ -25,7 +25,7 @@ export class Tabs extends Component {
       CLOSE: 'tabs-close',
       BODY: 'tabs-panels',
       ITEM: 'tabs-panel',
-      CARD: 'tabs-boxed',
+      CARD: 'tabs-box',
     };
   }
 
