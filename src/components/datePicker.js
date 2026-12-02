@@ -196,7 +196,7 @@ export class DatePicker extends Component {
       const $input =
         nativeHost && index === 0
           ? $host
-          : $('<input class="input input-bordered w-full">');
+          : $('<input class="input  w-full">');
 
       $input
         .attr('type', inputType)
@@ -224,7 +224,7 @@ export class DatePicker extends Component {
         $input.val('');
       }
 
-      $input.addClass('input input-bordered');
+      $input.addClass('input ');
       this.$inputs.push($input);
     }
 
