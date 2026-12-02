@@ -22,6 +22,20 @@ const defaults = {
   btn: [i18n.$t('layer.confirm')],
 };
 
+const getLayerDocument = () => {
+  // In the documentation shell, component pages run inside an auto-sized iframe.
+  // Mount viewport-level layers in the parent document so they center against
+  // the visible application viewport rather than the iframe's full content height.
+  try {
+    if (window.parent !== window && window.parent.document?.body) {
+      return window.parent.document;
+    }
+  } catch {
+    // Cross-origin embedding: keep the layer inside its own document.
+  }
+  return document;
+};
+
 const toElement = (value) => {
   if (value?.jquery) return value[0] || null;
   if (value?.nodeType) return value;
@@ -101,16 +115,17 @@ const layer = {
 
   open(options = {}) {
     const config = { ...defaults, ...options };
+    const layerDocument = getLayerDocument();
     const index = lay.autoIncrementer('layer');
     const type = normalizeType(config.type);
     this.index = index;
 
-    const dialog = document.createElement('dialog');
+    const dialog = layerDocument.createElement('dialog');
     dialog.className = 'modal';
     dialog.id = 'lay-layer-' + index;
     dialog.dataset.layerType = type;
 
-    const box = document.createElement('div');
+    const box = layerDocument.createElement('div');
     box.className = 'modal-box space-y-4';
     box.tabIndex = -1;
     applyArea(box, config);
@@ -120,16 +135,16 @@ const layer = {
 
     const title = buildTitle(config);
     if (title !== null) {
-      const header = document.createElement('header');
+      const header = layerDocument.createElement('header');
       header.className = 'flex min-w-0 items-center justify-between gap-4';
 
-      const heading = document.createElement('h3');
+      const heading = layerDocument.createElement('h3');
       heading.className = 'text-lg font-bold';
       heading.innerHTML = String(title);
       header.append(heading);
 
       if (config.closeBtn !== false && config.closeBtn !== 0) {
-        const closeButton = document.createElement('button');
+        const closeButton = layerDocument.createElement('button');
         closeButton.type = 'button';
         closeButton.className = 'btn btn-sm btn-circle btn-ghost';
         closeButton.setAttribute('aria-label', 'Close dialog');
@@ -144,9 +159,9 @@ const layer = {
       box.append(header);
     }
 
-    const body = document.createElement('div');
+    const body = layerDocument.createElement('div');
     if (type === 'iframe') {
-      const frame = document.createElement('iframe');
+      const frame = layerDocument.createElement('iframe');
       frame.title = config.iframeTitle || String(title || 'Embedded content');
       frame.src = Array.isArray(config.content)
         ? config.content[0]
@@ -155,10 +170,10 @@ const layer = {
       frame.style.height = config.height || '60vh';
       body.append(frame);
     } else if (type === 'loading') {
-      const spinner = document.createElement('span');
+      const spinner = layerDocument.createElement('span');
       spinner.className = 'loading loading-spinner loading-lg';
       spinner.setAttribute('aria-label', 'Loading');
-      const loading = document.createElement('div');
+      const loading = layerDocument.createElement('div');
       loading.className = 'flex justify-center p-4';
       loading.append(spinner);
       body.append(loading);
@@ -177,10 +192,10 @@ const layer = {
             : [config.btn];
 
     if (buttons.length) {
-      const footer = document.createElement('div');
+      const footer = layerDocument.createElement('div');
       footer.className = 'modal-action';
       buttons.forEach((label, buttonIndex) => {
-        const button = document.createElement('button');
+        const button = layerDocument.createElement('button');
         button.type = 'button';
         button.className = 'btn' + (buttonIndex === 0 ? ' btn-primary' : '');
         button.textContent = String(label);
@@ -207,7 +222,7 @@ const layer = {
       if (result !== false) removeInstance(index);
     });
 
-    document.body.append(dialog);
+    layerDocument.body.append(dialog);
     const instance = { index, type, dialog, elem: dialog, box, body, config };
     instances.set(index, instance);
 
@@ -262,17 +277,18 @@ const layer = {
       typeof options === 'function'
         ? { end: options }
         : { ...(options || {}), end: end || options?.end };
+    const layerDocument = getLayerDocument();
     const index = lay.autoIncrementer('layer');
-    const toast = document.createElement('div');
+    const toast = layerDocument.createElement('div');
     toast.className = 'toast toast-center toast-middle';
     toast.id = 'lay-layer-' + index;
     // Render notifications in the browser top layer so dialogs, transformed
     // ancestors and overflow clipping cannot hide the toast.
-    if ('showPopover' in HTMLElement.prototype) {
+    if ('showPopover' in layerDocument.defaultView.HTMLElement.prototype) {
       toast.setAttribute('popover', 'manual');
     }
 
-    const alert = document.createElement('div');
+    const alert = layerDocument.createElement('div');
     const icon = config.icon;
     const alertType =
       icon === 1
@@ -286,7 +302,7 @@ const layer = {
     alert.setAttribute('role', 'status');
     appendContent($(alert), content);
     toast.append(alert);
-    document.body.append(toast);
+    layerDocument.body.append(toast);
 
     const instance = { index, type: 'toast', elem: toast, config };
     instances.set(index, instance);
