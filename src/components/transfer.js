@@ -82,9 +82,8 @@ export class Transfer extends Component {
         ? 'Available'
         : 'Selected';
 
-    const $root = $('<section class="card bg-base-100 border border-base-300">')
-      .attr('data-index', index)
-      .css({ width: '100%', minWidth: 0 });
+    const $root = $('<section class="card bg-base-100 border border-base-300 w-full min-w-0">')
+      .attr('data-index', index);
     const $body = $('<div class="card-body p-3 gap-2">');
     const $header = $('<div class="flex items-center gap-2">');
     const $all = $('<input type="checkbox" class="checkbox checkbox-primary">');
@@ -98,8 +97,7 @@ export class Transfer extends Component {
         ).attr('placeholder', i18n.$t('transfer.searchPlaceholder'))
       : $();
 
-    const $list = $('<ul class="menu p-0">')
-      .css({ overflowY: 'auto', minHeight: '8rem' })
+    const $list = $('<ul class="menu p-0 min-h-32 overflow-y-auto">')
       .attr('aria-label', title);
 
     $body.append($header);
