@@ -57,6 +57,7 @@ export class Tree extends Component {
 
     this.$rootElem = $root;
     this.flatData = [];
+    this.nodeElements = new Map();
 
     const buildNodes = (nodes, $list, parentIds = []) => {
       (nodes || []).forEach((item, index) => {
@@ -67,12 +68,12 @@ export class Tree extends Component {
         const hasChildren = Array.isArray(children) && children.length > 0;
         this.flatData.push(item);
 
-        const $li = $('<li>').attr('data-tree-node-id', id).data('item', item);
-        const $details = hasChildren
-          ? $('<details>').prop('open', Boolean(item.spread))
-          : null;
-        const $summary = hasChildren ? $('<summary>') : null;
-        const $row = $('<div class="flex items-center gap-2 w-full min-w-0">');
+        const $li = $('<li>')
+          .attr('data-tree-node-id', id)
+          .toggleClass('menu-disabled', Boolean(item.disabled))
+          .data('item', item);
+        this.nodeElements.set(item, $li);
+
         const $checkbox = options.showCheckbox
           ? $(
               '<input type="checkbox" class="checkbox checkbox-sm checkbox-primary shrink-0">',
@@ -80,27 +81,57 @@ export class Tree extends Component {
               .val(id)
               .prop('checked', Boolean(item.checked))
               .prop('disabled', Boolean(item.disabled))
-          : $();
+              .attr('aria-label', 'Select ' + String(title))
+              .on('click', (event) => event.stopPropagation())
+          : null;
 
-        if ($checkbox.length) {
-          $checkbox.attr('aria-label', 'Select ' + String(title));
-          $row.append($checkbox);
-        }
-
-        let $label;
-        if (options.isJump && item.href && !item.disabled) {
-          $label = $('<a class="grow min-w-0">')
-            .attr('href', item.href)
-            .attr('target', item.target || '_self')
-            .text(title);
-        } else {
-          $label = $(
-            '<button type="button" class="btn btn-ghost btn-sm grow justify-start min-w-0">',
-          )
+        const createLabel = () => {
+          if (options.isJump && item.href && !item.disabled) {
+            return $('<a class="btn btn-ghost btn-sm grow justify-start min-w-0">')
+              .attr('href', item.href)
+              .attr('target', item.target || '_self')
+              .text(title);
+          }
+          return $('<button type="button" class="btn btn-ghost btn-sm grow justify-start min-w-0">')
             .text(title)
             .prop('disabled', Boolean(item.disabled));
+        };
+
+        if (hasChildren) {
+          const $details = $('<details>').prop('open', Boolean(item.spread));
+          const $summary = $('<summary class="flex items-center gap-2 min-w-0">');
+          if ($checkbox) $summary.append($checkbox);
+          $summary.append($('<span class="grow min-w-0">').text(title));
+
+          const $children = $('<ul class="menu menu-vertical ps-4">');
+          buildNodes(children, $children, [...parentIds, id]);
+          $details.append($summary, $children);
+
+          if (options.accordion) {
+            $details.attr(
+              'name',
+              'tree-' + options.id + '-' + parentIds.join('-'),
+            );
+          }
+          $li.append($details);
+
+          // A branch keeps its native summary for disclosure; navigation is
+          // a separate button so interactive elements are never nested in summary.
+          if (options.isJump && item.href && !item.disabled) {
+            $('<a class="btn btn-ghost btn-xs shrink-0">')
+              .attr('href', item.href)
+              .attr('target', item.target || '_self')
+              .attr('aria-label', 'Open ' + String(title))
+              .text('↗')
+              .appendTo($li);
+          }
+        } else if ($checkbox) {
+          const $row = $('<div class="flex items-center gap-2 w-full min-w-0">')
+            .append($checkbox, createLabel());
+          $li.append($row);
+        } else {
+          $li.append(createLabel());
         }
-        $row.append($label);
 
         if (options.edit) {
           const actions =
@@ -109,7 +140,7 @@ export class Tree extends Component {
               : Array.isArray(options.edit)
                 ? options.edit
                 : [];
-          const $actions = $('<span class="flex gap-1 shrink-0">');
+          const $actions = $('<div class="flex items-center gap-1 shrink-0">');
           actions.forEach((action) => {
             const labels = { add: '+', update: 'Edit', del: '×' };
             $('<button type="button" class="btn btn-ghost btn-xs">')
@@ -118,25 +149,8 @@ export class Tree extends Component {
               .text(labels[action] || action)
               .appendTo($actions);
           });
-          $row.append($actions);
+          if ($actions.children().length) $li.append($actions);
         }
-
-        if (hasChildren) {
-          $summary.append($row);
-          const $children = $('<ul class="menu menu-vertical ps-4">');
-          buildNodes(children, $children, [...parentIds, id]);
-          $details.append($summary, $children);
-          if (options.accordion) {
-            $details.attr(
-              'name',
-              'tree-' + options.id + '-' + parentIds.join('-'),
-            );
-          }
-          $li.append($details);
-        } else {
-          $li.append($row);
-        }
-
         $list.append($li);
       });
     };
@@ -161,9 +175,11 @@ export class Tree extends Component {
       const checked = [];
       (nodes || []).forEach((item) => {
         const id = item[names.id];
-        const $node = this.$rootElem
-          .find('[data-tree-node-id="' + escapeSelector(id) + '"]')
-          .first();
+        const $node =
+          this.nodeElements?.get(item) ||
+          this.$rootElem
+            .find('[data-tree-node-id="' + escapeSelector(id) + '"]')
+            .first();
         const isChecked = $node
           .find('input[type="checkbox"]')
           .first()
@@ -227,7 +243,13 @@ export class Tree extends Component {
 
     $root.on(
       'click' + namespace,
-      'li > div button:not([data-tree-action])',
+      [
+        'li > details > summary',
+        'li > a:not([data-tree-action])',
+        'li > button:not([data-tree-action])',
+        'li > div a',
+        'li > div button:not([data-tree-action])',
+      ].join(', '),
       (event) => {
         const $button = $(event.currentTarget);
         const $node = $button.closest('li');
