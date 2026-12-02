@@ -95,6 +95,8 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
     // a sibling menu item so navigation remains available without nesting
     // an interactive anchor inside <summary>.
     if (item.href && !item.disabled) {
+      $li.addClass('flex-row items-center');
+      $details.addClass('grow min-w-0');
       $('<a class="shrink-0">')
         .attr('href', item.href)
         .attr('target', item.target || '_self')
