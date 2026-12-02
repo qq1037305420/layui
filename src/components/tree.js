@@ -10,7 +10,9 @@ import { Component } from '../core/component.js';
 const getNodeCheckbox = ($node) =>
   $node
     .children('[data-tree-row]')
-    .find('> details > summary > input[type="checkbox"]')
+    .children('details')
+    .children('summary')
+    .children('input[type="checkbox"]')
     .add($node.children('label').children('input[type="checkbox"]'))
     .first();
 
