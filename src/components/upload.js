@@ -88,7 +88,7 @@ export class Upload extends Component {
       this.$dropzone.append($body);
       $host.empty().attr('data-lay-component', 'upload').append(this.$dropzone);
     } else {
-      $host.addClass('file-input file-input-bordered');
+      $host.addClass('file-input');
       this.$dropzone = $host;
       $host.attr('data-lay-component', 'upload');
     }
@@ -373,10 +373,11 @@ export class Upload extends Component {
   #renderFileItem(file) {
     if (!this.$uploadListElem?.length) return;
 
-    const $item = $('<div class="card border border-base-300 p-3 gap-2">').attr(
+    const $item = $('<div class="card border border-base-300">').attr(
       'data-file-id',
       file.uploadId,
     );
+    const $body = $('<div class="card-body gap-2 p-3">');
     const $row = $('<div class="flex items-center justify-between gap-2">');
     const $name = $('<span class="font-medium break-all">').text(file.name);
     const $actions = $('<div class="flex gap-1 shrink-0">');
@@ -395,7 +396,8 @@ export class Upload extends Component {
       '<progress class="progress progress-primary w-full" max="100">',
     ).val(file.uploadProgress || 0);
     const $status = $('<span class="text-sm opacity-70">');
-    $item.append($row, $progress, $status);
+    $body.append($row, $progress, $status);
+    $item.append($body);
     this.$uploadListElem.append($item);
     this.#updateFileItem(file);
   }
