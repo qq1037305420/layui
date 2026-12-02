@@ -19,7 +19,7 @@ export class Floatbar extends Component {
   static get CONST() {
     return {
       ...super.CONST,
-      ELEM: 'fixed right-4 bottom-6 z-[60] flex flex-col gap-2',
+      ELEM: 'fab',
     };
   }
 
@@ -36,11 +36,17 @@ export class Floatbar extends Component {
       bars.push({ type: 'top', icon: '↑', label: 'Back to top' });
     }
 
-    const $rail = $('<aside class="fixed right-4 bottom-6 z-[60] flex flex-col gap-2" data-component-floatbar>')
+    // DaisyUI FAB owns fixed positioning, stacking and focus-within actions.
+    const $rail = $('<div class="fab" data-component-floatbar>')
       .attr('aria-label', options.ariaLabel || 'Quick actions')
       .attr(this.constructor.CONST.ATTR_ID, options.id);
 
     if (options.css) $rail.attr('style', options.css);
+
+    const $trigger = $('<button type="button" tabindex="0" class="btn btn-lg btn-circle btn-primary">')
+      .attr('aria-label', options.triggerLabel || 'Quick actions')
+      .text(options.triggerContent || '⋮');
+    $rail.append($trigger);
 
     let $topButton;
     bars.forEach((item) => {
