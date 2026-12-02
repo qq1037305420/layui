@@ -67,7 +67,6 @@ export class Popup extends Component {
     return {
       ...super.CONST,
       ELEM_ROOT: 'dropdown',
-      ELEM_CONTENT: 'dropdown-content',
 
       // daisyUI is the visual foundation; this root class is also the JS hook.
       ROOT_BASE_CLASS: 'dropdown',
@@ -368,7 +367,7 @@ export class Popup extends Component {
       : $(`<div class="${CONST.ROOT_BASE_CLASS}" popover="manual"></div>`));
     const $contentElem = (this.$contentElem = isTooltip
       ? $('<span class="tooltip-content">')
-      : $(`<div class="${CONST.ELEM_CONTENT}"></div>`));
+      : $rootElem);
 
     if (isTooltip) {
       const trigger = this.options.$elem?.[0];
@@ -381,14 +380,20 @@ export class Popup extends Component {
         if (['block', 'flex', 'grid', 'table'].includes(display)) {
           $rootElem.addClass('block');
         }
+        const tooltipId = 'lay-popup-tooltip-' + this.options.id;
+        $contentElem.attr({ id: tooltipId, role: 'tooltip' });
+        trigger.setAttribute(
+          'aria-describedby',
+          [this.originalDescribedBy, tooltipId].filter(Boolean).join(' '),
+        );
       }
       $rootElem.append($contentElem);
       return;
     }
 
-    $rootElem.append($contentElem);
-
-    // Keep component cleanup synchronized with native popover dismissals.
+    // daisyUI's native popover method places the menu/panel itself in the
+    // top layer. The popover root is the dropdown content; no extra wrapper
+    // or independently positioned child is needed.
     $rootElem.on('toggle', (event) => {
       const nativeEvent = event.originalEvent || event;
       if (
