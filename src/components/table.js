@@ -355,7 +355,7 @@ class TableView {
             )
             .attr(
               'name',
-              type === 'radio' ? 'layui-table-radio-' + this.id : undefined,
+              type === 'radio' ? 'table-radio-' + this.id : undefined,
             )
             .val(row[column.field || 'LAY_INDEX'] ?? dataIndex)
             .prop(
