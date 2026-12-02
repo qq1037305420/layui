@@ -150,14 +150,12 @@ export class Carousel extends Component {
     if (next === previous) return;
 
     options.index = next;
-    const carousel = this.$rootElem?.[0];
     const target = this.$itemElem[next];
-    if (carousel && target) {
-      carousel.scrollTo({
-        left: target.offsetLeft,
-        behavior: 'smooth',
-      });
-    }
+    target?.scrollIntoView?.({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'start',
+    });
     this.#syncActive();
 
     options.change?.({
