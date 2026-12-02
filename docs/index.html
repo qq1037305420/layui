@@ -87,7 +87,7 @@
     const makeLink = (item) => '<a data-route-id="' + item.id + '" class="block w-full min-w-0 py-2" href="#/' + encodeURIComponent(item.id) + '"><span class="truncate">' + item.title + '</span></a>';
     sidebar.innerHTML = groups.map((group, index) => {
       const links = group.ids.map((id) => byId.get(id)).filter(Boolean);
-      return '<li><h2 class="menu-title mt-2 w-full">' + group.title + '</h2></li>' +
+      return '<li class="menu-title mt-2 w-full"><span>' + group.title + '</span></li>' +
         links.map((item) => '<li class="w-full">' + makeLink(item) + '</li>').join('');
     }).join('');
     host.innerHTML = groups.map((group, index) => {
