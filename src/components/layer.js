@@ -475,7 +475,7 @@ const layer = {
       'text';
     const field =
       inputType === 'textarea'
-        ? '<textarea class="textarea textarea-bordered" id="lay-prompt-value"></textarea>'
+        ? '<textarea class="textarea" id="lay-prompt-value"></textarea>'
         : '<input class="input" id="lay-prompt-value" type="' +
           inputType +
           '">';
