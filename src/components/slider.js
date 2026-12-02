@@ -130,7 +130,7 @@ export class Slider extends Component {
           .val(min + index * step)
           .appendTo($ticks);
       }
-      $ticks.attr('id', 'layui-slider-ticks-' + options.id);
+      $ticks.attr('id', 'slider-ticks-' + options.id);
       this.$rangeInputs.forEach(($range) =>
         $range.attr('list', $ticks.attr('id')),
       );
