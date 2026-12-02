@@ -5,12 +5,10 @@
 
 import { lay } from '../core/lay.js';
 import { $ } from 'jquery';
-import * as floating from '@floating-ui/dom';
 import { Component, ComponentHooks } from '../core/component.js';
 
 const device = lay.device();
 export const clickOrMousedown = device.mobile ? 'touchstart' : 'mousedown';
-export { floating };
 
 // 组件钩子符号集
 export const popupHooks = Object.freeze({
@@ -20,7 +18,6 @@ export const popupHooks = Object.freeze({
   kAfterOpen: Symbol('Popup.afterOpen'), // 层打开后
   kAfterClose: Symbol('Popup.afterClose'), // 层关闭后
   kAfterOpenAnimation: Symbol('Popup.afterOpenAnimation'), // 层打开动画完成后
-  kMiddlewares: Symbol('Popup.middlewares'), // Floating 中间件配置
   kOnClickOutside: Symbol('Popup.onClickOutside'), // 点击层外部时
 });
 
@@ -34,7 +31,7 @@ export class Popup extends Component {
 
     // 弹出方位。可选值：top|right|bottom|left|top-start|top-end|right-start|right-end|bottom-start|bottom-end|left-start|left-end
     placement: 'top',
-    nativePopover: false,
+    anchorName: '',
     anchorName: '',
 
     // 是否显示箭头
@@ -126,7 +123,6 @@ export class Popup extends Component {
 
     this.overrideArrayOptions(options);
     this.stopClickOutsideEvent = $.noop;
-    this.stopAutoUpdatePosition = $.noop;
   }
 
   /**
@@ -194,16 +190,11 @@ export class Popup extends Component {
       options.$target.append($rootElem); // 添加新层
 
       const rootElem = $rootElem[0];
-      this.usesNativePopover =
-        Boolean(options.nativePopover) &&
-        typeof rootElem.showPopover === 'function';
-
-      if (this.usesNativePopover) {
-        rootElem.showPopover();
-      } else {
-        rootElem.style.position = 'absolute';
-        rootElem.classList.add('z-1');
+      this.usesNativePopover = typeof rootElem.showPopover === 'function';
+      if (!this.usesNativePopover) {
+        throw new Error('This popup requires the browser Popover API.');
       }
+      rootElem.showPopover();
 
       // 如果是鼠标移入事件，则鼠标移出时自动关闭
       if (options.trigger === 'mouseenter') {
@@ -229,29 +220,6 @@ export class Popup extends Component {
         options.afterOpenAnimation?.(params);
       });
 
-      // 若开启遮罩
-      if (options.backdrop) {
-        const $backdropElem = $(`<div class="${CONST.ELEM_BACKDROP}"></div>`);
-
-        $backdropElem.css({
-          'z-index': $rootElem.css('z-index') - 1,
-          opacity: options.backdrop,
-        });
-
-        // 处理移动端点击穿透问题
-        if (clickOrMousedown === 'touchstart') {
-          $backdropElem.on(clickOrMousedown, (e) => {
-            e.preventDefault();
-          });
-        }
-
-        $rootElem.before($backdropElem);
-      }
-    }
-
-    if (!this.usesNativePopover) {
-      this.#onClickOutside();
-      this.#startAutoUpdatePosition();
     }
 
     // 执行层打开后的钩子
@@ -268,7 +236,6 @@ export class Popup extends Component {
     const $rootElem = this.$rootElem;
 
     this.stopClickOutsideEvent();
-    this.stopAutoUpdatePosition();
 
     // Auto popovers may be dismissed by the browser while their node remains
     // attached. Clean up both explicitly closed and browser-dismissed panels.
@@ -287,7 +254,6 @@ export class Popup extends Component {
       }
 
       this.usesNativePopover = false;
-      $rootElem.prev(`.${CONST.ELEM_BACKDROP}`).remove(); // 先移除遮罩
       $rootElem.remove(); // 再移除层
       this.$contextAnchor?.remove();
       this.$contextAnchor = null;
@@ -348,6 +314,14 @@ export class Popup extends Component {
     this.timer = null;
     this.close();
 
+    if (
+      this.$anchorElement &&
+      this.$anchorElement.style.anchorName === this.options.anchorName
+    ) {
+      this.$anchorElement.style.anchorName = this.originalAnchorName || '';
+    }
+    this.$anchorElement = null;
+
     super.destroy();
   }
 
@@ -375,7 +349,7 @@ export class Popup extends Component {
    * @returns {void}
    */
   #createRootElem() {
-    const popoverAttr = this.options.nativePopover ? 'popover="auto"' : '';
+    const popoverAttr = 'popover="auto"';
     const $rootElem = (this.$rootElem = $(
       `<div class="${CONST.ROOT_BASE_CLASS}" ${popoverAttr}></div>`,
     ));
@@ -388,18 +362,16 @@ export class Popup extends Component {
 
     // The browser dismisses auto popovers on outside click and Escape.
     // Synchronize component cleanup when the native toggle happens externally.
-    if (this.options.nativePopover) {
-      $rootElem.on('toggle', (event) => {
-        const nativeEvent = event.originalEvent || event;
-        if (
-          nativeEvent.newState === 'closed' &&
-          $rootElem[0].isConnected &&
-          !this.isRootElemMounted()
-        ) {
-          this.close();
-        }
-      });
-    }
+    $rootElem.on('toggle', (event) => {
+      const nativeEvent = event.originalEvent || event;
+      if (
+        nativeEvent.newState === 'closed' &&
+        $rootElem[0].isConnected &&
+        !this.isRootElemMounted()
+      ) {
+        this.close();
+      }
+    });
   }
 
   /**
@@ -411,15 +383,34 @@ export class Popup extends Component {
 
     this.#applyRootElemAttrs();
 
-    if (options.nativePopover) {
-      // daisyUI's .dropdown[popover] styles own placement, visibility,
-      // transitions and Top Layer presentation. JS only supplies the anchor.
-      if (options.anchorName) {
-        $rootElem[0].style.positionAnchor = options.anchorName;
+    const [side = 'bottom', align = 'start'] = String(
+      options.placement || 'bottom-start',
+    ).split('-');
+    const anchorName =
+      options.anchorName ||
+      '--layui-popup-' + String(options.id).replace(/[^a-zA-Z0-9_-]/g, '-');
+    options.anchorName = anchorName;
+
+    // DaisyUI's dropdown + native Popover API provide top-layer rendering,
+    // anchor positioning, placement, collision fallbacks and dismissal.
+    $rootElem.addClass(
+      `dropdown dropdown-${side} dropdown-${align}`,
+    );
+    $rootElem[0].style.positionAnchor = anchorName;
+
+    if (options.trigger !== 'contextmenu') {
+      const anchor = options.$elem[0];
+      if (this.$anchorElement !== anchor) {
+        if (
+          this.$anchorElement &&
+          this.$anchorElement.style.anchorName === this.options.anchorName
+        ) {
+          this.$anchorElement.style.anchorName = this.originalAnchorName || '';
+        }
+        this.$anchorElement = anchor;
+        this.originalAnchorName = anchor.style.anchorName;
       }
-    } else {
-      // Generic popups still use Floating UI's absolute positioning strategy.
-      $rootElem.css({ position: 'absolute', top: 0, left: 0 });
+      anchor.style.anchorName = anchorName;
     }
 
     // 移除可能存在的旧的箭头元素
@@ -475,145 +466,6 @@ export class Popup extends Component {
    * 获取参考元素
    * @returns {Element|Object} - 返回参考元素或自定义对象
    */
-  #getReference() {
-    const options = this.options;
-
-    // 如果是右键菜单，则返回虚拟元素，模拟鼠标位置
-    if (options.trigger === 'contextmenu' && this.e) {
-      const { clientX, clientY } = this.e;
-      return {
-        getBoundingClientRect() {
-          return {
-            width: 0,
-            height: 0,
-            x: clientX,
-            y: clientY,
-            top: clientY,
-            left: clientX,
-            right: clientX,
-            bottom: clientY,
-          };
-        },
-        contextElement:
-          options.$elem[0] instanceof Element ? options.$elem[0] : undefined,
-      };
-    }
-
-    return options.$elem[0];
-  }
-
-  /**
-   * 获取中间件配置
-   * @returns {Array} - 返回中间件配置数组
-   */
-  #getMiddleware() {
-    const options = this.options;
-    const floatingEl = this.$rootElem[0];
-    const arrowEl = floatingEl.querySelector(`.${CONST.ELEM_ARROW}`);
-    const showArrow = options.showArrow && arrowEl;
-    let offset = options.offset;
-
-    // 若开启箭头，则增加箭头的偏移量
-    if (showArrow) {
-      offset += arrowEl.offsetWidth / 2;
-    }
-
-    // 默认中间件配置
-    const defaultMiddleware = [
-      floating.offset(offset),
-      floating.flip({ padding: offset }),
-      floating.shift({ padding: offset }),
-    ];
-
-    // 执行中间件配置钩子
-    const middlewareFromHook = this[popupHooks.kMiddlewares]?.({
-      defaultMiddleware,
-      offset,
-    });
-
-    let middleware = [...defaultMiddleware];
-
-    // 若 middleware 选项值为数组，则替换默认中间件配置
-    if (Array.isArray(middlewareFromHook)) {
-      middleware = middlewareFromHook;
-    }
-
-    // 若开启箭头，且未包含 arrow 中间件，则自动追加
-    if (showArrow) {
-      if (!middleware.some((m) => m?.name === 'arrow')) {
-        middleware.push(floating.arrow({ element: arrowEl }));
-      }
-    }
-
-    return middleware;
-  }
-
-  /**
-   * 更新层位置
-   * 采用 Floating UI 计算位置
-   * @需求背景 https://github.com/layui/layui/pull/3088#issuecomment-4884766973
-   * @returns {Promise<void>}
-   */
-  #updatePosition() {
-    const options = this.options;
-    const referenceEl = this.#getReference();
-    const floatingEl = this.$rootElem[0];
-    const arrowEl = floatingEl.querySelector(`.${CONST.ELEM_ARROW}`);
-
-    // 计算位置
-    return floating
-      .computePosition(referenceEl, floatingEl, {
-        placement: options.placement,
-        strategy: 'fixed',
-        middleware: this.middleware,
-      })
-      .then(({ x, y, placement, middlewareData }) => {
-        // 更新层位置
-        Object.assign(floatingEl.style, {
-          left: `${x}px`,
-          top: `${y}px`,
-        });
-
-        floatingEl.dataset.placement = placement;
-
-        // 更新箭头位置
-        if (arrowEl && middlewareData.arrow) {
-          const { x: arrowX, y: arrowY } = middlewareData.arrow;
-          Object.assign(arrowEl.style, {
-            left: arrowX != null ? `${arrowX}px` : '',
-            top: arrowY != null ? `${arrowY}px` : '',
-            right: '',
-            bottom: '',
-          });
-        }
-      });
-  }
-
-  /**
-   * 开启自动更新位置
-   */
-  #startAutoUpdatePosition() {
-    if (this.usesNativePopover) return;
-    const referenceEl = this.#getReference();
-    const floatingEl = this.$rootElem[0];
-
-    this.stopAutoUpdatePosition(); // 停止上一次的自动更新位置
-    this.middleware = this.#getMiddleware(); // 获取中间件配置
-
-    // 执行自动更新位置
-    const cleanup = floating.autoUpdate(
-      referenceEl,
-      floatingEl,
-      this.#updatePosition.bind(this),
-    );
-
-    // 停止自动更新位置
-    this.stopAutoUpdatePosition = () => {
-      cleanup();
-      this.stopAutoUpdatePosition = $.noop;
-    };
-  }
-
   /**
    * 事件处理
    */
@@ -635,6 +487,20 @@ export class Popup extends Component {
     $elem.on(trigger, (e) => {
       clearTimeout(this.timer);
       this.e = e;
+
+      if (options.trigger === 'contextmenu') {
+        const anchor = this.$contextAnchor || document.createElement('span');
+        Object.assign(anchor.style, {
+          position: 'fixed',
+          left: e.clientX + 'px',
+          top: e.clientY + 'px',
+          width: '1px',
+          height: '1px',
+          anchorName: options.anchorName,
+        });
+        if (!anchor.isConnected) document.body.append(anchor);
+        this.$contextAnchor = anchor;
+      }
 
       // 层是否已打开
       const opened = this.isRootElemMounted();
