@@ -34,6 +34,17 @@ export class Rate extends Component {
     const $rating = $('<div class="rating">')
       .toggleClass('rating-half', Boolean(options.half))
       .attr('role', 'radiogroup');
+    if (options.theme) {
+      const semanticColors = new Set([
+        'primary', 'secondary', 'accent', 'neutral',
+        'info', 'success', 'warning', 'error',
+      ]);
+      const themeColor = semanticColors.has(options.theme)
+        ? 'var(--color-' + options.theme + ')'
+        : options.theme;
+      $rating.css('--color-base-content', themeColor);
+    }
+
     const maxSteps = Math.round(length / step);
 
     const $clearRating = $('<input type="radio" class="rating-hidden">')
@@ -64,7 +75,6 @@ export class Rate extends Component {
         .prop('checked', score === value)
         .prop('disabled', Boolean(options.readonly));
 
-      if (options.theme) input.css('color', options.theme);
       input.on('change', () => {
         options.value = score;
         this.#updateText(score);
