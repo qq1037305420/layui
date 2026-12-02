@@ -65,12 +65,16 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
       lay.hasOwn(item, 'expanded') ? Boolean(item.expanded) : Boolean(options.submenuExpanded),
     );
 
-    if (options.mode === 'horizontal') {
-      // Use daisyUI's native details dropdown. Its dropdown selector resets
-      // menu's overflow clipping and its dropdown-content part owns placement.
-      const placement = indexPath.length > 1
-        ? 'dropdown-right dropdown-start'
-        : 'dropdown-bottom dropdown-start';
+    const usePopup =
+      options.mode === 'horizontal' || options.submenuMode === 'popup';
+    if (usePopup) {
+      // Use daisyUI's native details dropdown for both horizontal menus and
+      // vertical menus configured with submenuMode="popup".
+      const placement = options.mode === 'horizontal'
+        ? indexPath.length > 1
+          ? 'dropdown-right dropdown-start'
+          : 'dropdown-bottom dropdown-start'
+        : 'dropdown-right dropdown-start';
       $details.addClass('dropdown ' + placement);
       $group.addClass('menu dropdown-content w-52 rounded-box bg-base-100 shadow-sm');
     }
@@ -244,8 +248,17 @@ export class Menu extends Component {
     $menu.toggleClass('menu-lg', options.size === 'lg');
     if (options.theme) $menu.attr('data-theme', options.theme);
     else $menu.removeAttr('data-theme');
-    if (options.accordion) $menu.find('details').attr('name', 'menu-' + options.id);
-    else $menu.find('details').removeAttr('name');
+    if (options.accordion) {
+      $menu.find('details').each((_, elem) => {
+        const path = String($(elem).closest('li').attr('data-menu-index') || '');
+        const parentPath = path.includes('.')
+          ? path.slice(0, path.lastIndexOf('.')).replace(/\./g, '-')
+          : 'root';
+        $(elem).attr('name', 'menu-' + options.id + '-' + parentPath);
+      });
+    } else {
+      $menu.find('details').removeAttr('name');
+    }
   }
 
   #events() {
