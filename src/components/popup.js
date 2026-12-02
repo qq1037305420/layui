@@ -178,7 +178,7 @@ export class Popup extends Component {
       this.close(); // 关闭旧层
 
       if (options._daisyTooltip) {
-        $rootElem.removeClass('tooltip-open');
+        $rootElem.addClass('tooltip-open');
       } else {
         options.$target.append($rootElem); // 添加到文档顶层
         const rootElem = $rootElem[0];
