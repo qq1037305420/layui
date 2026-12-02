@@ -311,9 +311,18 @@ export class Menu extends Component {
     if (!$menu?.length) return;
     $menu.addClass('menu').attr('data-lay-component', 'menu');
     $menu.toggleClass('menu-horizontal', options.mode === 'horizontal');
-    $menu.toggleClass('menu-compact', Boolean(options.collapsed));
-    $menu.toggleClass('menu-sm', options.size === 'sm');
-    $menu.toggleClass('menu-lg', options.size === 'lg');
+    $menu.toggleClass('w-full', options.mode !== 'horizontal');
+    const sizeClasses = ['menu-xs', 'menu-sm', 'menu-md', 'menu-lg', 'menu-xl'];
+    $menu.removeClass(sizeClasses.join(' '));
+    const sizeClass = {
+      xs: 'menu-xs',
+      sm: 'menu-sm',
+      md: 'menu-md',
+      lg: 'menu-lg',
+      xl: 'menu-xl',
+    }[options.size];
+    if (options.collapsed) $menu.addClass('menu-xs');
+    else if (sizeClass) $menu.addClass(sizeClass);
     if (options.theme && options.theme !== 'auto') $menu.attr('data-theme', options.theme);
     else $menu.removeAttr('data-theme');
     if (options.accordion) {
