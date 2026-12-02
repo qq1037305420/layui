@@ -65,6 +65,15 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
       'open',
       lay.hasOwn(item, 'expanded') ? Boolean(item.expanded) : Boolean(options.submenuExpanded),
     );
+
+    // Horizontal menu submenus are absolutely positioned by daisyUI.
+    // Its generic details overflow rule would clip that positioned submenu.
+    // Keep the horizontal dropdown visible and above adjacent menu items;
+    // vertical menus retain daisyUI's native collapsible overflow behavior.
+    if (options.mode === 'horizontal') {
+      $details.css('overflow', 'visible').addClass('z-10');
+    }
+
     $details.append($('<summary>').append($label.contents()));
     children.forEach((child, childIndex) => {
       $group.append(makeMenuItem(child, options, fieldNames, [...indexPath, childIndex]));
