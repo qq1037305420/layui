@@ -126,9 +126,21 @@ export class Tree extends Component {
               .appendTo($li);
           }
         } else if ($checkbox) {
-          const $row = $('<div class="flex items-center gap-2 w-full min-w-0">')
-            .append($checkbox, createLabel());
-          $li.append($row);
+          const $selection = $('<label class="flex items-center gap-2">')
+            .append(
+              $checkbox,
+              $('<span class="grow min-w-0">').text(title),
+            );
+          $li.append($selection);
+
+          if (options.isJump && item.href && !item.disabled) {
+            $('<a class="shrink-0">')
+              .attr('href', item.href)
+              .attr('target', item.target || '_self')
+              .attr('aria-label', 'Open ' + String(title))
+              .text('↗')
+              .appendTo($li);
+          }
         } else {
           $li.append(createLabel());
         }
@@ -245,6 +257,7 @@ export class Tree extends Component {
       'click' + namespace,
       [
         'li > details > summary',
+        'li > label',
         'li > a:not([data-tree-action])',
         'li > button:not([data-tree-action])',
         'li > div a',
