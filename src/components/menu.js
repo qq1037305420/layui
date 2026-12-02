@@ -289,7 +289,6 @@ export class Menu extends Component {
         event.preventDefault();
         return;
       }
-      if (getChildren(item, options.fieldNames || { children: 'children' }).length) return;
       $menu.find('.menu-active').removeClass('menu-active');
       $control.addClass('menu-active');
       const params = { instance: this, options, item, $item, e: event };
