@@ -91,15 +91,21 @@ const instance = upload.render({
   }
 });
 
-const fileInput = document.querySelector('#route-upload input[type="file"]');
 const count = document.querySelector('#route-upload-count');
-fileInput?.addEventListener('change', () => {
+const updateCount = () => {
   const total = instance.files.length;
-  count.textContent = total ? '队列中共有 ' + total + ' 个文件（可预览或移除）' : '尚未选择文件';
+  count.textContent = total
+    ? '队列中共有 ' + total + ' 个文件（可预览或移除）'
+    : '尚未选择文件';
+};
+const observer = new MutationObserver(updateCount);
+observer.observe(document.querySelector('#route-upload'), {
+  childList: true,
+  subtree: true
 });
 document.querySelector('#route-upload-clear').addEventListener('click', () => {
   instance.clearUploadList();
-  count.textContent = '文件队列已清空';
+  updateCount();
 });
 </script>
 </body>
