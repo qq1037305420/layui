@@ -208,8 +208,14 @@ const layer = {
     const instance = { index, type, dialog, elem: dialog, box, body, config };
     instances.set(index, instance);
 
-    if (config.shade === false) dialog.show();
-    else dialog.showModal();
+    if (config.shade === false) {
+      // Keep the non-modal layer interactive without dimming or blocking the page.
+      dialog.classList.add('bg-transparent', 'pointer-events-none');
+      box.classList.add('pointer-events-auto');
+      dialog.show();
+    } else {
+      dialog.showModal();
+    }
 
     if (config.time > 0) {
       instance.timer = setTimeout(() => removeInstance(index), config.time);
