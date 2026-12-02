@@ -20,10 +20,7 @@ const makeMenuItem = (item, options, fieldNames, indexPath = []) => {
     // daisyUI menu.css styles an empty <li> as a non-interactive separator.
     // Keep this list item empty: daisyUI styles empty menu list items as
     // separators, while child elements receive menu-item interaction styles.
-    $li.attr({
-      role: 'separator',
-      'aria-hidden': 'true',
-    });
+    $li.attr('role', 'separator');
     return $li;
   }
 
