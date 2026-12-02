@@ -537,9 +537,9 @@ const layer = {
       0,
       Math.min(data.length - 1, options.photos.start || 0),
     );
-    const $view = $('<div class="layer-photo-view">');
+    const $view = $('<div class="flex flex-col gap-4">');
     const $image = $(
-      '<img alt="" style="display:block;max-width:100%;max-height:70vh;margin:auto;">',
+      '<img alt="" class="block max-w-full max-h-[70vh] mx-auto object-contain">',
     );
     const $caption = $('<p class="text-center">');
     const $actions = $('<div class="modal-action">');
