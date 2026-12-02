@@ -67,8 +67,8 @@ const isJQuery = (value) => Boolean(value && value.jquery);
 
 const getControlClass = (elem) => {
   const tagName = elem.tagName.toLowerCase();
-  if (tagName === 'textarea') return 'textarea textarea-bordered';
-  if (tagName === 'select') return 'select select-bordered';
+  if (tagName === 'textarea') return 'textarea';
+  if (tagName === 'select') return 'select';
 
   if (tagName !== 'input') return '';
 
@@ -86,8 +86,8 @@ const getControlClass = (elem) => {
   }
   if (type === 'radio') return 'radio radio-primary';
   if (type === 'range') return 'range range-primary';
-  if (type === 'file') return 'file-input file-input-bordered';
-  return 'input input-bordered';
+  if (type === 'file') return 'file-input';
+  return 'input';
 };
 
 const getErrorClass = (elem) => {
