@@ -360,13 +360,22 @@ export class Popup extends Component {
    */
   #createRootElem() {
     const isTooltip = Boolean(this.options._daisyTooltip);
-    const popoverTag = this.options._popoverTag === 'ul' ? 'ul' : 'div';
+    const contentTag = this.options._contentTag === 'ul' ? 'ul' : 'div';
     const $rootElem = (this.$rootElem = isTooltip
       ? $('<span class="tooltip">')
-      : $(`<${popoverTag} class="${CONST.ROOT_BASE_CLASS}" popover="manual"></${popoverTag}>`));
+      : $(
+          `<div class="${CONST.ROOT_BASE_CLASS}" popover="manual"></div>`,
+        ));
     const $contentElem = (this.$contentElem = isTooltip
       ? $('<span class="tooltip-content">')
-      : $rootElem);
+      : $(`<${contentTag} class="dropdown-content"></${contentTag}>`));
+
+    if (!isTooltip) {
+      // daisyUI dropdowns use a wrapper for positioning and a dedicated
+      // dropdown-content child. Keep the Popover API on the wrapper so the
+      // panel can escape clipping without breaking daisyUI's DOM contract.
+      $rootElem.append($contentElem);
+    }
 
     if (isTooltip) {
       const trigger = this.options.$elem?.[0];
@@ -442,31 +451,33 @@ export class Popup extends Component {
       '--popup-' + String(options.id).replace(/[^a-zA-Z0-9_-]/g, '-');
     options.anchorName = anchorName;
 
-    // DaisyUI's dropdown + native Popover API own top-layer rendering,
-    // CSS-anchor placement, clipping and presentation.
+    // daisyUI's documented structure is .dropdown > .dropdown-content.
+    // The wrapper is promoted to the browser top layer; the content child
+    // retains daisyUI's own placement, surface and menu styles.
     $rootElem.removeClass(
       'dropdown-top dropdown-bottom dropdown-left dropdown-right dropdown-start dropdown-center dropdown-end',
     );
     $rootElem.addClass(`dropdown dropdown-${rawSide} dropdown-${rawAlign}`);
-    if (!$rootElem.hasClass('menu')) {
-      $rootElem.addClass('bg-base-100 rounded-box shadow-lg p-4');
+
+    if (!$contentElem.hasClass('menu')) {
+      $contentElem.addClass('bg-base-100 rounded-box shadow-lg p-4');
     }
 
-    // DaisyUI owns the anchor placement; the legacy offset option only adds
-    // the requested breathing room on the side facing away from the anchor.
+    // Anchor positioning belongs to dropdown-content, not its wrapper.
+    // Preserve the legacy offset without replacing daisyUI's placement rules.
     const offset = Number(options.offset);
     const gap = Number.isFinite(offset) ? offset : 0;
-    const rootStyle = $rootElem[0].style;
-    rootStyle.marginBlockStart = '';
-    rootStyle.marginBlockEnd = '';
-    rootStyle.marginInlineStart = '';
-    rootStyle.marginInlineEnd = '';
-    if (rawSide === 'bottom') rootStyle.marginBlockStart = gap + 'px';
-    else if (rawSide === 'top') rootStyle.marginBlockEnd = gap + 'px';
-    else if (rawSide === 'right') rootStyle.marginInlineStart = gap + 'px';
-    else if (rawSide === 'left') rootStyle.marginInlineEnd = gap + 'px';
+    const contentStyle = $contentElem[0].style;
+    contentStyle.marginBlockStart = '';
+    contentStyle.marginBlockEnd = '';
+    contentStyle.marginInlineStart = '';
+    contentStyle.marginInlineEnd = '';
+    if (rawSide === 'bottom') contentStyle.marginBlockStart = gap + 'px';
+    else if (rawSide === 'top') contentStyle.marginBlockEnd = gap + 'px';
+    else if (rawSide === 'right') contentStyle.marginInlineStart = gap + 'px';
+    else if (rawSide === 'left') contentStyle.marginInlineEnd = gap + 'px';
 
-    rootStyle.positionAnchor = anchorName;
+    contentStyle.positionAnchor = anchorName;
 
     if (options.trigger !== 'contextmenu') {
       const anchor = options.$elem[0];
