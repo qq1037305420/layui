@@ -92,7 +92,7 @@ export class Tree extends Component {
               .attr('target', item.target || '_self')
               .text(title);
           }
-          return $('<button type="button" class="btn btn-ghost btn-sm grow justify-start min-w-0">')
+          return $('<button type="button" class="grow min-w-0">')
             .text(title)
             .prop('disabled', Boolean(item.disabled));
         };
