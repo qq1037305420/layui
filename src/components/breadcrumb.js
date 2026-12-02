@@ -23,6 +23,13 @@ export class Breadcrumb extends Component {
 
     $links.each((index, elem) => {
       const $item = $('<li>');
+      if (index > 0) {
+        $item
+          .attr('data-separator', String(this.options.separator || '/'))
+          .addClass(
+            'before:content-[attr(data-separator)] before:rotate-0 before:border-0 before:h-auto before:w-auto before:bg-transparent before:opacity-60',
+          );
+      }
       const $link = $(elem).detach();
       if (index === $links.length - 1) {
         $link.attr('aria-current', 'page');
