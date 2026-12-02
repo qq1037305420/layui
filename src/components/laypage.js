@@ -194,7 +194,7 @@ export class Laypage extends Component {
 
   #limits() {
     const options = this.options;
-    const $select = $('<select class="select select-bordered select-sm">').attr(
+    const $select = $('<select class="select select-sm">').attr(
       'aria-label',
       'Rows per page',
     );
@@ -210,17 +210,22 @@ export class Laypage extends Component {
   }
 
   #jumpControl(totalPages) {
-    const $wrapper = $('<label class="label flex items-center gap-2" data-pagination-jump>');
+    const inputId = 'laypage-jump-' + this.options.id;
+    const $wrapper = $('<div class="flex items-center gap-2" data-pagination-jump>');
+    const $label = $('<label class="label">')
+      .attr('for', inputId)
+      .text(i18n.$t('laypage.jumpTo') || 'Page');
     const $input = $(
-      '<input class="input input-bordered input-sm" type="number" min="1">',
+      '<input class="input input-sm" type="number" min="1">',
     )
+      .attr('id', inputId)
       .attr('max', totalPages)
       .val(this.options.current)
       .attr('aria-label', 'Page number');
     const $button = $('<button type="button" class="btn btn-sm">').text(
       i18n.$t('laypage.confirm'),
     );
-    $wrapper.append($input, $button);
+    $wrapper.append($label, $input, $button);
     return $wrapper;
   }
 
