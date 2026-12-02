@@ -360,9 +360,10 @@ export class Popup extends Component {
    */
   #createRootElem() {
     const isTooltip = Boolean(this.options._daisyTooltip);
+    const popoverTag = this.options._popoverTag === 'ul' ? 'ul' : 'div';
     const $rootElem = (this.$rootElem = isTooltip
       ? $('<span class="tooltip">')
-      : $(`<div class="${CONST.ROOT_BASE_CLASS}" popover="manual"></div>`));
+      : $(`<${popoverTag} class="${CONST.ROOT_BASE_CLASS}" popover="manual"></${popoverTag}>`));
     const $contentElem = (this.$contentElem = isTooltip
       ? $('<span class="tooltip-content">')
       : $rootElem);
