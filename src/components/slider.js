@@ -97,7 +97,7 @@ export class Slider extends Component {
     this.$numberInput = null;
     if (options.input && !options.range) {
       this.$numberInput = $(
-        '<input type="number" class="input input-bordered input-sm">',
+        '<input type="number" class="input input-sm">',
       )
         .attr({ min, max, step })
         .val(options.value)
