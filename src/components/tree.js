@@ -7,12 +7,9 @@ import { i18n } from '../core/i18n.js';
 import { $ } from 'jquery';
 import { Component } from '../core/component.js';
 
-const escapeSelector = (value) => String(value).replace(/["\\]/g, '\\$&');
-
 const getNodeCheckbox = ($node) =>
   $node
-    .children('details')
-    .children('summary')
+    .children('[data-tree-row]')
     .children('input[type="checkbox"]')
     .add($node.children('label').children('input[type="checkbox"]'))
     .first();
@@ -111,12 +108,11 @@ export class Tree extends Component {
             'open',
             Boolean(item.spread),
           );
-          const $summary = $('<summary class="flex min-w-0 items-center gap-2">');
-          if ($checkbox) $summary.append($checkbox);
-          $summary.append($('<span class="grow min-w-0">').text(title));
+          const $summary = $('<summary class="flex min-w-0 items-center">')
+            .append($('<span class="grow min-w-0">').text(title));
 
-          // Keep the disclosure and its checkbox in one aligned summary row.
-          // Nested lists inherit daisyUI menu styling from the root menu.
+          // Keep the checkbox beside (not inside) the native disclosure control.
+          // The row wrapper supplies a stable horizontal layout within daisyUI menu.
           const $children = $('<ul>');
           buildNodes(children, $children, [...parentIds, id]);
           $details.append($summary, $children);
@@ -128,17 +124,19 @@ export class Tree extends Component {
             );
           }
 
-          $li.append($details);
+          const $row = $('<div class="flex min-w-0 items-center gap-2" data-tree-row>');
+          if ($checkbox) $row.append($checkbox);
+          $row.append($details);
+          $li.append($row);
 
-          // A branch keeps its native summary for disclosure; navigation is
-          // a separate link so interactive elements are never nested in summary.
+          // Navigation stays separate from the disclosure control.
           if (options.isJump && item.href && !item.disabled) {
             $('<a class="shrink-0">')
               .attr('href', item.href)
               .attr('target', item.target || '_self')
               .attr('aria-label', 'Open ' + String(title))
               .text('↗')
-              .appendTo($li);
+              .appendTo($row);
           }
         } else if ($checkbox) {
           const $selection = $('<label class="flex items-center gap-2" data-tree-checkbox>')
@@ -202,7 +200,6 @@ export class Tree extends Component {
     const build = (nodes) => {
       const checked = [];
       (nodes || []).forEach((item) => {
-        const id = item[names.id];
         const $node = this.nodeElements?.get(item);
         const isChecked = $node
           ? getNodeCheckbox($node).prop('checked')
@@ -252,8 +249,9 @@ export class Tree extends Component {
         $checkbox.prop('checked', true).prop('indeterminate', false);
       }
 
-      const selected = inheritedChecked ||
-        ($checkbox.length && $checkbox.prop('checked'));
+      const selected = $checkbox.length
+        ? $checkbox.prop('checked')
+        : inheritedChecked;
       $node.children('details').children('ul').children('li').each((_, child) => {
         inheritChecked($(child), Boolean(selected));
       });
@@ -339,6 +337,7 @@ export class Tree extends Component {
       'click' + namespace,
       [
         'li > details > summary',
+        'li > [data-tree-row] > details > summary',
         'li > label:not([data-tree-checkbox])',
         'li > a:not([data-tree-action])',
         'li > button:not([data-tree-action])',
