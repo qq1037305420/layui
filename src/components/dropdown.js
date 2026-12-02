@@ -18,6 +18,9 @@ export class Dropdown extends Popup {
   static options = {
     ...super.options,
 
+    // The native popover itself is a DaisyUI menu, as in its Popover API example.
+    _popoverTag: 'ul',
+
     // popup 组件相关选项
     placement: 'bottom-start', // 弹出方位
     anim: 'downbit', // 弹出动画
@@ -70,16 +73,18 @@ export class Dropdown extends Popup {
    * @returns {void}
    */
   [popupHooks.kAfterCreate]() {
-    const { $rootElem, $contentElem, options } = this;
+    const { $rootElem, options } = this;
 
-    // DaisyUI's native popover owns top-layer display and CSS-anchor placement.
-    $rootElem.addClass(
-      'bg-base-100 rounded-box border border-base-300 shadow-lg',
-    );
+    // Official daisyUI Popover structure: the popover root is the menu.
+    $rootElem
+      .addClass('menu w-52 bg-base-100 rounded-box shadow-lg')
+      .attr({
+        role: 'menu',
+        'aria-label': options.ariaLabel || 'Menu',
+      });
     if (options.autoFitHeight) {
       $rootElem.addClass('max-h-[80vh] overflow-y-auto');
     }
-
   }
 
   /**
@@ -90,19 +95,20 @@ export class Dropdown extends Popup {
     const options = this.options;
 
     // 获取菜单结构
-    let $menu = menu.generate({
+    const $menu = menu.generate({
       ...options,
       mode: 'vertical', // 固定为垂直菜单
     });
 
-    // 空状态
-    if (!$menu?.children().length) {
-      $menu = $('<div>');
-      $menu.addClass(CONST.CLASS_IS_EMPTY).text(i18n.$t('dropdown.empty'));
+    // Keep the popover itself a valid DaisyUI <ul class="dropdown menu">.
+    if (!$menu.children().length) {
+      $menu.append(
+        $('<li class="menu-disabled">').text(i18n.$t('dropdown.empty')),
+      );
     }
 
-    // 设置 Popup 层内容
-    options.content = $menu;
+    // Move only <li> children into the native popover menu root.
+    options.content = $menu.children().detach();
   }
 
   /**
@@ -117,7 +123,7 @@ export class Dropdown extends Popup {
 
     // 创建静态 menu 实例
     this.menuInstance = menu.render({
-      elem: this.$rootElem.find(`.${menu.CONST.ELEM}`),
+      elem: this.$rootElem,
       mode: 'vertical', // 固定为垂直菜单
       submenuMode: options.submenuMode,
       submenuTheme: options.submenuTheme,
