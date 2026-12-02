@@ -264,8 +264,9 @@ const layer = {
       dialog.showModal();
     } else {
       // No shade: keep the layer interactive without creating a modal backdrop.
-      dialog.classList.add('bg-transparent', 'pointer-events-none');
-      box.classList.add('pointer-events-auto');
+      dialog.style.backgroundColor = 'transparent';
+      dialog.style.pointerEvents = 'none';
+      box.style.pointerEvents = 'auto';
       dialog.show();
     }
 
