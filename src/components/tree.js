@@ -130,7 +130,7 @@ export class Tree extends Component {
           if (options.accordion) {
             $details.attr(
               'name',
-              'layui-tree-' + options.id + '-' + parentIds.join('-'),
+              'tree-' + options.id + '-' + parentIds.join('-'),
             );
           }
           $li.append($details);
