@@ -13,7 +13,7 @@ const instances = new Map();
 const defaults = {
   type: 0,
   title: true,
-  shade: true,
+  shade: 0.3,
   shadeClose: false,
   closeBtn: 1,
   area: 'auto',
@@ -34,6 +34,40 @@ const getLayerDocument = () => {
     // Cross-origin embedding: keep the layer inside its own document.
   }
   return document;
+};
+
+const ensureLayerStyles = (targetDocument) => {
+  if (targetDocument.getElementById('lay-layer-runtime-styles')) return;
+  const style = targetDocument.createElement('style');
+  style.id = 'lay-layer-runtime-styles';
+  style.textContent = `
+    dialog.modal[id^="lay-layer-"]::backdrop {
+      background-color: var(--lay-layer-shade-color, #000);
+      opacity: var(--lay-layer-shade-opacity, 0.3);
+    }
+  `;
+  targetDocument.head.append(style);
+};
+
+const applyShade = (dialog, config, targetDocument) => {
+  const shade = config.shade;
+  const enabled = shade !== false && shade !== 0 && shade != null;
+  if (!enabled) return false;
+
+  let opacity = 0.3;
+  let color = '#000';
+  if (Array.isArray(shade)) {
+    opacity = Number(shade[0] ?? 0.3);
+    color = shade[1] || color;
+  } else if (typeof shade === 'number') {
+    opacity = shade;
+  }
+  opacity = Math.max(0, Math.min(1, Number.isFinite(opacity) ? opacity : 0.3));
+
+  ensureLayerStyles(targetDocument);
+  dialog.style.setProperty('--lay-layer-shade-color', color);
+  dialog.style.setProperty('--lay-layer-shade-opacity', String(opacity));
+  return true;
 };
 
 const toElement = (value) => {
@@ -226,13 +260,13 @@ const layer = {
     const instance = { index, type, dialog, elem: dialog, box, body, config };
     instances.set(index, instance);
 
-    if (config.shade === false) {
-      // Keep the non-modal layer interactive without dimming or blocking the page.
+    if (applyShade(dialog, config, layerDocument)) {
+      dialog.showModal();
+    } else {
+      // No shade: keep the layer interactive without creating a modal backdrop.
       dialog.classList.add('bg-transparent', 'pointer-events-none');
       box.classList.add('pointer-events-auto');
       dialog.show();
-    } else {
-      dialog.showModal();
     }
 
     if (config.time > 0) {
