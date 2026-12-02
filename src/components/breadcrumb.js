@@ -38,11 +38,7 @@ export class Breadcrumb extends Component {
       .empty()
       .addClass('breadcrumbs')
       .attr('aria-label', 'Breadcrumb')
-      .append($list)
-      .css(
-        '--breadcrumbs-separator',
-        JSON.stringify(this.options.separator || '/'),
-      );
+      .append($list);
   }
 }
 
