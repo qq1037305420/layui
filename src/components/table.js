@@ -98,7 +98,7 @@ class TableView {
       this.$root.css('max-height', this.#cssSize(this.options.height));
 
     this.$toolbar = $(
-      '<div class="flex flex-wrap items-center gap-2 flex flex-wrap items-center gap-2">',
+      '<div class="flex flex-wrap items-center gap-2">',
     );
     this.$scroll = $('<div class="overflow-auto max-w-full">');
     this.$table = $('<table class="table">');
@@ -108,7 +108,7 @@ class TableView {
     this.$table.append(this.$thead, this.$tbody, this.$tfoot);
     this.$scroll.append(this.$table);
     this.$pagination = $(
-      '<div class="flex flex-wrap items-center justify-between gap-3 flex flex-wrap items-center justify-between gap-3">',
+      '<div class="flex flex-wrap items-center justify-between gap-3">',
     );
 
     this.$root.empty().append(this.$toolbar, this.$scroll, this.$pagination);
@@ -457,7 +457,7 @@ class TableView {
       current + ' / ' + totalPages,
     );
     const $next = $('<button type="button" class="btn btn-sm">').text('›');
-    const $limit = $('<select class="select select-bordered select-sm">');
+    const $limit = $('<select class="select select-sm">');
 
     $prev.prop('disabled', current <= 1);
     $next.prop('disabled', current >= totalPages);
