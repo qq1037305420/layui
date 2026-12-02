@@ -33,7 +33,13 @@ export class Collapse extends Component {
         const $content = $('<div class="collapse-content">').html(
           item.content || '',
         );
-        if (item.disabled) $details.attr('aria-disabled', 'true');
+        if (item.disabled) {
+          $details.attr('aria-disabled', 'true');
+          $summary
+            .attr({ 'aria-disabled': 'true', tabindex: '-1' })
+            .addClass('cursor-not-allowed opacity-50')
+            .on('click', (event) => event.preventDefault());
+        }
         $details.append($summary, $content);
         return $details;
       });
