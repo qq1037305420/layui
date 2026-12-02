@@ -40,6 +40,7 @@
           <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3">
     <div class="flex flex-wrap gap-2"><button id="tree-reload-data" class="btn btn-primary btn-sm">刷新组织数据</button><span id="tree-reload-status" class="text-xs text-base-content/60">原始数据</span></div>
     <div id="route-tree-table-demo" class="min-w-0"></div>
+    <p class="text-xs text-base-content/50">点击有子级的任意行可展开或收起，也可以使用节点前的按钮。</p>
   </div></div>
         </div>
       </section>
@@ -65,6 +66,14 @@ treeTable.render({
   id: &#39;tree-table-treeTable-test-reloadData&#39;,
   data,
   page: false,
+  rowClass: (row) => row.__treeHasChildren ? 'cursor-pointer hover:bg-base-200' : '',
+  rowClick: ({ data }) => {
+    if (data.__treeHasChildren) {
+      treeTable.expandNode('tree-table-treeTable-test-reloadData', {
+        id: data.__treeId
+      });
+    }
+  },
   cols: [[
     { field: &#39;name&#39;, title: &#39;组织节点&#39;, minWidth: 220 },
     { field: &#39;owner&#39;, title: &#39;负责人&#39;, minWidth: 120 },
@@ -110,6 +119,14 @@ treeTable.render({
   id: 'tree-table-treeTable-test-reloadData',
   data,
   page: false,
+  rowClass: (row) => row.__treeHasChildren ? 'cursor-pointer hover:bg-base-200' : '',
+  rowClick: ({ data }) => {
+    if (data.__treeHasChildren) {
+      treeTable.expandNode('tree-table-treeTable-test-reloadData', {
+        id: data.__treeId
+      });
+    }
+  },
   cols: [[
     { field: 'name', title: '组织节点', minWidth: 220 },
     { field: 'owner', title: '负责人', minWidth: 120 },
