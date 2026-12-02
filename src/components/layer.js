@@ -20,7 +20,6 @@ const defaults = {
   maxWidth: 560,
   time: 0,
   btn: [i18n.$t('layer.confirm')],
-  zIndex: 1000,
 };
 
 const toElement = (value) => {
@@ -477,7 +476,7 @@ const layer = {
     const field =
       inputType === 'textarea'
         ? '<textarea class="textarea textarea-bordered" id="lay-prompt-value"></textarea>'
-        : '<input class="input input-bordered" id="lay-prompt-value" type="' +
+        : '<input class="input" id="lay-prompt-value" type="' +
           inputType +
           '">';
     const index = this.open({
