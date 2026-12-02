@@ -228,7 +228,7 @@ export class Menu extends Component {
 
   collapse() {
     this.options.collapsed = true;
-    this.$menu?.removeClass('menu-xs').addClass('menu-xs');
+    this.$menu?.addClass('menu-xs');
     this.collapseSubmenus();
     return this;
   }
