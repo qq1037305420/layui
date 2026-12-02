@@ -246,9 +246,6 @@ export class Tabs extends Component {
       .attr('aria-selected', 'true')
       .attr('tabindex', '0');
 
-    this.getContainer().body.items.prop('hidden', true);
-    panel.prop('hidden', false);
-
     this.roll('auto', itemIndex);
     lay.event.call(
       header[0],
@@ -348,8 +345,7 @@ export class Tabs extends Component {
           }).first();
           const $panel = $('<section class="tab-content" role="tabpanel">')
             .html($legacyPanel.length ? $legacyPanel.html() : '')
-            .attr('data-tab-id', id)
-            .prop('hidden', true);
+            .attr('data-tab-id', id);
           $tabs.append($tab, $panel);
         });
       }
@@ -413,7 +409,6 @@ export class Tabs extends Component {
     return $('<section class="tab-content" role="tabpanel">')
       .attr('data-tab-id', id)
       .attr('lay-id', id)
-      .prop('hidden', true)
       .html(opts.content || '');
   }
 
