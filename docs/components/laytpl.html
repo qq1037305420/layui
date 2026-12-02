@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="模板渲染与数据绑定">
+  <meta name="description" content="Laytpl 模板引擎：变量输出、条件判断、循环渲染与实时编辑。">
   <title>模板引擎 · Layui × daisyUI</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -17,57 +17,246 @@
   </script>
 </head>
 <body class="min-w-80 bg-base-200 text-base-content">
-  <div class="mx-auto min-h-screen w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+  <div class="mx-auto min-h-screen w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
     <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <a href="../index.html" class="btn btn-ghost btn-sm">← 全部组件</a>
-      <a href="https://github.com/qq1037305420/layui/blob/feat/component-docs-pages/docs/components/laytpl.html" class="btn btn-outline btn-sm" target="_blank" rel="noreferrer">查看完整 HTML 源码 ↗</a>
+      <a href="https://github.com/qq1037305420/layui/blob/feat/daisyui-adapter/docs/components/laytpl.html" class="btn btn-outline btn-sm" target="_blank" rel="noreferrer">查看完整 HTML 源码 ↗</a>
     </header>
+
     <main class="space-y-6">
       <section class="flex flex-col justify-between gap-4 border-b border-base-300 pb-6 sm:flex-row sm:items-end">
         <div>
           <div class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">Component / laytpl</div>
           <h1 class="text-3xl font-black tracking-tight sm:text-4xl">模板引擎</h1>
-          <p class="mt-2 text-sm text-base-content/60">模板渲染与数据绑定</p>
+          <p class="mt-2 max-w-3xl text-sm leading-6 text-base-content/60">使用真实的 Laytpl 模板语法完成变量输出、条件判断、循环渲染。可以切换示例、修改模板和数据，并立即查看渲染结果。</p>
         </div>
         <span class="badge badge-success badge-outline">独立 HTML · Native ESM</span>
       </section>
-      <section class="card rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
         <div class="card-body gap-4 p-4 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-bold">交互示例</h2>
-            <span class="text-xs text-base-content/45">Live demo</span>
+            <div><h2 class="font-bold">模板示例</h2><p class="mt-1 text-xs text-base-content/50">选择一个场景，查看对应模板与渲染结果。</p></div>
+            <span class="badge badge-primary badge-outline">Live demo</span>
           </div>
-          <div class="min-w-0 rounded-xl bg-base-200/50 p-4 sm:p-6"><div class="space-y-3"><div id="laytpl-result" class="rounded-xl border border-base-300 bg-base-100 p-4">模板渲染中…</div></div></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-primary" data-example="cards">用户卡片</button>
+            <button type="button" class="btn btn-sm btn-outline" data-example="table">用户列表</button>
+            <button type="button" class="btn btn-sm btn-outline" data-example="condition">条件分支</button>
+          </div>
+          <div class="grid gap-4 xl:grid-cols-2">
+            <section class="min-w-0 space-y-2">
+              <div class="flex items-center justify-between gap-2"><label for="laytpl-template" class="text-sm font-semibold">模板内容</label><button id="laytpl-reset-template" type="button" class="btn btn-ghost btn-xs">恢复示例</button></div>
+              <textarea id="laytpl-template" class="textarea textarea-bordered min-h-72 w-full resize-y font-mono text-xs leading-6" spellcheck="false" aria-label="Laytpl 模板编辑器"></textarea>
+              <p class="text-xs text-base-content/50">编辑模板后点击「渲染模板」。输出标签使用 <code>{{= }}</code>，原文输出使用 <code>{{- }}</code>，普通标签执行 JavaScript。</p>
+            </section>
+            <section class="min-w-0 space-y-2">
+              <div class="flex items-center justify-between gap-2"><label for="laytpl-data" class="text-sm font-semibold">JSON 数据</label><button id="laytpl-reset-data" type="button" class="btn btn-ghost btn-xs">恢复数据</button></div>
+              <textarea id="laytpl-data" class="textarea textarea-bordered min-h-72 w-full resize-y font-mono text-xs leading-6" spellcheck="false" aria-label="模板 JSON 数据编辑器"></textarea>
+              <p class="text-xs text-base-content/50">修改 JSON 数据可以观察同一模板如何渲染不同内容。</p>
+            </section>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="laytpl-render" type="button" class="btn btn-primary">渲染模板</button>
+            <button id="laytpl-reset-all" type="button" class="btn btn-outline">重置全部</button>
+            <span id="laytpl-status" class="text-xs text-base-content/50" role="status" aria-live="polite">等待渲染</span>
+          </div>
         </div>
       </section>
-      <details class="collapse collapse-arrow rounded-2xl border border-base-300 bg-base-100">
-        <summary class="collapse-title font-semibold">查看 JavaScript 源码</summary>
-        <div class="collapse-content">
-          <pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>import { laytpl } from &#39;../../src/core/laytpl.js&#39;;
 
-const template = &#39;&lt;h3 class=&quot;text-lg font-bold&quot;&gt;{{ d.title }}&lt;/h3&gt;&lt;p class=&quot;mt-2 text-sm opacity-70&quot;&gt;{{ d.description }}&lt;/p&gt;&#39;;
-const html = laytpl(template).render({
-  title: &#39;原生模板渲染&#39;,
-  description: &#39;由 laytpl 编译并生成 HTML。&#39;
-});
-document.querySelector(&#39;#laytpl-result&#39;).innerHTML = html;</code></pre>
-          <div class="mt-3 text-xs text-base-content/50">完整 HTML 文件包含结构、样式引用与上面的模块脚本。</div>
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-4 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h2 class="font-bold">渲染结果</h2><p class="mt-1 text-xs text-base-content/50">以下内容由 laytpl(template).render(data) 实时生成。</p></div>
+            <span class="badge badge-ghost">Output</span>
+          </div>
+          <div id="laytpl-result" class="min-h-48 rounded-xl border border-base-300 bg-base-200/40 p-4 sm:p-6" aria-live="polite">
+            <div class="flex min-h-36 items-center justify-center text-sm text-base-content/45">正在初始化模板引擎…</div>
+          </div>
+          <div id="laytpl-error" class="alert alert-error hidden" role="alert"><span id="laytpl-error-message"></span></div>
+        </div>
+      </section>
+
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-4 p-4 sm:p-6">
+          <h2 class="font-bold">Laytpl 语法速查</h2>
+          <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-xl bg-base-200/60 p-4"><code class="text-sm font-bold">{{= d.title }}</code><p class="mt-2 text-xs leading-5 text-base-content/60">转义输出变量，适合普通文本，避免数据中的 HTML 被当作标签解析。</p></div>
+            <div class="rounded-xl bg-base-200/60 p-4"><code class="text-sm font-bold">{{- d.html }}</code><p class="mt-2 text-xs leading-5 text-base-content/60">原文输出，不进行 HTML 转义。仅用于可信任的 HTML 内容。</p></div>
+            <div class="rounded-xl bg-base-200/60 p-4"><code class="text-sm font-bold">{{ if (d.show) { }}</code><p class="mt-2 text-xs leading-5 text-base-content/60">执行 JavaScript 语句，可使用 if / else 等条件逻辑。</p></div>
+            <div class="rounded-xl bg-base-200/60 p-4"><code class="text-sm font-bold">{{ for (...) { }}</code><p class="mt-2 text-xs leading-5 text-base-content/60">通过 JavaScript 循环遍历数组，循环内部照常输出变量。</p></div>
+          </div>
+        </div>
+      </section>
+
+      <details class="collapse collapse-arrow border border-base-300 bg-base-100">
+        <summary class="collapse-title font-semibold">查看模块调用代码</summary>
+        <div class="collapse-content">
+          <pre class="overflow-x-auto rounded-xl bg-neutral p-4 text-xs leading-6 text-neutral-content"><code>import { laytpl } from '../../src/core/laytpl.js';
+
+const template = '&lt;h3&gt;{{= d.title }}&lt;/h3&gt;';
+const data = { title: 'Hello Laytpl' };
+
+// 编译并渲染，返回 HTML 字符串
+const html = laytpl(template).render(data);
+document.querySelector('#result').innerHTML = html;
+
+// 也可以在模板中使用 JavaScript 条件和循环：
+// {{ if (d.visible) { }}
+//   {{ for (var i = 0; i &lt; d.list.length; i++) { }}
+//     &lt;p&gt;{{= d.list[i] }}&lt;/p&gt;
+//   {{ } }}
+// {{ } }}</code></pre>
         </div>
       </details>
     </main>
-    <footer class="mt-8 border-t border-base-300 pt-4 text-xs text-base-content/45">
-      Layui × daisyUI · 直接打开此 HTML 即可独立运行
-    </footer>
-  </div>
-  <script type="module">
-import { laytpl } from '../../src/core/laytpl.js';
 
-const template = '<h3 class="text-lg font-bold">{{ d.title }}</h3><p class="mt-2 text-sm opacity-70">{{ d.description }}</p>';
-const html = laytpl(template).render({
-  title: '原生模板渲染',
-  description: '由 laytpl 编译并生成 HTML。'
-});
-document.querySelector('#laytpl-result').innerHTML = html;
-</script>
+    <footer class="mt-8 border-t border-base-300 pt-4 text-xs text-base-content/45">Layui × daisyUI · Browser-native ES Modules · Laytpl</footer>
+  </div>
+
+  <script type="module">
+    import { laytpl } from '../../src/core/laytpl.js';
+
+    const examples = {
+      cards: {
+        template: `<div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+  <div><h3 class="text-xl font-bold">{{= d.title }}</h3><p class="mt-1 text-sm text-base-content/60">{{= d.description }}</p></div>
+  <span class="badge badge-primary">{{= d.users.length }} 位成员</span>
+</div>
+<div class="grid gap-3 sm:grid-cols-2">
+{{ for (var i = 0; i < d.users.length; i++) { }}
+  <article class="card border border-base-300 bg-base-100">
+    <div class="card-body gap-2 p-4">
+      <div class="flex items-center justify-between gap-2"><h4 class="font-bold">{{= d.users[i].name }}</h4><span class="badge badge-outline">{{= d.users[i].role }}</span></div>
+      <p class="text-sm text-base-content/60">{{= d.users[i].email }}</p>
+      {{ if (d.users[i].active) { }}
+        <div class="text-xs text-success">● 当前活跃</div>
+      {{ } else { }}
+        <div class="text-xs text-base-content/45">○ 暂未活跃</div>
+      {{ } }}
+    </div>
+  </article>
+{{ } }}
+</div>`,
+        data: {
+          title: '团队成员',
+          description: '通过循环和条件语句生成成员卡片。',
+          users: [
+            { name: '张小明', role: '管理员', email: 'ming@example.com', active: true },
+            { name: '李小红', role: '编辑', email: 'hong@example.com', active: true },
+            { name: '王小刚', role: '开发者', email: 'gang@example.com', active: false },
+            { name: '陈小雨', role: '访客', email: 'yu@example.com', active: false }
+          ]
+        }
+      },
+      table: {
+        template: `<div class="mb-4"><h3 class="text-xl font-bold">{{= d.title }}</h3><p class="mt-1 text-sm text-base-content/60">共 {{= d.users.length }} 条记录</p></div>
+<div class="overflow-x-auto">
+  <table class="table table-zebra">
+    <thead><tr><th>#</th><th>姓名</th><th>邮箱</th><th>部门</th><th>状态</th></tr></thead>
+    <tbody>
+    {{ for (var i = 0; i < d.users.length; i++) { }}
+      <tr>
+        <th>{{= i + 1 }}</th>
+        <td class="font-medium">{{= d.users[i].name }}</td>
+        <td>{{= d.users[i].email }}</td>
+        <td>{{= d.users[i].department }}</td>
+        <td>{{ if (d.users[i].active) { }}<span class="badge badge-success badge-sm">启用</span>{{ } else { }}<span class="badge badge-ghost badge-sm">停用</span>{{ } }}</td>
+      </tr>
+    {{ } }}
+    </tbody>
+  </table>
+</div>`,
+        data: {
+          title: '用户数据表',
+          users: [
+            { name: '张小明', email: 'ming@example.com', department: '产品部', active: true },
+            { name: '李小红', email: 'hong@example.com', department: '设计部', active: true },
+            { name: '王小刚', email: 'gang@example.com', department: '研发部', active: false },
+            { name: '陈小雨', email: 'yu@example.com', department: '运营部', active: true }
+          ]
+        }
+      },
+      condition: {
+        template: `<div class="space-y-4">
+  <div><h3 class="text-xl font-bold">{{= d.project.name }}</h3><p class="mt-1 text-sm text-base-content/60">{{= d.project.description }}</p></div>
+  {{ if (d.project.progress >= 100) { }}
+    <div class="alert alert-success"><span>项目已完成，恭喜团队！</span></div>
+  {{ } else if (d.project.progress >= 60) { }}
+    <div class="alert alert-info"><span>项目进展顺利，已完成大部分工作。</span></div>
+  {{ } else { }}
+    <div class="alert alert-warning"><span>项目仍在进行中，需要持续跟进。</span></div>
+  {{ } }}
+  <div class="flex items-center justify-between text-sm"><span>完成进度</span><strong>{{= d.project.progress }}%</strong></div>
+  <progress class="progress progress-primary w-full" value="{{= d.project.progress }}" max="100"></progress>
+  <div class="text-sm text-base-content/60">负责人：{{= d.project.owner }}</div>
+</div>`,
+        data: {
+          project: {
+            name: 'Layui × daisyUI 改造',
+            description: '使用原生 ES Modules 与 daisyUI 重构组件展示。',
+            progress: 78,
+            owner: '前端开发组'
+          }
+        }
+      }
+    };
+
+    const templateInput = document.querySelector('#laytpl-template');
+    const dataInput = document.querySelector('#laytpl-data');
+    const result = document.querySelector('#laytpl-result');
+    const status = document.querySelector('#laytpl-status');
+    const errorBox = document.querySelector('#laytpl-error');
+    const errorMessage = document.querySelector('#laytpl-error-message');
+    const renderButton = document.querySelector('#laytpl-render');
+    let currentExample = 'cards';
+
+    const setExample = (name) => {
+      currentExample = name;
+      const example = examples[name];
+      templateInput.value = example.template;
+      dataInput.value = JSON.stringify(example.data, null, 2);
+      document.querySelectorAll('[data-example]').forEach((button) => {
+        const active = button.dataset.example === name;
+        button.classList.toggle('btn-primary', active);
+        button.classList.toggle('btn-outline', !active);
+      });
+      render();
+    };
+
+    const render = () => {
+      errorBox.classList.add('hidden');
+      try {
+        const data = JSON.parse(dataInput.value);
+        const html = laytpl(templateInput.value).render(data);
+        result.innerHTML = html;
+        status.textContent = '渲染成功 · ' + new Date().toLocaleTimeString();
+        status.className = 'text-xs text-success';
+      } catch (error) {
+        errorMessage.textContent = error instanceof SyntaxError
+          ? 'JSON 数据格式错误：' + error.message
+          : '模板渲染失败：' + (error?.message || String(error));
+        errorBox.classList.remove('hidden');
+        status.textContent = '渲染失败，请检查模板或数据';
+        status.className = 'text-xs text-error';
+      }
+    };
+
+    document.querySelectorAll('[data-example]').forEach((button) => {
+      button.addEventListener('click', () => setExample(button.dataset.example));
+    });
+    renderButton.addEventListener('click', render);
+    document.querySelector('#laytpl-reset-template').addEventListener('click', () => {
+      templateInput.value = examples[currentExample].template;
+      render();
+    });
+    document.querySelector('#laytpl-reset-data').addEventListener('click', () => {
+      dataInput.value = JSON.stringify(examples[currentExample].data, null, 2);
+      render();
+    });
+    document.querySelector('#laytpl-reset-all').addEventListener('click', () => setExample(currentExample));
+
+    setExample('cards');
+  </script>
 </body>
 </html>
